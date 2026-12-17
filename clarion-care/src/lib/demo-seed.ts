@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export interface DemoDb {
-  version: 4;
+  version: 5;
   /** Added to the real clock so the demo reads 1:35 PM at the moment it was reset. */
   clock_offset_ms: number;
   organisations: Organisation[];
@@ -38,7 +38,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
   const H3 = "0f0a0000-0000-4000-8000-0000000000a3";
 
   return {
-    version: 4,
+    version: 5,
     help_alerts: [],
     clock_offset_ms: pinned - now.getTime(),
     organisations: [{ id: DEMO_ORG_ID, name: "Forth Valley Care", type: "provider", created_at: created }],
@@ -98,7 +98,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
     ],
     circle_members: [
       { id: DEMO_FAMILY_MEMBER_ID, household_id: DEMO_HOUSEHOLD_ID, user_id: null, name: "David", relationship: "Son", calls_them: "Mum", role: "poa_admin", email: "david@example.com", phone: "07700 900123", avatar_url: "/demo/david.jpg", is_active: true },
-      { id: "0f0a0000-0000-4000-8000-0000000000c2", household_id: DEMO_HOUSEHOLD_ID, user_id: null, name: "Claire", relationship: "Sister", calls_them: "Margaret", role: "family", email: "claire@example.com", phone: "07700 900456", avatar_url: null, is_active: true },
+      { id: "0f0a0000-0000-4000-8000-0000000000c2", household_id: DEMO_HOUSEHOLD_ID, user_id: null, name: "Claire", relationship: "Sister", calls_them: "Margaret", role: "family", email: "claire@example.com", phone: "07700 900456", avatar_url: "/demo/claire.jpg", is_active: true },
       { id: "0f0a0000-0000-4000-8000-0000000000c3", household_id: DEMO_HOUSEHOLD_ID, user_id: null, name: "Sarah", relationship: "Care Team", calls_them: null, role: "carer_qr", email: null, phone: null, avatar_url: "/demo/sarah.jpg", is_active: true },
       { id: "0f0a0000-0000-4000-8000-0000000000c4", household_id: H2, user_id: null, name: "Aisha", relationship: "Care Team", calls_them: null, role: "carer_qr", email: null, phone: null, avatar_url: null, is_active: true },
       { id: "0f0a0000-0000-4000-8000-0000000000c5", household_id: H2, user_id: null, name: "Morag", relationship: "Daughter", calls_them: "Dad", role: "poa_admin", email: "morag@example.com", phone: "07700 900789", avatar_url: null, is_active: true },
