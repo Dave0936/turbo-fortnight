@@ -1,0 +1,106 @@
+"use client";
+
+import { useState } from "react";
+import { Icon, type IconName } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { DemoBadge, Notice } from "@/components/ui";
+import { DEMO_COOKIES, DEMO_SLUG, DEMO_TABLET_TOKEN, isSupabaseConfigured } from "@/lib/config";
+import { getRepo } from "@/lib/repo";
+
+type Launch = { href: string; title: string; who: string; body: string; icon: IconName; area?: "admin" | "family"; ui: string };
+
+const LAUNCHES: Launch[] = [
+  { href: "/admin", area: "admin", icon: "home", ui: "Admin", title: "Provider & council portal", who: "Care coordinators", body: "Client roster, new households, family invites and QR cards." },
+  { href: isSupabaseConfigured ? `/tablet?t=${DEMO_TABLET_TOKEN}` : "/tablet", icon: "tablet", ui: "UI-01 · UI-02", title: "Living-room screen", who: "Margaret, at home", body: "Who has been, who is next, and one big button. Tough Day on request." },
+  { href: `/v/${DEMO_SLUG}`, icon: "qr", ui: "UI-05", title: "20-second carer handover", who: "Visiting carers", body: "Scanned from the cupboard card. No login, write-only." },
+  { href: "/family", area: "family", icon: "users", ui: "UI-03 · UI-04 · UI-06", title: "Family Care Circle", who: "David (Son, Welfare PoA)", body: "Timeline, remote screen control and the printable QR card." },
+  { href: "/family/emergency", area: "family", icon: "alert", ui: "UI-07", title: "Emergency Grab-Sheet", who: "Paramedics at 2 AM", body: "Baseline vs acute, critical medication, allergies and LPA." },
+];
+
+export default function DemoHub() {
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+
+  function prepare(l: Launch) {
+    // One-click demo: skip the login screens when Supabase isn't connected yet.
+    if (!isSupabaseConfigured && l.area) {
+      document.cookie = `${DEMO_COOKIES[l.area]}=1; Max-Age=${60 * 60 * 24 * 30}; path=/; SameSite=Lax`;
+    }
+  }
+
+  async function reset() {
+    if (!confirm("Reset the demo to Margaret's 1:35 PM story? This clears any visits you've logged.")) return;
+    try {
+      await getRepo().resetDemo();
+      setResetMsg("Demo reset. Every open screen has been updated.");
+    } catch (e) {
+      setResetMsg(`Couldn't reset: ${e instanceof Error ? e.message : String(e)}. Sign in as an admin or as David first.`);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[1120px] flex-col gap-10 px-6 py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <Logo height={52} />
+        <DemoBadge />
+      </header>
+
+      <section className="max-w-[760px]">
+        <p className="m-0 font-mono text-[14px] font-medium text-accent-ink">Demo hub · Forth Valley Care</p>
+        <h1 className="m-0 mt-2 font-display text-[44px] font-bold leading-[1.1]">Calm clarity for good days and tough days.</h1>
+        <p className="m-0 mt-4 text-[19px] leading-normal text-ink-2">
+          Clarion Care helps care providers and councils coordinate support at home. Margaret, 82, lives on her own with help from
+          Sarah from the care team, her son David and her sister Claire. Open the screens below side by side to watch them update together.
+        </p>
+      </section>
+
+      <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {LAUNCHES.map((l) => (
+          <li key={l.href} className="flex">
+            <div className="flex flex-1 flex-col gap-4 rounded-[20px] border-[1.5px] border-line bg-elevated p-5">
+              <div className="flex items-start justify-between gap-3">
+                <span className="cca-tile__ico"><Icon name={l.icon} /></span>
+                <span className="font-mono text-[13px] text-ink-2">{l.ui}</span>
+              </div>
+              <div className="flex-1">
+                <h2 className="m-0 font-display text-[21px] font-semibold leading-snug">{l.title}</h2>
+                <p className="m-0 mt-1 text-[14px] font-bold text-brand">{l.who}</p>
+                <p className="m-0 mt-2 text-[16px] leading-normal text-ink-2">{l.body}</p>
+              </div>
+              <div className="grid grid-cols-[1fr_auto] gap-3">
+                <a className="cca-btn cca-btn--primary" href={l.href} target="_blank" rel="noopener" onClick={() => prepare(l)}>
+                  <Icon name="external" /> Open in new tab
+                </a>
+                <a className="cca-btn cca-btn--secondary" href={l.href} onClick={() => prepare(l)} aria-label={`Open ${l.title} here`}>
+                  Here
+                </a>
+              </div>
+            </div>
+          </li>
+        ))}
+        <li className="flex">
+          <div className="flex flex-1 flex-col justify-between gap-4 rounded-[20px] bg-surface p-5">
+            <div>
+              <h2 className="m-0 font-display text-[21px] font-semibold">Try the live sync</h2>
+              <ol className="cca-howto mt-3 list-decimal">
+                <li>Open the living-room screen in one window.</li>
+                <li>Log a visit on the carer handover in another.</li>
+                <li>Switch to Tough Day from the Family Care Circle.</li>
+              </ol>
+            </div>
+            <button type="button" className="cca-btn cca-btn--secondary cca-btn--block" onClick={reset}>
+              <Icon name="refresh" /> Reset Demo Data
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      {resetMsg ? <Notice>{resetMsg}</Notice> : null}
+
+      <footer className="mt-auto border-t-[1.5px] border-line pt-6 text-[14px] text-ink-2">
+        {isSupabaseConfigured
+          ? "Connected to Supabase (London). Sign in to the portal and Care Circle with your seeded accounts."
+          : "Running in local demo mode: data lives in this browser and syncs between tabs. Add Supabase keys to go live."}
+      </footer>
+    </main>
+  );
+}

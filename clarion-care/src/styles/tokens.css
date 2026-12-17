@@ -1,0 +1,79 @@
+/* Generated from design-tokens.json by scripts/build-tokens.mjs. Do not edit by hand. */
+@font-face{font-family:"Bitter";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/bitter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Bitter";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/bitter-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/nunito-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/nunito-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/nunito-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+:root, [data-theme="good-day"] {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --target-min: 64px;
+  --target-living-room: 112px;
+  --appbar-height: 112px;
+  --tabbar-height: 84px;
+  --icon: 24px;
+  --border-card: 1.5px;
+  --border-card-hc: 2.5px;
+  --border-control: 2px;
+  --font-display: Bitter, Georgia, serif;
+  --font-ui: "Nunito Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --bg-canvas: #F6F5F8;
+  --bg-surface: #EAE7EF;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #1E1926;
+  --text-secondary: #4D4559;
+  --brand-primary: #5B3765;
+  --on-brand-primary: #FFFFFF;
+  --brand-deep: #3B2343;
+  --brand-tint: #EFE9F2;
+  --on-brand-muted: #E4DCEF;
+  --accent-upcoming: #C7771A;
+  --accent-ink: #8F5208;
+  --accent-tint: #FCEBD3;
+  --accent-light: #F2B661;
+  --alert-emergency: #B8293D;
+  --on-alert-emergency: #FFFFFF;
+  --border-subtle: #D5CFDE;
+  --border-strong: #4D4559;
+  --focus-ring: #5B3765;
+  --scrim: rgba(30,25,38,0.45);
+  --shadow-card: 0 1px 2px rgba(30,25,38,0.06), 0 8px 24px -12px rgba(30,25,38,0.18);
+  --shadow-sheet: 0 -12px 40px -12px rgba(30,25,38,0.35);
+}
+[data-theme="high-contrast"] {
+  --bg-canvas: #110E16;
+  --bg-surface: #1D1824;
+  --bg-elevated: #262030;
+  --text-primary: #F5F0FF;
+  --text-secondary: #DDD6FE;
+  --brand-primary: #FDE047;
+  --on-brand-primary: #110E16;
+  --brand-deep: #1D1824;
+  --brand-tint: #262030;
+  --on-brand-muted: #110E16;
+  --accent-upcoming: #F5F0FF;
+  --accent-ink: #FDE047;
+  --accent-tint: #262030;
+  --accent-light: #FDE047;
+  --alert-emergency: #FB7185;
+  --on-alert-emergency: #110E16;
+  --border-subtle: #524763;
+  --border-strong: #F5F0FF;
+  --focus-ring: #FDE047;
+  --scrim: rgba(0,0,0,0.7);
+  --shadow-card: none;
+  --shadow-sheet: none;
+}

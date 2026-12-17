@@ -1,0 +1,19 @@
+# Cloudflare Workers config for the OpenNext adapter.
+# Build: npm run cf:build   Deploy: npm run cf:deploy
+name = "clarion-care"
+main = ".open-next/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+# Public values can live here or in the dashboard. Put SUPABASE_SERVICE_ROLE_KEY in a secret:
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# [vars]
+# NEXT_PUBLIC_SUPABASE_URL = "https://<project>.supabase.co"
+# NEXT_PUBLIC_SUPABASE_ANON_KEY = "<anon key>"
