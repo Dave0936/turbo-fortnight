@@ -1,6 +1,6 @@
 # Cloudflare Workers config for the OpenNext adapter.
 # Build: npm run cf:build   Deploy: npm run cf:deploy
-name = "clarion-care"
+name = "clarion-care-app"
 main = ".open-next/worker.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
