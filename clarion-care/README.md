@@ -28,7 +28,7 @@ Open http://localhost:3000. With no Supabase keys set, the app runs on a demo da
 5. Copy `.env.local.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`: used only by the server route `/api/invite`, never sent to the browser.
+   - `SUPABASE_SERVICE_ROLE_KEY`: used only by the server routes `/api/invite` and `/api/tablet-photo`, never sent to the browser.
 
 How the data is protected:
 
