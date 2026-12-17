@@ -15,7 +15,7 @@ import type {
 export type HouseholdPatch = Partial<
   Pick<
     Household,
-    "display_mode" | "accessibility_prefs" | "qr_active" | "next_visit_label" | "next_visit_time" | "next_visit_note"
+    "display_mode" | "accessibility_prefs" | "qr_active" | "next_visit_label" | "next_visit_time" | "next_visit_note" | "next_visit_member_id"
   >
 >;
 
@@ -58,6 +58,11 @@ export interface Repo {
   addMember(input: NewMemberInput): Promise<CircleMember>;
   setMemberActive(memberId: string, active: boolean): Promise<void>;
   removeMember(memberId: string): Promise<void>;
+  /** Saves a photo (already resized, see lib/photo.ts) for a circle member. */
+  setMemberPhoto(memberId: string, photo: Blob): Promise<void>;
+  removeMemberPhoto(memberId: string): Promise<void>;
+  /** Turns a stored avatar_url into something an <img> can show. Signed and short-lived with Supabase. */
+  photoUrl(avatarUrl: string): Promise<string | null>;
   /** Returns a one-time sign-in link. With Supabase, the invite is also emailed. */
   inviteMember(memberId: string): Promise<{ link: string; emailed: boolean }>;
 

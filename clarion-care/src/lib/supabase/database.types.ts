@@ -12,6 +12,12 @@ import type {
   TabletPayload,
 } from "../types";
 
+/** get_tablet_display returns member ids for photos; the repo turns them into URLs. */
+type TabletPayloadRow = Omit<TabletPayload, "latest_visit" | "next_visit"> & {
+  latest_visit: (Omit<NonNullable<TabletPayload["latest_visit"]>, "photo"> & { photo_member: string | null }) | null;
+  next_visit: (Omit<NonNullable<TabletPayload["next_visit"]>, "photo"> & { photo_member: string | null }) | null;
+};
+
 type Table<Row, Required extends keyof Row> = {
   Row: Row;
   Insert: Partial<Row> & Pick<Row, Required>;
@@ -41,6 +47,7 @@ export interface Database {
           next_visit_label: string | null;
           next_visit_time: string | null;
           next_visit_note: string | null;
+          next_visit_member_id: string | null;
           updated_at: string;
         },
         "org_id" | "slug" | "display_name"
@@ -67,6 +74,7 @@ export interface Database {
           household_id: string;
           visitor_name: string;
           visitor_role: string | null;
+          visitor_member_id: string | null;
           status_chips: string[];
           note: string | null;
           logged_at: string;
@@ -96,11 +104,11 @@ export interface Database {
     Views: Record<never, never>;
     Functions: {
       submit_qr_visit: {
-        Args: { p_slug: string; p_visitor_name: string; p_visitor_role: string; p_status_chips: string[]; p_note: string };
+        Args: { p_slug: string; p_visitor_name: string; p_visitor_role: string; p_status_chips: string[]; p_note: string; p_member_id?: string | null };
         Returns: { ok: boolean; display_name?: string; error?: string };
       };
       get_qr_context: { Args: { p_slug: string }; Returns: QrContext | null };
-      get_tablet_display: { Args: { p_token: string }; Returns: TabletPayload | null };
+      get_tablet_display: { Args: { p_token: string }; Returns: TabletPayloadRow | null };
       raise_help_alert: { Args: { p_token: string }; Returns: { ok: boolean } };
       acknowledge_help_alert: { Args: { p_id: string }; Returns: undefined };
       claim_my_memberships: { Args: Record<string, never>; Returns: number };

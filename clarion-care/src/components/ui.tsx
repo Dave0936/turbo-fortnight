@@ -30,9 +30,10 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
   );
 }
 
-export function SettingRow({ title, sub, children, note }: { title: string; sub?: ReactNode; children?: ReactNode; note?: ReactNode }) {
+export function SettingRow({ title, sub, children, note, lead }: { title: string; sub?: ReactNode; children?: ReactNode; note?: ReactNode; lead?: ReactNode }) {
   return (
     <div className="cca-setting items-center">
+      {lead}
       <div className="cca-setting__txt">
         <p className="cca-setting__t">{title}</p>
         {sub ? <p className="cca-setting__s">{sub}</p> : null}

@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export interface DemoDb {
-  version: 2;
+  version: 3;
   /** Added to the real clock so the demo reads 1:35 PM at the moment it was reset. */
   clock_offset_ms: number;
   organisations: Organisation[];
@@ -38,7 +38,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
   const H3 = "0f0a0000-0000-4000-8000-0000000000a3";
 
   return {
-    version: 2,
+    version: 3,
     help_alerts: [],
     clock_offset_ms: pinned - now.getTime(),
     organisations: [{ id: DEMO_ORG_ID, name: "Forth Valley Care", type: "provider", created_at: created }],
@@ -60,6 +60,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_label: "David",
         next_visit_time: at(18, 0),
         next_visit_note: "Bringing fish and chips for tea",
+        next_visit_member_id: DEMO_FAMILY_MEMBER_ID,
         updated_at: at(13, 15),
       },
       {
@@ -75,6 +76,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_label: "Aisha",
         next_visit_time: at(16, 30),
         next_visit_note: "Tea-time visit",
+        next_visit_member_id: "0f0a0000-0000-4000-8000-0000000000c4",
         updated_at: at(10, 40),
       },
       {
@@ -90,6 +92,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_label: "Tom",
         next_visit_time: at(19, 0),
         next_visit_note: "Evening check-in",
+        next_visit_member_id: "0f0a0000-0000-4000-8000-0000000000c6",
         updated_at: at(8, 50),
       },
     ],
@@ -107,6 +110,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         household_id: DEMO_HOUSEHOLD_ID,
         visitor_name: "Sarah",
         visitor_role: "Care Team",
+        visitor_member_id: "0f0a0000-0000-4000-8000-0000000000c3",
         status_chips: ["Meds Prompted", "Ate Lunch", "Drank Fluids", "Low on Milk"],
         note: "Ate half her sandwich and drank a full mug of tea. Very settled today.",
         logged_at: at(13, 15),
@@ -116,6 +120,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         household_id: DEMO_HOUSEHOLD_ID,
         visitor_name: "Sarah",
         visitor_role: "Care Team",
+        visitor_member_id: "0f0a0000-0000-4000-8000-0000000000c3",
         status_chips: ["Meds Prompted", "Drank Fluids"],
         note: "Morning tablets with toast. Listening to the radio.",
         logged_at: at(8, 40),
@@ -125,6 +130,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         household_id: H2,
         visitor_name: "Aisha",
         visitor_role: "Care Team",
+        visitor_member_id: "0f0a0000-0000-4000-8000-0000000000c4",
         status_chips: ["Meds Prompted", "Ate Lunch"],
         note: "Cheerful, did the crossword together.",
         logged_at: at(10, 40),

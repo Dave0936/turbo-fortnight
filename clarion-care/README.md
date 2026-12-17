@@ -22,7 +22,7 @@ Open http://localhost:3000. With no Supabase keys set, the app runs on a demo da
 ## 2. Connect Supabase
 
 1. Create a Supabase project in **London (eu-west-2)**.
-2. In the SQL editor, run `supabase/migrations/0001_init.sql`.
+2. In the SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_avatars_storage.sql`. The second one creates the private `avatars` bucket for visitor photos.
 3. Run `supabase/seed.sql`. Before you run it, change the example emails (`fiona@forthvalleycare.example`, `david@example.com`, …) to real addresses you can sign in with.
 4. Under Authentication → URL configuration, add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback`) as redirect URLs.
 5. Copy `.env.local.example` to `.env.local` and fill in:
@@ -36,6 +36,8 @@ How the data is protected:
 - Carers use `submit_qr_visit` and `get_qr_context`. These return first names only.
 - Tablets use `get_tablet_display` and `raise_help_alert`. These need the household's secret tablet token, which is separate from the QR slug, so a photo of the cupboard card can't be used to read the tablet.
 - Admins only ever see their own organisation's households.
+
+**Visitor photos:** the PoA holder (in Care Circle Setup) or the provider (in the admin portal) adds a photo of each family member and carer. Photos are cropped and shrunk on the phone, then stored in a private bucket. The tablet shows the face of whoever visited and whoever is coming next. It fetches photos through `/api/tablet-photo`, which checks the tablet token before sending anything. The carer QR page never shows photos. Get consent from carers and family before uploading their photo.
 
 **Pairing a tablet:** in the admin portal, open the household and scan the *tablet pairing* QR with the tablet. The tablet remembers the link from then on.
 

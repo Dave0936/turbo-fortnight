@@ -113,7 +113,7 @@ export function TabletScreen() {
           }}
         />
       ) : calling ? (
-        <CallScreen name={callName} onEnd={() => setCalling(false)} tremor={prefs.tremor_debounce} now={now} />
+        <CallScreen name={callName} photo={data.next_visit?.photo ?? null} onEnd={() => setCalling(false)} tremor={prefs.tremor_debounce} now={now} />
       ) : tough ? (
         <ToughDay
           data={data}
@@ -165,7 +165,7 @@ function callFirst(dock: TabletPayload["accessibility_prefs"]["one_handed_dock"]
 
 const AV = "clamp(96px, 19vh, 184px)";
 
-function BigAvatar({ name, tone }: { name: string; tone: "on-brand" | "plain" | "tough" }) {
+function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "plain" | "tough"; photo?: string | null }) {
   const style: React.CSSProperties =
     tone === "on-brand"
       ? { background: "var(--brand-tint)", color: "var(--brand-primary)" }
@@ -174,7 +174,7 @@ function BigAvatar({ name, tone }: { name: string; tone: "on-brand" | "plain" | 
         : { background: "var(--bg-elevated)", color: "var(--brand-primary)" };
   return (
     <span className="cca-av" style={{ width: AV, height: AV, fontSize: `calc(${AV} * 0.42)`, ...style }} aria-hidden="true">
-      {name.slice(0, 1)}
+      {photo ? <img src={photo} alt="" draggable={false} /> : name.slice(0, 1)}
     </span>
   );
 }
@@ -217,7 +217,7 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
           </span>
           {visit ? (
             <>
-              <BigAvatar name={visit.visitor_name} tone="on-brand" />
+              <BigAvatar name={visit.visitor_name} tone="on-brand" photo={visit.photo} />
               <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight">
                 {visit.visitor_name} visited at <span className="whitespace-nowrap">{time12(visit.logged_at)}</span>
               </p>
@@ -235,7 +235,7 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
           </span>
           {next && nextName ? (
             <>
-              <BigAvatar name={nextName} tone="plain" />
+              <BigAvatar name={nextName} tone="plain" photo={next.photo} />
               <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight">
                 {nextName} is visiting at <span className="whitespace-nowrap">{time12(next.time!)}</span>
               </p>
@@ -294,7 +294,7 @@ function ToughDay({
         </p>
         {name ? (
           <div className="flex items-center gap-10">
-            <BigAvatar name={name} tone="tough" />
+            <BigAvatar name={name} tone="tough" photo={next?.photo} />
             <p className="m-0 text-left text-[clamp(34px,6vh,54px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>
               {future ? (
                 <>
@@ -354,7 +354,7 @@ function HelpScreen({ data, now, onBack }: { data: TabletPayload; now: Date; onB
   );
 }
 
-function CallScreen({ name, onEnd, tremor, now }: { name: string; onEnd: () => void; tremor: boolean; now: Date }) {
+function CallScreen({ name, photo, onEnd, tremor, now }: { name: string; photo: string | null; onEnd: () => void; tremor: boolean; now: Date }) {
   const [stage, setStage] = useState<"ringing" | "sent">("ringing");
   useEffect(() => {
     const t = setTimeout(() => setStage("sent"), 5000);
@@ -364,7 +364,7 @@ function CallScreen({ name, onEnd, tremor, now }: { name: string; onEnd: () => v
     <div className="cca-lr cc-fade">
       <Header now={now} />
       <div className="cca-call">
-        <span className="cca-av" aria-hidden="true">{name.slice(0, 1)}</span>
+        <span className="cca-av" aria-hidden="true">{photo ? <img src={photo} alt="" draggable={false} /> : name.slice(0, 1)}</span>
         <p className="cca-call__t">{stage === "ringing" ? `Calling ${name}…` : `${name} knows you'd like a chat`}</p>
         <p className="cca-call__state" role="status">
           <i aria-hidden="true" />

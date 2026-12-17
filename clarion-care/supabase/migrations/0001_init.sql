@@ -59,10 +59,16 @@ create table public.circle_members (
   role          text not null check (role in ('poa_admin', 'family', 'carer_qr')),
   email         text,
   phone         text,
-  avatar_url    text,
-  is_active     boolean not null default true
+  avatar_url    text, -- storage path in the private "avatars" bucket (see 0002_avatars_storage.sql)
+  is_active     boolean not null default true,
+  -- A photo must sit in its own household's folder, so no one can point at another family's photos.
+  constraint avatar_in_household check (avatar_url is null or split_part(avatar_url, '/', 1) = household_id::text)
 );
 create index on public.circle_members (household_id);
+
+-- Who is coming next, as a person in the circle, so the tablet can show their face.
+alter table public.households
+  add column next_visit_member_id uuid references public.circle_members (id) on delete set null;
 create index on public.circle_members (user_id);
 
 create table public.visit_logs (
@@ -70,6 +76,7 @@ create table public.visit_logs (
   household_id  uuid not null references public.households (id) on delete cascade,
   visitor_name  text not null check (length(visitor_name) between 1 and 60),
   visitor_role  text check (length(visitor_role) <= 40),
+  visitor_member_id uuid references public.circle_members (id) on delete set null, -- who, when they were picked from the roster
   status_chips  text[] not null default '{}' check (cardinality(status_chips) <= 12),
   note          text check (length(note) <= 1000),
   logged_at     timestamptz not null default now()
@@ -171,6 +178,11 @@ create trigger emergency_sheets_touch before update on public.emergency_sheets
 create or replace function public.households_guard()
 returns trigger language plpgsql set search_path = '' as $$
 begin
+  if new.next_visit_member_id is not null and not exists (
+       select 1 from public.circle_members c where c.id = new.next_visit_member_id and c.household_id = new.id) then
+    raise exception 'That person is not in this Care Circle' using errcode = '23514';
+  end if;
+  if tg_op = 'INSERT' then return new; end if;
   -- Service role / SQL editor, org staff, or one of the checked RPCs below (they set this flag).
   if auth.uid() is null or public.is_org_member(old.org_id)
      or current_setting('clarion.trusted_rpc', true) = 'on' then
@@ -187,7 +199,7 @@ begin
   return new;
 end $$;
 
-create trigger households_guard before update on public.households
+create trigger households_guard before insert or update on public.households
   for each row execute function public.households_guard();
 
 -- Tell the living-room tablet to re-read its display payload. The tablet listens on a public
@@ -299,12 +311,14 @@ create policy "org and circle read help alerts" on public.help_alerts
 -- Write-only carer handover. Verifies the slug is live, inserts one visit, returns only a first name.
 -- Returns nothing about past visits, surnames, medication or the grab-sheet.
 create or replace function public.submit_qr_visit(
-  p_slug text, p_visitor_name text, p_visitor_role text, p_status_chips text[], p_note text
+  p_slug text, p_visitor_name text, p_visitor_role text, p_status_chips text[], p_note text,
+  p_member_id uuid default null
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   v_household public.households%rowtype;
   v_recent int;
   v_name text := left(trim(coalesce(p_visitor_name, '')), 60);
+  v_member uuid;
 begin
   select * into v_household from public.households where slug = p_slug and qr_active;
   if not found then
@@ -321,13 +335,18 @@ begin
     return jsonb_build_object('ok', false, 'error', 'Lots of updates have just been sent. Please try again in a few minutes.');
   end if;
 
-  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note)
+  -- Only link the visit to a person who really is active in this household's circle.
+  select c.id into v_member from public.circle_members c
+   where c.id = p_member_id and c.household_id = v_household.id and c.is_active;
+
+  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note, visitor_member_id)
   values (
     v_household.id,
     v_name,
     left(nullif(trim(coalesce(p_visitor_role, '')), ''), 40),
     coalesce((select array_agg(left(c, 40)) from unnest(p_status_chips[1:12]) c), '{}'),
-    left(nullif(trim(coalesce(p_note, '')), ''), 1000)
+    left(nullif(trim(coalesce(p_note, '')), ''), 1000),
+    v_member
   );
 
   return jsonb_build_object('ok', true, 'display_name', v_household.display_name);
@@ -340,6 +359,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     'display_name', h.display_name,
     'roster', coalesce((
       select jsonb_agg(jsonb_build_object(
+               'id', c.id,
                'name', split_part(c.name, ' ', 1),
                'role_label', case c.role when 'carer_qr' then coalesce(c.relationship, 'Care Team') else 'Family' end)
              order by c.role desc, c.name)
@@ -384,9 +404,13 @@ begin
     'display_mode', h.display_mode,
     'accessibility_prefs', h.accessibility_prefs,
     'latest_visit', case when v.id is null then null else jsonb_build_object(
-      'visitor_name', split_part(v.visitor_name, ' ', 1), 'logged_at', v.logged_at, 'summary', summary) end,
+      'visitor_name', split_part(v.visitor_name, ' ', 1), 'logged_at', v.logged_at, 'summary', summary,
+      'photo_member', (select c.id::text || '.' || left(md5(c.avatar_url), 8) from public.circle_members c
+                        where c.id = v.visitor_member_id and c.is_active and c.avatar_url is not null)) end,
     'next_visit', case when h.next_visit_label is null then null else jsonb_build_object(
-      'label', h.next_visit_label, 'time', h.next_visit_time, 'note', h.next_visit_note) end,
+      'label', h.next_visit_label, 'time', h.next_visit_time, 'note', h.next_visit_note,
+      'photo_member', (select c.id::text || '.' || left(md5(c.avatar_url), 8) from public.circle_members c
+                        where c.id = h.next_visit_member_id and c.is_active and c.avatar_url is not null)) end,
     'help', case when a.id is null then null else jsonb_build_object(
       'raised_at', a.raised_at, 'acknowledged_by', split_part(a.acknowledged_by, ' ', 1)) end
   );
@@ -408,12 +432,12 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke execute on function public.submit_qr_visit(text, text, text, text[], text) from public;
+revoke execute on function public.submit_qr_visit(text, text, text, text[], text, uuid) from public;
 revoke execute on function public.raise_help_alert(uuid) from public;
 grant execute on function public.raise_help_alert(uuid) to anon, authenticated;
 revoke execute on function public.get_qr_context(text) from public;
 revoke execute on function public.get_tablet_display(uuid) from public;
-grant execute on function public.submit_qr_visit(text, text, text, text[], text) to anon, authenticated;
+grant execute on function public.submit_qr_visit(text, text, text, text[], text, uuid) to anon, authenticated;
 grant execute on function public.get_qr_context(text) to anon, authenticated;
 grant execute on function public.get_tablet_display(uuid) to anon, authenticated;
 
@@ -501,17 +525,18 @@ begin
     slug = 'margaret-demo', display_mode = 'good_day', qr_active = true,
     accessibility_prefs = '{"tremor_debounce": true, "one_handed_dock": "none", "voice_on": false}',
     next_visit_label = 'David', next_visit_note = 'Bringing fish and chips for tea',
+    next_visit_member_id = '0f0a0000-0000-4000-8000-0000000000c1',
     next_visit_time = (today + time '18:00') at time zone 'Europe/London'
   where id = h;
   update public.circle_members set is_active = true where household_id = h;
   delete from public.visit_logs where household_id = h;
   delete from public.help_alerts where household_id = h;
-  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note, logged_at) values
+  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note, logged_at, visitor_member_id) values
     (h, 'Sarah', 'Care Team', array['Meds Prompted', 'Drank Fluids'], 'Morning tablets with toast. Listening to the radio.',
-       (today + time '08:40') at time zone 'Europe/London'),
+       (today + time '08:40') at time zone 'Europe/London', '0f0a0000-0000-4000-8000-0000000000c3'),
     (h, 'Sarah', 'Care Team', array['Meds Prompted', 'Ate Lunch', 'Drank Fluids', 'Low on Milk'],
        'Ate half her sandwich and drank a full mug of tea. Very settled today.',
-       (today + time '13:15') at time zone 'Europe/London');
+       (today + time '13:15') at time zone 'Europe/London', '0f0a0000-0000-4000-8000-0000000000c3');
 end $$;
 
 -- A circle member or the provider says "I've got it". Records who, so the tablet can say so.

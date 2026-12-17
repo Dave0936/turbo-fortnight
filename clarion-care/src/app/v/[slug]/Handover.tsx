@@ -9,7 +9,7 @@ import { getRecogniser } from "@/lib/speech";
 import { time12, time24 } from "@/lib/time";
 import { QUICK_UPDATES, type QrContext } from "@/lib/types";
 
-type Visitor = { name: string; role: string };
+type Visitor = { id: string | null; name: string; role: string };
 
 const PILL: React.CSSProperties = { borderRadius: 999, minHeight: 56, paddingInline: 22 };
 
@@ -71,8 +71,8 @@ export function Handover({ slug }: { slug: string }) {
   }
 
   const roster: Visitor[] = [
-    ...ctx.roster.map((r) => ({ name: r.name, role: r.role_label })),
-    { name: "Neighbour", role: "Neighbour" },
+    ...ctx.roster.map((r) => ({ id: r.id, name: r.name, role: r.role_label })),
+    { id: null, name: "Neighbour", role: "Neighbour" },
   ];
 
   const toggle = (c: string) => setChips((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
@@ -82,7 +82,7 @@ export function Handover({ slug }: { slug: string }) {
     setSending(true);
     setProblem(null);
     const res = await getRepo()
-      .submitQrVisit({ slug, visitor_name: visitor.name, visitor_role: visitor.role, status_chips: chips, note })
+      .submitQrVisit({ slug, visitor_name: visitor.name, visitor_role: visitor.role, member_id: visitor.id, status_chips: chips, note })
       .catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "Could not send. Please try again." }));
     setSending(false);
     if (res.ok) setDone({ visitor: visitor.name, name: res.display_name, at: now });

@@ -46,13 +46,21 @@ begin
     ('0f0a0000-0000-4000-8000-0000000000c5', w, 'Morag', 'Daughter', 'Dad', 'poa_admin', 'morag@example.com', '07700 900789'),
     ('0f0a0000-0000-4000-8000-0000000000c6', j, 'Tom', 'Nephew', 'Auntie Jean', 'family', 'tom@example.com', null);
 
-  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note, logged_at) values
+  -- Link "who's coming next" to the person, so their photo can show on the tablet.
+  update public.households set next_visit_member_id = '0f0a0000-0000-4000-8000-0000000000c1' where id = m;
+  update public.households set next_visit_member_id = '0f0a0000-0000-4000-8000-0000000000c4' where id = w;
+  update public.households set next_visit_member_id = '0f0a0000-0000-4000-8000-0000000000c6' where id = j;
+
+  insert into public.visit_logs (household_id, visitor_name, visitor_role, status_chips, note, logged_at, visitor_member_id) values
     (m, 'Sarah', 'Care Team', array['Meds Prompted', 'Drank Fluids'],
-     'Morning tablets with toast. Listening to the radio.', (today + time '08:40') at time zone 'Europe/London'),
+     'Morning tablets with toast. Listening to the radio.', (today + time '08:40') at time zone 'Europe/London',
+     '0f0a0000-0000-4000-8000-0000000000c3'),
     (m, 'Sarah', 'Care Team', array['Meds Prompted', 'Ate Lunch', 'Drank Fluids', 'Low on Milk'],
-     'Ate half her sandwich and drank a full mug of tea. Very settled today.', (today + time '13:15') at time zone 'Europe/London'),
+     'Ate half her sandwich and drank a full mug of tea. Very settled today.', (today + time '13:15') at time zone 'Europe/London',
+     '0f0a0000-0000-4000-8000-0000000000c3'),
     (w, 'Aisha', 'Care Team', array['Meds Prompted', 'Ate Lunch'],
-     'Cheerful, did the crossword together.', (today + time '10:40') at time zone 'Europe/London');
+     'Cheerful, did the crossword together.', (today + time '10:40') at time zone 'Europe/London',
+     '0f0a0000-0000-4000-8000-0000000000c4');
 
   insert into public.emergency_sheets
     (household_id, baseline_summary, acute_alert, critical_meds, allergies, lpa_holder, gp_phone, agency_phone) values

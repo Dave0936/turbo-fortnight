@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { PhotoPicker } from "@/components/Photo";
 import { Notice, Switch } from "@/components/ui";
 import { getRepo } from "@/lib/repo";
 import type { CircleMember } from "@/lib/types";
@@ -45,6 +46,7 @@ export default function SetupPage() {
         {people.map((m) => (
           <Row
             key={m.id}
+            lead={<PhotoPicker member={m} canEdit={isPoa} />}
             title={
               <>
                 {m.name}
@@ -62,6 +64,22 @@ export default function SetupPage() {
         >
           <Switch label="Agency carers can use the QR card" checked={h.qr_active} disabled={!isPoa} onChange={(v) => void run(getRepo().updateHousehold(h.id, { qr_active: v }))} />
         </Row>
+        {carers.length ? (
+          <div className="rounded-[18px] border-[1.5px] border-line bg-elevated px-5 py-4">
+            <p className="m-0 text-[17px] font-bold">Carer photos</p>
+            <p className="m-0 mt-1 text-[15px] leading-snug text-ink-2">
+              So {h.display_name} can see who has visited. Photos stay private to the Care Circle and the living-room screen.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-5">
+              {carers.map((c) => (
+                <div key={c.id} className="flex flex-col items-center gap-1">
+                  <PhotoPicker member={c} canEdit={isPoa} />
+                  <span className="text-[15px] font-semibold">{c.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="mt-auto pt-8">
           <Link href="/family/setup/qr" className="cca-btn cca-btn--primary cca-btn--block no-underline">
@@ -78,9 +96,10 @@ function Badge({ role }: { role: CircleMember["role"] }) {
   return <span className={`ml-1 inline-flex min-h-8 items-center whitespace-nowrap rounded-full px-3 align-middle text-[15px] font-semibold ${b.cls}`}>{b.text}</span>;
 }
 
-function Row({ title, sub, children }: { title: React.ReactNode; sub?: string; children: React.ReactNode }) {
+function Row({ title, sub, children, lead }: { title: React.ReactNode; sub?: string; children: React.ReactNode; lead?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-[18px] border-[1.5px] border-line bg-elevated px-5 py-4">
+    <div className="flex items-center gap-3 rounded-[18px] border-[1.5px] border-line bg-elevated px-4 py-4">
+      {lead}
       <div className="min-w-0 flex-1">
         <p className="m-0 text-[19px] font-bold leading-snug">{title}</p>
         {sub ? <p className="m-0 mt-1 text-[16px] leading-snug text-ink-2">{sub}</p> : null}

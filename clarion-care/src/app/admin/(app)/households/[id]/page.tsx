@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@/components/Icon";
+import { PhotoPicker } from "@/components/Photo";
 import { QrCard } from "@/components/QrCard";
 import { Avatar, Field, Notice, Segmented, SettingRow, Switch } from "@/components/ui";
 import { isSupabaseConfigured } from "@/lib/config";
@@ -111,7 +112,7 @@ function Circle({ b }: { b: HouseholdBundle }) {
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {people.map((m) => (
           <li key={m.id} className="cca-person items-center">
-            <Avatar name={m.name} />
+            <PhotoPicker member={m} canEdit />
             <div className="cca-person__main">
               <p className="cca-person__n">{m.name}{m.relationship ? ` — ${m.relationship}` : ""}</p>
               <p className="cca-person__r">{m.email ?? "No email yet"}</p>
@@ -217,7 +218,12 @@ function Roster({ b }: { b: HouseholdBundle }) {
       {carers.length ? (
         <div>
           {carers.map((c) => (
-            <SettingRow key={c.id} title={`${c.name} — ${c.relationship ?? "Care Team"}`} sub={c.is_active ? "Shown on the card" : "Hidden from the card"}>
+            <SettingRow
+              key={c.id}
+              lead={<PhotoPicker member={c} canEdit size={52} />}
+              title={`${c.name} — ${c.relationship ?? "Care Team"}`}
+              sub={c.is_active ? "Shown on the card. Their photo shows on the tablet after a visit." : "Hidden from the card"}
+            >
               <Switch label={`Show ${c.name} on the card`} checked={c.is_active} onChange={(v) => void getRepo().setMemberActive(c.id, v)} />
               <button type="button" className="cca-btn cca-btn--quiet" onClick={() => void getRepo().removeMember(c.id)} aria-label={`Remove ${c.name}`}>
                 <Icon name="x" />

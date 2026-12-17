@@ -41,6 +41,8 @@ export interface Household {
   next_visit_label: string | null;
   next_visit_time: string | null;
   next_visit_note: string | null;
+  /** The circle member who is coming next, so their photo can show. */
+  next_visit_member_id: string | null;
   updated_at: string;
 }
 
@@ -64,6 +66,8 @@ export interface VisitLog {
   household_id: string;
   visitor_name: string;
   visitor_role: string | null;
+  /** Set when the carer picked themselves from the roster, so their photo can show. */
+  visitor_member_id: string | null;
   status_chips: string[];
   note: string | null;
   logged_at: string;
@@ -111,8 +115,8 @@ export interface TabletPayload {
   display_name: string;
   display_mode: DisplayMode;
   accessibility_prefs: AccessibilityPrefs;
-  latest_visit: { visitor_name: string; logged_at: string; summary: string } | null;
-  next_visit: { label: string; time: string | null; note: string | null } | null;
+  latest_visit: { visitor_name: string; logged_at: string; summary: string; photo: string | null } | null;
+  next_visit: { label: string; time: string | null; note: string | null; photo: string | null } | null;
   /** The latest help press in the last 30 minutes, and who has picked it up. */
   help: { raised_at: string; acknowledged_by: string | null } | null;
 }
@@ -120,7 +124,7 @@ export interface TabletPayload {
 /** What an anonymous carer on /v/[slug] may see: a first name and a roster of first names. */
 export interface QrContext {
   display_name: string;
-  roster: { name: string; role_label: string }[];
+  roster: { id: string; name: string; role_label: string }[];
 }
 
 export interface HouseholdSummary {
@@ -147,6 +151,8 @@ export interface SubmitVisitInput {
   slug: string;
   visitor_name: string;
   visitor_role: string;
+  /** Roster id of the visitor; null for "Neighbour" or anyone not on the roster. */
+  member_id: string | null;
   status_chips: string[];
   note: string;
 }

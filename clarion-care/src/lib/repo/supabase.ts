@@ -52,7 +52,21 @@ export function createSupabaseRepo(): Repo {
     mode: "supabase",
 
     async getTablet(token) {
-      return check(await sb.rpc("get_tablet_display", { p_token: token }));
+      const row = check(await sb.rpc("get_tablet_display", { p_token: token }));
+      if (!row) return null;
+      // Photos come through a route that re-checks the tablet token; the key carries a version
+      // so a replaced photo isn't served from the cache.
+      const url = (key: string | null) => {
+        if (!key) return null;
+        const [m, v] = key.split(".");
+        return `/api/tablet-photo?t=${encodeURIComponent(token)}&m=${encodeURIComponent(m)}&v=${encodeURIComponent(v ?? "")}`;
+      };
+      const { latest_visit: lv, next_visit: nv, ...rest } = row;
+      return {
+        ...rest,
+        latest_visit: lv ? { visitor_name: lv.visitor_name, logged_at: lv.logged_at, summary: lv.summary, photo: url(lv.photo_member) } : null,
+        next_visit: nv ? { label: nv.label, time: nv.time, note: nv.note, photo: url(nv.photo_member) } : null,
+      };
     },
 
     subscribeTablet(token, onChange) {
@@ -78,6 +92,7 @@ export function createSupabaseRepo(): Repo {
           p_visitor_role: input.visitor_role,
           p_status_chips: input.status_chips,
           p_note: input.note,
+          p_member_id: input.member_id,
         }),
       );
       return res.ok
@@ -141,6 +156,24 @@ export function createSupabaseRepo(): Repo {
     },
     async removeMember(id) {
       check(await sb.from("circle_members").delete().eq("id", id));
+    },
+
+    async setMemberPhoto(memberId, photo) {
+      const m = must(await sb.from("circle_members").select("household_id, avatar_url").eq("id", memberId).single());
+      const path = `${m.household_id}/${memberId}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+      const up = await sb.storage.from("avatars").upload(path, photo, { contentType: "image/jpeg", upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      check(await sb.from("circle_members").update({ avatar_url: path }).eq("id", memberId));
+      if (m.avatar_url) await sb.storage.from("avatars").remove([m.avatar_url]);
+    },
+    async removeMemberPhoto(memberId) {
+      const m = must(await sb.from("circle_members").select("avatar_url").eq("id", memberId).single());
+      check(await sb.from("circle_members").update({ avatar_url: null }).eq("id", memberId));
+      if (m.avatar_url) await sb.storage.from("avatars").remove([m.avatar_url]);
+    },
+    async photoUrl(path) {
+      const { data } = await sb.storage.from("avatars").createSignedUrl(path, 3600);
+      return data?.signedUrl ?? null;
     },
 
     async inviteMember(memberId) {

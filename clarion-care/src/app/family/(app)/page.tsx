@@ -6,7 +6,8 @@ import { Icon } from "@/components/Icon";
 import { DemoBadge } from "@/components/ui";
 import { useNow } from "@/lib/hooks";
 import { getRepo } from "@/lib/repo";
-import { firstName, initials, shoppingFlags, statusChips } from "@/lib/summary";
+import { PersonAvatar } from "@/components/Photo";
+import { firstName, shoppingFlags, statusChips } from "@/lib/summary";
 import { isSameLondonDay, partOfDay, shortDate, time12, time24 } from "@/lib/time";
 import type { HelpAlert, VisitLog } from "@/lib/types";
 import { useFamily } from "./FamilyContext";
@@ -45,6 +46,7 @@ export default function TimelinePage() {
     return () => clearTimeout(t);
   }, [banner, latest]);
 
+  const memberPhoto = (id: string | null) => (id ? bundle.members.find((m) => m.id === id)?.avatar_url ?? null : null);
   const dayVisits = visits.filter((v) => isSameLondonDay(v.logged_at, day));
   const dayAlerts = alerts.filter((a) => a.acknowledged_at && isSameLondonDay(a.raised_at, day));
   const openAlerts = alerts.filter((a) => !a.acknowledged_at);
@@ -108,12 +110,17 @@ export default function TimelinePage() {
           <ol className="relative m-0 flex list-none flex-col gap-5 p-0">
             {items.map((it, i) => (
               <Row key={it.kind + it.at} dot="done" last={i === items.length - 1 && !upcoming}>
-                {it.kind === "visit" ? <VisitCard v={it.v} /> : <HelpCard a={it.a} />}
+                {it.kind === "visit" ? <VisitCard v={it.v} photo={memberPhoto(it.v.visitor_member_id)} /> : <HelpCard a={it.a} />}
               </Row>
             ))}
             {upcoming ? (
               <Row dot="next" last>
-                <UpcomingCard label={upcoming.next_visit_label ?? "Someone"} time={upcoming.next_visit_time!} note={upcoming.next_visit_note} />
+                <UpcomingCard
+                  label={upcoming.next_visit_label ?? "Someone"}
+                  time={upcoming.next_visit_time!}
+                  note={upcoming.next_visit_note}
+                  photo={memberPhoto(upcoming.next_visit_member_id)}
+                />
               </Row>
             ) : null}
           </ol>
@@ -135,16 +142,14 @@ function Row({ dot, last, children }: { dot: "done" | "next"; last?: boolean; ch
   );
 }
 
-function VisitCard({ v }: { v: VisitLog }) {
+function VisitCard({ v, photo }: { v: VisitLog; photo: string | null }) {
   const status = statusChips(v);
   const shopping = shoppingFlags(v);
   return (
     <article className="cc-fade rounded-[20px] border-[1.5px] border-line bg-brand-tint p-5">
       <div className="flex items-start justify-between gap-3">
         <span className="pt-1 font-mono text-[22px] font-medium text-brand">{time24(v.logged_at)}</span>
-        <span className={`cca-av ${v.visitor_role === "Care Team" ? "cca-av--carer" : ""}`} style={{ width: 56, height: 56 }} aria-hidden="true">
-          {initials(v.visitor_name)}
-        </span>
+        <PersonAvatar name={v.visitor_name} avatarUrl={photo} size={56} carer={v.visitor_role === "Care Team"} />
       </div>
       <h2 className="m-0 mt-2 font-display text-[23px] font-bold leading-tight">
         {v.visitor_name} visited at {time12(v.logged_at)}
@@ -170,16 +175,20 @@ function VisitCard({ v }: { v: VisitLog }) {
   );
 }
 
-function UpcomingCard({ label, time, note }: { label: string; time: string; note: string | null }) {
+function UpcomingCard({ label, time, note, photo }: { label: string; time: string; note: string | null; photo: string | null }) {
   const name = firstName(label);
   return (
     <article className="relative overflow-hidden rounded-[20px] border-[1.5px] border-line bg-elevated p-5 pl-6">
       <span className="absolute inset-y-0 left-0 w-[6px] bg-upcoming" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <span className="pt-1 font-mono text-[22px] font-medium text-ink-2">{time24(time)}</span>
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface text-ink-2" aria-hidden="true">
-          <Icon name="user" size={30} />
-        </span>
+        {photo ? (
+          <PersonAvatar name={name} avatarUrl={photo} size={56} />
+        ) : (
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface text-ink-2" aria-hidden="true">
+            <Icon name="user" size={30} />
+          </span>
+        )}
       </div>
       <h2 className="m-0 mt-2 font-display text-[23px] font-bold leading-tight text-ink-2">Upcoming: {name} visiting</h2>
       <p className="m-0 mt-1 text-[17px] text-ink-2">Scheduled {partOfDay(new Date(time)).toLowerCase()} check-in</p>

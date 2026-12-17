@@ -4,6 +4,7 @@ import { DEMO_COOKIES, DEMO_SLUG } from "../config";
 import { buildDemoDb, DEMO_FAMILY_MEMBER_ID, DEMO_ORG_ID, type DemoDb } from "../demo-seed";
 import { randomSuffix, slugify, tabletSummary } from "../summary";
 import type { HouseholdBundle, HouseholdSummary, TabletPayload } from "../types";
+import { blobToDataUrl } from "../photo";
 import type { Repo } from "./types";
 
 const KEY = "clarion-demo-db-v1";
@@ -15,7 +16,7 @@ function load(): DemoDb {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw) as DemoDb;
-      if (db.version === 2) return db;
+      if (db.version === 3) return db;
     }
   } catch {
     /* fall through to a fresh seed */
@@ -93,14 +94,21 @@ export function createLocalRepo(): Repo {
       const h = db.households.find((x) => x.tablet_token === key || x.slug === key) ?? db.households.find((x) => x.slug === DEMO_SLUG);
       if (!h) return later(null);
       const latest = db.visit_logs.filter((v) => v.household_id === h.id).sort(byNewest)[0];
+      // Only an active member of this household's circle can lend their photo to the screen.
+      const photoOf = (id: string | null) => {
+        const m = id ? db.circle_members.find((x) => x.id === id && x.household_id === h.id && x.is_active) : null;
+        return m?.avatar_url ?? null;
+      };
       const payload: TabletPayload = {
         display_name: h.display_name,
         display_mode: h.display_mode,
         accessibility_prefs: h.accessibility_prefs,
         latest_visit: latest
-          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips) }
+          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips), photo: photoOf(latest.visitor_member_id) }
           : null,
-        next_visit: h.next_visit_label ? { label: h.next_visit_label, time: h.next_visit_time, note: h.next_visit_note } : null,
+        next_visit: h.next_visit_label
+          ? { label: h.next_visit_label, time: h.next_visit_time, note: h.next_visit_note, photo: photoOf(h.next_visit_member_id) }
+          : null,
         help: (() => {
           const a = db.help_alerts
             .filter((x) => x.household_id === h.id && Date.parse(x.raised_at) > demoNow(db) - 30 * 60_000)
@@ -118,7 +126,7 @@ export function createLocalRepo(): Repo {
       if (!h) return later(null);
       const roster = db.circle_members
         .filter((m) => m.household_id === h.id && m.is_active && (m.role === "carer_qr" || m.role === "family"))
-        .map((m) => ({ name: m.name, role_label: m.role === "carer_qr" ? "Care Team" : "Family" }));
+        .map((m) => ({ id: m.id, name: m.name, role_label: m.role === "carer_qr" ? "Care Team" : "Family" }));
       return later({ display_name: h.display_name, roster });
     },
 
@@ -135,6 +143,7 @@ export function createLocalRepo(): Repo {
           visitor_role: input.visitor_role.slice(0, 40),
           status_chips: input.status_chips.slice(0, 12),
           note: input.note.slice(0, 1000) || null,
+          visitor_member_id: d.circle_members.some((m) => m.id === input.member_id && m.household_id === h.id && m.is_active) ? input.member_id : null,
           logged_at: now,
         });
         const hh = d.households.find((x) => x.id === h.id)!;
@@ -208,6 +217,21 @@ export function createLocalRepo(): Repo {
     async removeMember(id) {
       save((db) => void (db.circle_members = db.circle_members.filter((x) => x.id !== id)));
     },
+    async setMemberPhoto(id, photo) {
+      const url = await blobToDataUrl(photo);
+      save((db) => {
+        const m = db.circle_members.find((x) => x.id === id);
+        if (m) m.avatar_url = url;
+      });
+    },
+    async removeMemberPhoto(id) {
+      save((db) => {
+        const m = db.circle_members.find((x) => x.id === id);
+        if (m) m.avatar_url = null;
+      });
+    },
+    photoUrl: (u) => later(u),
+
     async inviteMember(id) {
       const token = randomSuffix(16);
       return { link: `${location.origin}/family/login?invite=${token}&member=${id}`, emailed: false };
@@ -252,6 +276,7 @@ export function createLocalRepo(): Repo {
         next_visit_label: input.next_visit_label || null,
         next_visit_time: input.next_visit_time,
         next_visit_note: input.next_visit_note || null,
+        next_visit_member_id: null,
         updated_at: now,
       };
       save((db) => {
