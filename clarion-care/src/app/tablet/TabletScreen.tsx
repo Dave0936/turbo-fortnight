@@ -153,7 +153,7 @@ function Header({ now }: { now: Date }) {
   return (
     <div className="flex items-center justify-between gap-8">
       <h1 className="cca-lr__day m-0">{dayAnchor(now)}</h1>
-      <span className="cca-lr__clock font-mono font-medium tabular-nums">{time12(now)}</span>
+      <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
     </div>
   );
 }
@@ -163,7 +163,7 @@ function callFirst(dock: TabletPayload["accessibility_prefs"]["one_handed_dock"]
   return dock !== "right";
 }
 
-const AV = "clamp(96px, 19vh, 184px)";
+const AV = "clamp(84px, 15vh, 176px)";
 
 function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "plain" | "tough"; photo?: string | null }) {
   const style: React.CSSProperties =
@@ -206,12 +206,12 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
           <h1 className="cca-lr__day">{dayAnchor(now)}</h1>
           <span className="block"><Logo height={40} variant={prefs.high_contrast ? "tough" : "default"} /></span>
         </div>
-        <span className="font-mono text-[clamp(48px,8vh,84px)] font-medium leading-none tabular-nums">{time12(now)}</span>
+        <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-2" style={{ gap }}>
         {/* Earlier: filled heather */}
-        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2.5vh] rounded-[20px] bg-brand px-8 py-6 text-center text-on-brand" aria-label="Earlier">
+        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2vh] rounded-[20px] bg-brand px-8 py-[2.5vh] text-center text-on-brand" aria-label="Earlier">
           <span className="absolute left-7 top-7 flex h-12 w-12 items-center justify-center rounded-full bg-on-brand text-brand" aria-hidden="true">
             <Icon name="check" size={28} />
           </span>
@@ -229,7 +229,7 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
         </section>
 
         {/* Next: marigold */}
-        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2.5vh] rounded-[20px] border-[3px] border-upcoming bg-accent-tint px-8 py-6 text-center" aria-label="Next">
+        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2vh] rounded-[20px] border-[3px] border-upcoming bg-accent-tint px-8 py-[2.5vh] text-center" aria-label="Next">
           <span className="absolute left-7 top-7 text-upcoming" aria-hidden="true">
             <Icon name="clock" size={48} />
           </span>
