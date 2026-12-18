@@ -1,6 +1,7 @@
 import type {
   CircleMember,
   CircleRole,
+  EmergencySheet,
   Household,
   HouseholdBundle,
   HouseholdSummary,
@@ -17,6 +18,11 @@ export type HouseholdPatch = Partial<
     Household,
     "display_mode" | "accessibility_prefs" | "qr_active" | "next_visit_label" | "next_visit_time" | "next_visit_note" | "next_visit_member_id"
   >
+>;
+
+/** Everything on the Emergency Grab-Sheet that people can edit. */
+export type SheetPatch = Partial<
+  Pick<EmergencySheet, "baseline_summary" | "acute_alert" | "critical_meds" | "allergies" | "lpa_holder" | "gp_phone" | "agency_phone">
 >;
 
 export interface NewMemberInput {
@@ -54,6 +60,8 @@ export interface Repo {
   subscribeHousehold(householdId: string, onChange: () => void): () => void;
   updateHousehold(id: string, patch: HouseholdPatch): Promise<void>;
   acknowledgeHelp(alertId: string): Promise<void>;
+  /** Creates or updates the Emergency Grab-Sheet. The provider and the Welfare PoA admin can do this. */
+  saveSheet(householdId: string, patch: SheetPatch): Promise<void>;
   rotateQr(householdId: string): Promise<string>;
   addMember(input: NewMemberInput): Promise<CircleMember>;
   setMemberActive(memberId: string, active: boolean): Promise<void>;

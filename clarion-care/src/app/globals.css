@@ -87,11 +87,21 @@ textarea.cc-input { min-height: 120px; resize: vertical; }
 .cca-switch[data-on="true"]::after { left: 29px; background: var(--on-brand-primary); }
 .cca-tab { position: relative; }
 .cca-switch.cc-switch-sm { width: 46px; height: 28px; }
+/* Footer tabs: four equal columns, labels never wrap. */
+.cc-tab { min-width: 0; min-height: 60px; padding: 6px 0 0; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.cc-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cc-tab .cca-switch.cc-switch-sm { width: 40px; height: 24px; margin: 0; }
+.cc-tab .cca-switch.cc-switch-sm::after { top: 3px; left: 3px; width: 18px; height: 18px; }
+.cc-tab .cca-switch.cc-switch-sm[data-on="true"]::after { left: 19px; }
+/* Long email addresses wrap instead of pushing the card wider than the phone. */
+.cca-person__r, .cca-person__n { overflow-wrap: anywhere; }
 .cca-switch.cc-switch-sm::after { top: 4px; left: 4px; width: 20px; height: 20px; }
 .cca-switch.cc-switch-sm[data-on="true"]::after { left: 22px; }
 
 /* ---------- Living-room tablet: fill the device instead of a fixed 1280×800 board ---------- */
 .cc-tablet {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   position: fixed;
   inset: 0;
   overflow: hidden;

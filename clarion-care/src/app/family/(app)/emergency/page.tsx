@@ -8,7 +8,7 @@ import { useFamily } from "../FamilyContext";
 
 /** One-page summary for paramedics and A&E, readable in ten seconds at 2 AM. */
 export default function EmergencyPage() {
-  const { bundle } = useFamily();
+  const { bundle, isPoa } = useFamily();
   const { household: h, sheet } = bundle;
   const now = useNow(60_000);
   const meds = sheet?.critical_meds ?? [];
@@ -46,7 +46,16 @@ export default function EmergencyPage() {
 
       <main className="flex flex-col gap-5 px-5 py-6">
         {!sheet ? (
-          <p className="text-[17px]">No grab-sheet has been set up yet. Ask the care team to add one.</p>
+          <>
+            <p className="m-0 text-[17px]">
+              No grab-sheet has been set up yet. {isPoa ? "Add the details paramedics need." : "Ask the care team or the Welfare PoA admin to add one."}
+            </p>
+            {isPoa ? (
+              <Link href="/family/emergency/edit" className="cca-btn cca-btn--primary no-print">
+                <Icon name="pencil" /> Set up the grab-sheet
+              </Link>
+            ) : null}
+          </>
         ) : (
           <>
             <Card accent="var(--brand-primary)" title="Baseline vs. new tonight">
@@ -111,9 +120,18 @@ export default function EmergencyPage() {
             <p className="m-0 text-center text-[16px] text-ink-2" suppressHydrationWarning>
               Clarion Care <span aria-hidden="true">•</span> {updatedText}
             </p>
-            <button type="button" className="cca-btn cca-btn--secondary cca-btn--block no-print" onClick={() => window.print()}>
-              <Icon name="print" /> Print / Share PDF
-            </button>
+            <div className="no-print flex flex-col gap-3">
+              {isPoa ? (
+                <Link href="/family/emergency/edit" className="cca-btn cca-btn--primary cca-btn--block">
+                  <Icon name="pencil" /> Edit details
+                </Link>
+              ) : (
+                <p className="m-0 text-center text-[15px] text-ink-2">Something wrong? Ask the care team or the Welfare PoA admin to update it.</p>
+              )}
+              <button type="button" className="cca-btn cca-btn--secondary cca-btn--block" onClick={() => window.print()}>
+                <Icon name="print" /> Print / Share PDF
+              </button>
+            </div>
           </>
         )}
       </main>

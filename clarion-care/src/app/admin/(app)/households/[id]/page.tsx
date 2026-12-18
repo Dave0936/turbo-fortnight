@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@/components/Icon";
+import { GrabSheetForm } from "@/components/GrabSheetForm";
 import { PhotoPicker } from "@/components/Photo";
 import { QrCard } from "@/components/QrCard";
 import { Avatar, Field, Notice, Segmented, SettingRow, Switch } from "@/components/ui";
@@ -30,13 +31,13 @@ export default function HouseholdPage({ params }: { params: Promise<{ id: string
   }
 
   return (
-    <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <Link href="/admin" className="no-print inline-flex w-fit items-center gap-1 text-[16px] font-bold text-brand no-underline">
         <Icon name="back" /> All households
       </Link>
       <Summary b={data} origin={origin} />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
-        <div className="no-print flex flex-col gap-6">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="no-print flex min-w-0 flex-col gap-6">
           <Circle b={data} />
           <Roster b={data} />
           <GrabSheet b={data} />
@@ -52,8 +53,8 @@ function Summary({ b, origin }: { b: HouseholdBundle; origin: string }) {
   const now = useNow(30_000);
   const tabletUrl = `${origin}/tablet?t=${h.tablet_token}`;
   return (
-    <section className="cca-card no-print flex flex-wrap items-center justify-between gap-6 p-6">
-      <div className="flex items-center gap-4">
+    <section className="cca-card no-print flex flex-wrap items-center justify-between gap-5 p-5 sm:p-6">
+      <div className="flex min-w-0 items-center gap-4">
         <Avatar name={h.display_name} size="lg" />
         <div>
           <h1 className="m-0 font-display text-[30px] font-bold leading-tight">
@@ -66,8 +67,8 @@ function Summary({ b, origin }: { b: HouseholdBundle; origin: string }) {
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="w-[280px]">
+      <div className="flex w-full flex-wrap items-center gap-4 sm:w-auto">
+        <div className="w-full sm:w-[280px]">
           <Segmented<DisplayMode>
             label="Screen mode"
             value={h.display_mode}
@@ -103,7 +104,7 @@ function Circle({ b }: { b: HouseholdBundle }) {
   }
 
   return (
-    <section className="cca-card flex flex-col gap-5 p-6" aria-labelledby="circle-h">
+    <section className="cca-card flex flex-col gap-5 p-5 sm:p-6" aria-labelledby="circle-h">
       <div>
         <h2 id="circle-h" className="m-0 font-display text-[22px] font-semibold">Invite Family / PoA Admin</h2>
         <p className="m-0 mt-1 text-[15px] text-ink-2">Family see the timeline and Grab-Sheet. The Welfare PoA admin can also manage roles.</p>
@@ -111,7 +112,7 @@ function Circle({ b }: { b: HouseholdBundle }) {
 
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {people.map((m) => (
-          <li key={m.id} className="cca-person items-center">
+          <li key={m.id} className="cca-person flex-wrap items-center">
             <PhotoPicker member={m} canEdit />
             <div className="cca-person__main">
               <p className="cca-person__n">{m.name}{m.relationship ? ` — ${m.relationship}` : ""}</p>
@@ -124,14 +125,14 @@ function Circle({ b }: { b: HouseholdBundle }) {
                 {!m.is_active ? <span className="cca-tag cca-tag--quiet">Paused</span> : null}
               </div>
             </div>
-            <div className="flex flex-col gap-2">
-              <button type="button" className="cca-btn cca-btn--secondary" style={{ minHeight: 48 }} onClick={() => void invite(m)} disabled={!m.email}>
+            <div className="flex w-full gap-2 sm:w-auto sm:flex-col">
+              <button type="button" className="cca-btn cca-btn--secondary flex-1 sm:flex-none" style={{ minHeight: 48 }} onClick={() => void invite(m)} disabled={!m.email}>
                 <Icon name="mail" /> Invite link
               </button>
               <button
                 type="button"
-                className="cca-btn cca-btn--quiet"
-                style={{ minHeight: 44 }}
+                className="cca-btn cca-btn--quiet flex-1 sm:flex-none"
+                style={{ minHeight: 48 }}
                 onClick={() => confirm(`Remove ${m.name} from ${h.display_name}'s Care Circle?`) && void getRepo().removeMember(m.id)}
               >
                 Remove
@@ -208,7 +209,7 @@ function Roster({ b }: { b: HouseholdBundle }) {
   const carers = b.members.filter((m) => m.role === "carer_qr");
   const [name, setName] = useState("");
   return (
-    <section className="cca-card flex flex-col gap-4 p-6" aria-labelledby="roster-h">
+    <section className="cca-card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="roster-h">
       <div>
         <h2 id="roster-h" className="m-0 font-display text-[22px] font-semibold">Carer quick-pick roster</h2>
         <p className="m-0 mt-1 text-[15px] text-ink-2">
@@ -235,7 +236,7 @@ function Roster({ b }: { b: HouseholdBundle }) {
         <p className="m-0 text-[15px] text-ink-2">No carers listed. Visitors can still choose &ldquo;Neighbour&rdquo;.</p>
       )}
       <form
-        className="flex gap-4"
+        className="flex gap-3"
         onSubmit={async (e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -243,7 +244,7 @@ function Roster({ b }: { b: HouseholdBundle }) {
           setName("");
         }}
       >
-        <input className="cc-input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Carer's first name" aria-label="Carer's first name" maxLength={30} />
+        <input className="cc-input min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Carer's first name" aria-label="Carer's first name" maxLength={30} />
         <button type="submit" className="cca-btn cca-btn--secondary"><Icon name="plus" /> Add</button>
       </form>
     </section>
@@ -252,15 +253,25 @@ function Roster({ b }: { b: HouseholdBundle }) {
 
 function GrabSheet({ b }: { b: HouseholdBundle }) {
   const s = b.sheet;
+  const [editing, setEditing] = useState(false);
   return (
-    <section className="cca-card flex flex-col gap-3 p-6" aria-labelledby="gs-h">
-      <h2 id="gs-h" className="m-0 font-display text-[22px] font-semibold">Emergency Grab-Sheet</h2>
-      {!s ? (
+    <section className="cca-card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="gs-h">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="gs-h" className="m-0 font-display text-[22px] font-semibold">Emergency Grab-Sheet</h2>
+        {!editing ? (
+          <button type="button" className="cca-btn cca-btn--secondary" style={{ minHeight: 48 }} onClick={() => setEditing(true)}>
+            <Icon name="pencil" /> {s ? "Edit" : "Set up"}
+          </button>
+        ) : null}
+      </div>
+      {editing ? (
+        <GrabSheetForm householdId={b.household.id} name={b.household.display_name} sheet={s} onDone={() => setEditing(false)} onCancel={() => setEditing(false)} />
+      ) : !s ? (
         <p className="m-0 text-ink-2">Not set up yet.</p>
       ) : (
         <dl className="m-0 grid gap-3 text-[16px] md:grid-cols-2">
+          <div><dt className="cca-gs-k">New tonight</dt><dd className="m-0">{s.acute_alert || "Nothing new"}</dd></div>
           <div><dt className="cca-gs-k">Baseline</dt><dd className="m-0">{s.baseline_summary || "—"}</dd></div>
-          <div><dt className="cca-gs-k">Acute alert</dt><dd className="m-0">{s.acute_alert || "—"}</dd></div>
           <div><dt className="cca-gs-k">Critical medication</dt><dd className="m-0">{s.critical_meds.map((m) => m.name).join(", ") || "None recorded"}</dd></div>
           <div><dt className="cca-gs-k">Allergies</dt><dd className="m-0">{s.allergies.join(", ") || "None known"}</dd></div>
           <div><dt className="cca-gs-k">Health &amp; Welfare LPA</dt><dd className="m-0">{s.lpa_holder || "—"}</dd></div>
@@ -278,8 +289,8 @@ function QrManagement({ b, origin }: { b: HouseholdBundle; origin: string }) {
   const tabletUrl = `${origin}/tablet?t=${h.tablet_token}`;
 
   return (
-    <aside className="flex flex-col gap-6">
-      <section className="cca-card flex flex-col gap-4 p-6" aria-labelledby="qr-h">
+    <aside className="flex min-w-0 flex-col gap-6">
+      <section className="cca-card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="qr-h">
         <h2 id="qr-h" className="no-print m-0 font-display text-[22px] font-semibold">Carer QR card</h2>
         <div className="no-print">
           <SettingRow title="Write-only QR access" sub={h.qr_active ? "Carers can log visits with the card." : "The card is switched off. Scans show a polite notice."}>

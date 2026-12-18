@@ -140,6 +140,10 @@ export function createSupabaseRepo(): Repo {
       check(await sb.from("households").update(patch).eq("id", id));
     },
 
+    async saveSheet(householdId, patch) {
+      check(await sb.from("emergency_sheets").upsert({ household_id: householdId, ...patch }, { onConflict: "household_id" }));
+    },
+
     async acknowledgeHelp(alertId) {
       check(await sb.rpc("acknowledge_help_alert", { p_id: alertId }));
     },

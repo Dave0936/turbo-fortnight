@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   const qrOff = rows.filter((r) => !r.household.qr_active).length;
 
   return (
-    <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 font-display text-[32px] font-bold leading-tight">Client households</h1>
@@ -36,8 +36,19 @@ export default function AdminDashboard() {
       {error ? <Notice tone="flag">{error}</Notice> : null}
       {creating ? <NewHousehold onDone={() => setCreating(false)} /> : null}
 
-      <div className="overflow-x-auto rounded-[20px] border-[1.5px] border-line bg-elevated">
-        <table className="w-full min-w-[760px] border-collapse text-left text-[16px]">
+      {/* Phones: one card per client, nothing to scroll sideways. */}
+      <ul className="m-0 flex list-none flex-col gap-3 p-0 md:hidden" aria-label="Client households">
+        {data === undefined ? (
+          <li className="cca-card p-5 text-center text-ink-2">Loading households…</li>
+        ) : rows.length === 0 ? (
+          <li className="cca-card p-5 text-center text-ink-2">No households yet. Add your first client above.</li>
+        ) : (
+          rows.map((r) => <MobileRow key={r.household.id} r={r} now={now} />)
+        )}
+      </ul>
+
+      <div className="hidden rounded-[20px] border-[1.5px] border-line bg-elevated md:block">
+        <table className="w-full border-collapse text-left text-[16px]">
           <thead>
             <tr className="border-b-[1.5px] border-line text-[14px] text-ink-2">
               <th scope="col" className="px-5 py-3 font-bold">Client</th>
@@ -61,6 +72,50 @@ export default function AdminDashboard() {
       </div>
       <p className="m-0 text-[14px] text-ink-2">Everyone you see here belongs to your organisation only. Other providers and councils cannot see these records.</p>
     </main>
+  );
+}
+
+function ModePill({ tough }: { tough: boolean }) {
+  return tough ? (
+    <span className="cca-pill" style={{ background: "#120F17", color: "#FFE600" }}><span className="cca-pill__dot" />Tough Day</span>
+  ) : (
+    <span className="cca-pill cca-pill--quiet"><span className="cca-pill__dot" />Good Day</span>
+  );
+}
+
+function QrPill({ on }: { on: boolean }) {
+  return on ? (
+    <span className="cca-pill cca-pill--calm" style={{ boxShadow: "inset 0 0 0 2px var(--brand-primary)" }}><Icon name="check" size={16} />QR active</span>
+  ) : (
+    <span className="cca-pill cca-pill--flag"><Icon name="lock" size={16} />QR off</span>
+  );
+}
+
+function MobileRow({ r, now }: { r: HouseholdSummary; now: Date }) {
+  const h = r.household;
+  return (
+    <li>
+      <Link href={`/admin/households/${h.id}`} className="cca-card flex flex-col gap-3 p-5 text-ink no-underline">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="m-0 text-[19px] font-bold">
+              {h.display_name}
+              {h.age ? <span className="font-normal text-ink-2"> ({h.age})</span> : null}
+            </p>
+            <p className="m-0 mt-1 text-[15px] text-ink-2">
+              Last visit <span className="font-mono">{lastVisitText(r.last_visit_at, now)}</span>
+              {r.last_visitor ? ` · ${r.last_visitor}` : ""}
+            </p>
+          </div>
+          <span className="mt-1 flex-none text-brand" aria-hidden="true"><Icon name="chevron" /></span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ModePill tough={h.display_mode === "tough_day"} />
+          <QrPill on={h.qr_active} />
+          <span className="text-[15px] text-ink-2">{r.member_count} {r.member_count === 1 ? "person" : "people"}</span>
+        </div>
+      </Link>
+    </li>
   );
 }
 

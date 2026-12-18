@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Segmented, SettingRow, Switch } from "@/components/ui";
+import { useHighContrast } from "@/lib/contrast";
 import { getRepo } from "@/lib/repo";
 import type { AccessibilityPrefs, Dock } from "@/lib/types";
 import { useFamily } from "../FamilyContext";
@@ -24,6 +25,7 @@ export default function CarePlanPage() {
           <PlanLink href="/family/setup/qr" icon="qr" title={`${h.display_name}'s QR Card`} sub={h.qr_active ? "The cupboard card carers scan. It's working." : "The cupboard card is switched off."} />
         </nav>
         <ScreenSettings />
+        <PhoneSettings />
       </main>
     </>
   );
@@ -80,6 +82,9 @@ function ScreenSettings() {
         <SettingRow title="Tremor-safe buttons" sub="Buttons act on release after a steady press, with wider gaps.">
           <Switch label="Tremor-safe buttons" checked={prefs.tremor_debounce} onChange={(v) => void setPref("tremor_debounce", v)} />
         </SettingRow>
+        <SettingRow title="High contrast" sub="Bright yellow on dark with bolder outlines. Tough Day is always high contrast.">
+          <Switch label="High contrast living-room screen" checked={!!prefs.high_contrast} onChange={(v) => void setPref("high_contrast", v)} />
+        </SettingRow>
         <SettingRow title="Voice announcements" sub="Reads new updates aloud on the screen.">
           <Switch label="Voice announcements" checked={prefs.voice_on} onChange={(v) => void setPref("voice_on", v)} />
         </SettingRow>
@@ -101,6 +106,21 @@ function ScreenSettings() {
         </div>
       </div>
       {err ? <p role="alert" className="m-0 text-[15px] font-bold text-accent-ink">{err}</p> : null}
+    </section>
+  );
+}
+
+/** Per-device choices for whoever is holding this phone. */
+function PhoneSettings() {
+  const [hc, setHc] = useHighContrast();
+  return (
+    <section className="cca-card mb-4 flex flex-col gap-4" aria-labelledby="phone-h">
+      <h2 id="phone-h" className="cca-card__title flex items-center gap-2">
+        <Icon name="contrast" /> This phone
+      </h2>
+      <SettingRow title="High contrast" sub="Easier to read in bright light or with low vision. Only changes this phone.">
+        <Switch label="High contrast on this phone" checked={hc} onChange={setHc} />
+      </SettingRow>
     </section>
   );
 }

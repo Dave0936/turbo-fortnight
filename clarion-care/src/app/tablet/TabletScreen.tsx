@@ -102,7 +102,7 @@ export function TabletScreen() {
   }
 
   return (
-    <div className="cc-tablet" data-mode={tough && !showHelp ? "tough-day" : undefined}>
+    <div className="cc-tablet" data-mode={tough && !showHelp ? "tough-day" : undefined} data-theme={!tough && prefs.high_contrast ? "high-contrast" : undefined}>
       {showHelp ? (
         <HelpScreen
           data={data}
@@ -204,7 +204,7 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
       <div className="flex items-start justify-between gap-8">
         <div className="flex flex-col items-start gap-3">
           <h1 className="cca-lr__day">{dayAnchor(now)}</h1>
-          <span className="block"><Logo height={40} /></span>
+          <span className="block"><Logo height={40} variant={prefs.high_contrast ? "tough" : "default"} /></span>
         </div>
         <span className="font-mono text-[clamp(48px,8vh,84px)] font-medium leading-none tabular-nums">{time12(now)}</span>
       </div>

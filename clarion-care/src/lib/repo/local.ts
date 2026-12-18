@@ -181,6 +181,28 @@ export function createLocalRepo(): Repo {
       });
     },
 
+    async saveSheet(householdId, patch) {
+      save((db) => {
+        const now = new Date().toISOString();
+        const s = db.emergency_sheets.find((x) => x.household_id === householdId);
+        if (s) Object.assign(s, patch, { updated_at: now });
+        else
+          db.emergency_sheets.push({
+            id: crypto.randomUUID(),
+            household_id: householdId,
+            baseline_summary: null,
+            acute_alert: null,
+            critical_meds: [],
+            allergies: [],
+            lpa_holder: null,
+            gp_phone: null,
+            agency_phone: null,
+            ...patch,
+            updated_at: now,
+          });
+      });
+    },
+
     async acknowledgeHelp(alertId) {
       save((db) => {
         const a = db.help_alerts.find((x) => x.id === alertId);

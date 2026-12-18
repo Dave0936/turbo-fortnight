@@ -54,14 +54,14 @@ export default function FamilyLayout({ children }: { children: React.ReactNode }
         <div className={`flex-1 ${inFlow ? "" : "pb-[112px]"}`}>{children}</div>
         {inFlow ? null : (
           <nav
-            className="no-print fixed inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-[520px] items-center gap-1 border-t-[1.5px] border-line bg-elevated px-2 pb-4 pt-1"
-            style={{ minHeight: "var(--tabbar-height)" }}
+            className="no-print fixed inset-x-0 bottom-0 z-20 mx-auto grid w-full max-w-[520px] grid-cols-4 border-t-[1.5px] border-line bg-elevated px-1 pt-1"
+            style={{ minHeight: "var(--tabbar-height)", paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
             aria-label="Care Circle"
           >
             {TABS.map((t) => (
-              <Link key={t.href} href={t.href} className="cca-tab min-w-0 flex-1 no-underline" style={{ fontSize: 13 }} aria-current={t.match(path) ? "page" : undefined}>
+              <Link key={t.href} href={t.href} className="cca-tab cc-tab no-underline" aria-current={t.match(path) ? "page" : undefined}>
                 <Icon name={t.icon} />
-                {t.label}
+                <span>{t.label}</span>
               </Link>
             ))}
             <ToughDayToggle />
@@ -83,6 +83,7 @@ function ToughDayToggle() {
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label="Tough Day Mode on the living-room screen"
       onClick={async () => {
         setPending(!on);
         await getRepo()
@@ -90,10 +91,11 @@ function ToughDayToggle() {
           .catch(() => {})
           .finally(() => setPending(null));
       }}
-      className="flex min-h-[52px] flex-none items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-elevated py-1 pl-3.5 pr-1.5 text-[15px] font-bold text-brand"
+      className="cca-tab cc-tab"
+      style={on ? { color: "var(--text-primary)" } : undefined}
     >
-      Tough Day Mode
       <span className="cca-switch cc-switch-sm pointer-events-none" aria-hidden="true" data-on={on} />
+      <span>Tough Day</span>
     </button>
   );
 }

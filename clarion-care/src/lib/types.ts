@@ -10,6 +10,8 @@ export interface AccessibilityPrefs {
   tremor_debounce: boolean;
   one_handed_dock: Dock;
   voice_on: boolean;
+  /** Good Day screen in the high-contrast theme. Tough Day is always high contrast. */
+  high_contrast?: boolean;
 }
 
 export interface Organisation {
