@@ -122,7 +122,9 @@ export function Groomers() {
               <div className="row wrap" style={{ gap: 14 }}>
                 <button className="link-btn" onClick={() => setEditing(g)}>Edit</button>
                 <button className="link-btn" onClick={() => setLeaveFor(g)}>Add leave</button>
-                {g.active ? (
+                {g.isOwner ? (
+                  <span className="sub2">Owner · always bookable</span>
+                ) : g.active ? (
                   <button
                     className="link-btn"
                     onClick={async () => {

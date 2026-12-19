@@ -54,6 +54,7 @@ export function buildSeed(todayArg?: string): SeedData {
   const token = () => Array.from({ length: 24 }, () => REF[Math.floor(rand() * REF.length)]).join("").toLowerCase();
 
   const groomers: Groomer[] = [
+    { id: "gr_debbie", name: "Debbie", initials: "D", role: "Owner & groomer", bio: "Owner of Doggywood. Grooms every breed and size, and takes the trickiest coats herself.", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: ["nervous_dogs", "hand_scissoring", "large_breeds", "puppies", "reactive_dogs"], active: true, isOwner: true },
     { id: "gr_kerry", name: "Kerry", initials: "KM", role: "Senior groomer", bio: "Hand-scissoring fan and calm with nervous pups. 9 years grooming.", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: ["nervous_dogs", "hand_scissoring", "large_breeds"], active: true },
     { id: "gr_jade", name: "Jade", initials: "JR", role: "Groomer", bio: "Puppy intros and first grooms. Endless patience and treats.", working: { days: [1, 2, 3, 4], startMin: 540, endMin: 1020 }, skills: ["puppies", "nervous_dogs"], active: true },
     { id: "gr_amy", name: "Amy", initials: "AL", role: "Groomer", bio: "Big dogs, double coats and de-sheds.", working: { days: [2, 3, 4, 5], startMin: 540, endMin: 900 }, skills: ["large_breeds", "reactive_dogs"], active: true },

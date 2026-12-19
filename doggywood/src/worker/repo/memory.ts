@@ -53,8 +53,8 @@ let shared: Store | null = null;
 export function demoProfiles(s: SeedData): Profile[] {
   const sarah = s.clients.find((c) => c.firstName === "Sarah");
   return [
-    { id: "user-owner", role: "owner", name: "Debbie" },
-    { id: "user-staff", role: "staff", name: "Kerry", groomerId: s.groomers[0]?.id },
+    { id: "user-owner", role: "owner", name: "Debbie", groomerId: s.groomers.find((g) => g.isOwner)?.id },
+    { id: "user-staff", role: "staff", name: "Kerry", groomerId: s.groomers.find((g) => g.id === "gr_kerry")?.id },
     { id: "user-client", role: "client", name: "Sarah Brown", clientId: sarah?.id },
   ];
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addDays, formatDate, formatTime, parseTime, rangeDates, salonClosedReason, salonNow, startOfWeek } from "../../../shared/calendar";
+import { addDays, formatDate, formatTime, isWeekend, parseTime, rangeDates, salonClosedReason, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { statusLabels } from "../../../shared/status";
 import { getPackage } from "../../../shared/tenant";
@@ -15,7 +15,8 @@ import { FB_DRAFT_KEY } from "./Facebook";
 export function Calendar() {
   const { toast } = useSession();
   const nav = useNavigate();
-  const [week, setWeek] = useState(() => startOfWeek(salonNow().date));
+  // At the weekend, open on the coming week rather than the one just finished.
+  const [week, setWeek] = useState(() => { const t = salonNow().date; return startOfWeek(isWeekend(t) ? addDays(t, 2) : t); });
   const [groomer, setGroomer] = useState("");
   const { data, reload } = useLoad<any>(`/admin/bookings?from=${week}&to=${addDays(week, 4)}`, [week]);
   const [cancelled, setCancelled] = useState<any>(null);
@@ -50,7 +51,7 @@ export function Calendar() {
               <div key={b.id} className="dw-run" style={{ opacity: b.status === "cancelled" ? 0.5 : 1 }}>
                 <span className="dw-run__time">{formatTime(b.startMin)}</span>
                 <span className="dw-run__main">
-                  <b>{b.dogName}</b> · {getPackage(b.packageId).name} · {gName(b.groomerId)}
+                  <b>{b.dogName} · {getPackage(b.packageId).name} · {gName(b.groomerId)}</b>
                   <span>{b.clientName} · {formatMoney(b.price.total)}{b.seriesId ? " · Yearly series" : ""}{b.consultationRequired ? " · Matting consult" : ""}</span>
                 </span>
                 <span className="dw-tag dw-tag--mini">{statusLabels[b.status as keyof typeof statusLabels].short}</span>

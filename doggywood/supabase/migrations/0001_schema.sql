@@ -64,7 +64,9 @@ create table if not exists groomers (
   working     jsonb not null default '{"days":[1,2,3,4,5],"startMin":540,"endMin":1020}',
   skills      text[] not null default '{}',
   active      boolean not null default true,
-  user_id     text
+  is_owner    boolean not null default false,  -- the owner is always bookable
+  user_id     text,
+  check (active or not is_owner)
 );
 
 create table if not exists leave (

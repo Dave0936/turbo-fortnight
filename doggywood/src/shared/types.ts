@@ -79,6 +79,8 @@ export interface Groomer {
   working: WorkingPattern;
   skills: SkillTag[];
   active: boolean;
+  /** The salon owner. Always bookable: can't be deactivated. */
+  isOwner?: boolean;
   userId?: string;
 }
 

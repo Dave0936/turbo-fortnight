@@ -29,6 +29,9 @@ function cleanGroomer(body: Partial<Groomer>): Partial<Groomer> {
   }
   if (body.name && !body.initials) out.initials = body.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   delete (out as { id?: string }).id;
+  // Owner status and activation are changed only through their own rules below.
+  delete out.isOwner;
+  delete out.active;
   return out;
 }
 
@@ -41,7 +44,7 @@ adminRoutes.get("/groomers", async (c) => {
 adminRoutes.post("/groomers", async (c) => {
   const body = await c.req.json<Partial<Groomer>>();
   if (!body.name?.trim()) throw new HTTPException(400, { message: "Name is required" });
-  const g: Groomer = { id: crypto.randomUUID(), name: "", initials: "", role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], active: true, ...cleanGroomer(body) } as Groomer;
+  const g: Groomer = { id: crypto.randomUUID(), name: "", initials: "", role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], ...cleanGroomer(body), active: true, isOwner: false } as Groomer;
   return c.json({ groomer: await c.get("repo").groomers.insert(g) }, 201);
 });
 
@@ -54,6 +57,9 @@ adminRoutes.patch("/groomers/:id", async (c) => {
 adminRoutes.post("/groomers/:id/deactivate", async (c) => {
   const repo = c.get("repo");
   const id = c.req.param("id");
+  const current = await repo.groomers.get(id);
+  if (!current) throw new HTTPException(404, { message: "Groomer not found" });
+  if (current.isOwner) throw new HTTPException(409, { message: `${current.name} is the owner and is always bookable. Add leave instead for days off.` });
   const g = await repo.groomers.update(id, { active: false });
   const today = salonNow().date;
   const affected = (await repo.bookings.list({ groomerId: id })).filter((b) => b.date >= today && b.status === "booked");

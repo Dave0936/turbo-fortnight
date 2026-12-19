@@ -142,7 +142,7 @@ Everything below lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`, an
    - Puppy intros need *Puppies*.
    - Nervous dogs and first grooms *prefer* matching groomers.
 7. **Booking limits for clients**: up to 8 weeks ahead, and one upcoming booking per dog.
-8. **Groomers in the demo** (Kerry, Jade, Amy, and their hours and skills) are made up. Replace them in Admin → Groomers.
+8. **Groomers in the demo**: Debbie is set up as the owner and a groomer (Mon–Fri 09:00–17:00, all skills). She is always bookable and can't be deactivated; add leave for her days off. Kerry, Jade and Amy, and their hours and skills, are made up. Replace them in Admin → Groomers.
 9. **Scottish bank holidays** for 2026 and 2027 are built in. The 2027 dates (including the Easter and Christmas substitute days) need checking against the gov.uk list. Use Settings to open or close extra days.
 10. **Phone and SMS**: calls go to 01506 238370. The salon has no SMS-capable mobile set (`phone.smsNumber: null`), so the "Text us" button is hidden and a callback request form shows instead.
 11. **Facebook page URL** is unknown. Until `FB_PAGE_URL` is set, links fall back to a Facebook search for "Doggywood Pet Grooming Livingston", and `sameAs` is omitted.

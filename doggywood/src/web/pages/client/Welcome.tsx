@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { LOGO_BLACK } from "../../components/ui";
+import { useSession } from "../../session";
 
 export function Welcome() {
+  const { tenant } = useSession();
   const arches = [
     { left: "1.5%", h: 250, c: "var(--pale-banana)" },
     { left: "21%", h: 340, c: "var(--banana)" },
@@ -19,6 +21,11 @@ export function Welcome() {
           <p className="sub1 muted" style={{ maxWidth: 300, lineHeight: 1.45 }}>
             Dog grooming at Craigshill Mall, Livingston. Mon–Fri, 09:00–17:00.
           </p>
+          {tenant?.demoAuth && (
+            <Link to="/account" className="dw-btn dw-btn--sm" style={{ background: "var(--ink)", color: "var(--ground)" }}>
+              Try the demo: client, owner or groomer
+            </Link>
+          )}
         </div>
         <div className="welcome__arches" aria-hidden="true">
           {arches.map((a) => (

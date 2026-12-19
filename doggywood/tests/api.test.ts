@@ -28,6 +28,15 @@ describe("API", () => {
     expect(r.body.phone.display).toBe("01506 238370");
   });
 
+  it("always offers Debbie, the owner, as a groomer and never lets her be deactivated", async () => {
+    const av = await call("/api/availability?packageId=full_groom&size=giant&temperament=reactive");
+    expect(av.body.groomers.map((g: { name: string }) => g.name)).toContain("Debbie");
+    const off = await call("/api/admin/groomers/gr_debbie/deactivate", { method: "POST", persona: "owner" });
+    expect(off.status).toBe(409);
+    const edit = await call("/api/admin/groomers/gr_debbie", { method: "PATCH", persona: "owner", json: { active: false, isOwner: false } });
+    expect(edit.body.groomer).toMatchObject({ active: true, isOwner: true });
+  });
+
   it("gates owner and staff routes by role", async () => {
     expect((await call("/api/admin/analytics")).status).toBe(401);
     expect((await call("/api/admin/analytics", { persona: "client" })).status).toBe(403);

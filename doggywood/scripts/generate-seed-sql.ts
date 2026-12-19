@@ -14,7 +14,8 @@ const renames: Record<string, Record<string, string>> = {
 };
 const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const lit = (v: unknown): string => {
-  if (v === null || v === undefined) return "null";
+  if (v === undefined) return "default"; // let the column default apply
+  if (v === null) return "null";
   if (typeof v === "number") return String(v);
   if (typeof v === "boolean") return v ? "true" : "false";
   if (Array.isArray(v) && v.every((x) => typeof x === "string")) return `array[${v.map(lit).join(",")}]::text[]`;

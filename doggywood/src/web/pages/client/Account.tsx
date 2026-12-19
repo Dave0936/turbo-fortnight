@@ -1,7 +1,41 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNav, ContactActions, DropOffCard, ErrorText, FacebookLinks, LogoButton, Notice, SiteFooter } from "../../components/ui";
 import { useSession } from "../../session";
+
+const DEMO_ROLES = [
+  { persona: "client", title: "Client: Sarah", note: "Biscuit's owner. Book a groom, see her dogs and follow a groom live.", to: "/dogs" },
+  { persona: "owner", title: "Owner: Debbie", note: "Calendar, groomers, yearly series, analytics and Facebook posts.", to: "/admin" },
+  { persona: "staff", title: "Groomer: Kerry", note: "Today's run-sheet. Tap a dog to move it to the next step.", to: "/staff" },
+] as const;
+
+/** One-tap demo sign-in. Shown only while DEMO_AUTH is on (never in live mode). */
+function DemoRoles({ current }: { current?: string }) {
+  const { signInAs } = useSession();
+  const nav = useNavigate();
+  return (
+    <section className="dw-card stack-sm" aria-labelledby="demo" style={{ background: "var(--banana)" }}>
+      <h2 id="demo" className="h6">{current ? "Switch demo role" : "Try the demo"}</h2>
+      <p className="sub2" style={{ color: "var(--ink)" }}>No password needed. Pick who you want to be; you can switch any time from this page.</p>
+      {DEMO_ROLES.map((r) => (
+        <button
+          key={r.persona}
+          type="button"
+          className="dw-btn dw-btn--block"
+          aria-pressed={current === r.persona}
+          style={{ height: "auto", minHeight: 64, padding: "12px 20px", flexDirection: "column", alignItems: "flex-start", gap: 2, textAlign: "left", whiteSpace: "normal", lineHeight: 1.3, ...(current === r.persona ? { background: "var(--ground)", color: "var(--ink)" } : {}) }}
+          onClick={async () => {
+            await signInAs(r.persona);
+            nav(r.to);
+          }}
+        >
+          <span style={{ fontSize: 17 }}>{current === r.persona ? `${r.title} (signed in)` : r.title}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.8 }}>{r.note}</span>
+        </button>
+      ))}
+    </section>
+  );
+}
 
 export function Account() {
   const { tenant, actor, signInAs, signInWithOtp } = useSession();
@@ -16,6 +50,8 @@ export function Account() {
           <h1 className="h5">{actor ? `Hi ${actor.name.split(" ")[0]}` : "Account"}</h1>
           <LogoButton />
         </header>
+
+        {tenant?.demoAuth && <DemoRoles current={actor ? (actor.role === "admin" ? "owner" : actor.role) : undefined} />}
 
         {!actor && (
           <section className="dw-card" aria-labelledby="signin">
@@ -40,16 +76,6 @@ export function Account() {
             >
               Send my sign-in link
             </button>
-            {tenant?.demoAuth && (
-              <div className="stack-sm">
-                <p className="label">Preview as (demo data)</p>
-                <div className="row wrap" style={{ gap: 8 }}>
-                  <button className="dw-chip" onClick={() => signInAs("client")}>Sarah (client)</button>
-                  <button className="dw-chip" onClick={() => signInAs("staff")}>Kerry (staff)</button>
-                  <button className="dw-chip" onClick={() => signInAs("owner")}>Debbie (owner)</button>
-                </div>
-              </div>
-            )}
           </section>
         )}
 
