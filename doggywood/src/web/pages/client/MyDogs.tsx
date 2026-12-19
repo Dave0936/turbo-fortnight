@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { dogPhoto } from "../../../shared/breeds";
 import { sizeTiers } from "../../../shared/tenant";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
@@ -24,7 +25,7 @@ export function MyDogs() {
         <div className="stack-sm">
           {data?.dogs.map((d) => (
             <Link key={d.id} to={`/dogs/${d.id}`} className="dw-run" style={{ textDecoration: "none", color: "inherit" }}>
-              <span className="dw-avatar">{d.photoUrl ? <img src={d.photoUrl} alt="" /> : d.name[0]}</span>
+              <span className="dw-avatar">{dogPhoto(d) ? <img src={dogPhoto(d)} alt="" /> : d.name[0]}</span>
               <span className="dw-run__main">
                 {d.name}
                 <small>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { dogPhoto } from "../../../shared/breeds";
 import { formatDate, formatTime } from "../../../shared/calendar";
 import { sizeFromWeight, sizeTiers, temperamentTags, tenant as tenantConfig } from "../../../shared/tenant";
 import { formatMoney } from "../../../shared/scheduling";
@@ -93,7 +94,7 @@ export function Intake() {
 
         <div className="row">
           <label className="photo-circle" style={{ cursor: "pointer" }}>
-            {draft.dog.photoUrl ? <img src={draft.dog.photoUrl} alt="" /> : null}
+            {dogPhoto(draft.dog) ? <img src={dogPhoto(draft.dog)} alt="" style={draft.dog.photoUrl ? undefined : { opacity: 0.85 }} /> : null}
             <span className="photo-circle__badge" aria-hidden="true">
               <Icon name="plus" />
             </span>

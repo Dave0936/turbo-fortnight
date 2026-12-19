@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
+import { dogPhoto } from "../../../shared/breeds";
 import { statusLabels } from "../../../shared/status";
 import { getPackage, sizeTiers, temperamentTags, tenant } from "../../../shared/tenant";
 import { patch } from "../../api";
@@ -32,7 +33,7 @@ export function Profile() {
         <div style={{ padding: 20 }}><BackButton to="/dogs" /></div>
       </div>
       <main className="profile-sheet screen--nav">
-        <img className="profile-photo" src={d.photoUrl ?? "/assets/photos/after.jpg"} alt={d.name} />
+        <img className="profile-photo" src={dogPhoto(d) ?? "/assets/photos/after.jpg"} alt={d.name} />
         <div className="stack-sm" style={{ alignItems: "center", textAlign: "center" }}>
           <h1 className="h5">{d.name} · {d.breed}</h1>
           <span className="sub2">{[age(d.birthDate), d.weightKg ? `${d.weightKg}kg` : null, sizeTiers.find((s) => s.id === d.size)?.label].filter(Boolean).join(" · ")}</span>
@@ -108,9 +109,9 @@ export function Profile() {
           <h2 className="h6">Grooming history</h2>
           {data.past.length ? (
             <div className="grid-2">
-              {data.past.slice(0, 4).map((b: any, i: number) => (
+              {data.past.slice(0, 4).map((b: any) => (
                 <div key={b.id} className="history-card">
-                  <img src={i % 2 ? d.photoUrl ?? "/assets/photos/biscuit-portrait.jpg" : "/assets/photos/after.jpg"} alt="" />
+                  <img src={dogPhoto(d) ?? "/assets/photos/after.jpg"} alt="" />
                   <span>{formatDate(b.date)} · {getPackage(b.packageId).shortName}{b.groomerName ? ` · ${b.groomerName}` : ""}</span>
                 </div>
               ))}

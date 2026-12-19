@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { addDays, dayOfMonth, dowShort, formatDate, formatDuration, formatMonthYear, formatTime, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
+import { dogPhoto } from "../../../shared/breeds";
 import { getPackage, packages, sizeTiers } from "../../../shared/tenant";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
@@ -67,7 +68,7 @@ export function Book() {
   }, [data]);
 
   const pkg = getPackage(draft.packageId);
-  const dogPhoto = draft.dog.photoUrl ?? "/assets/photos/welcome-cockapoo.jpg";
+  const photo = draft.dog.name ? dogPhoto(draft.dog) ?? "/assets/photos/welcome-cockapoo.jpg" : "/assets/photos/welcome-cockapoo.jpg";
   const closedNotes = useMemo(() => (data?.days ?? []).filter((d: any) => d.closedReason && d.closedReason !== "Closed weekends").map((d: any) => `${dowShort(d.date)} ${dayOfMonth(d.date)} ${d.closedReason.replace(/ \(bank holiday\)/, "")}`), [data]);
   const ready = draft.date && draft.startMin != null;
   const age = ageLabel(draft.dog.birthDate);
@@ -76,7 +77,7 @@ export function Book() {
     <div className="phone">
       <main className="screen screen--sheet">
         <section className="dog-card" aria-label="Your dog">
-          <img src={dogPhoto} alt={draft.dog.name ? `${draft.dog.name}` : "Your dog"} />
+          <img src={photo} alt={draft.dog.name ? `${draft.dog.name}` : "Your dog"} />
           <span className="dog-card__back">
             <BackButton to="/home" />
           </span>
