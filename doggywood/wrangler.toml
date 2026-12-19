@@ -1,0 +1,42 @@
+name = "doggywood-pet-grooming"
+main = "src/worker/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+binding = "ASSETS"
+directory = "./dist/client"
+not_found_handling = "single-page-application"
+# The Worker runs first so it can add LocalBusiness JSON-LD to HTML; it
+# hands every non-API request straight to the asset server.
+run_worker_first = true
+
+# Every 15 minutes: 48-hour reminders and scheduled Facebook posts.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# "mock" (in-memory, optionally persisted to KV) or "supabase".
+DATA_MODE = "mock"
+# Demo sign-in personas (client / staff / owner). Must be "false" in production.
+DEMO_AUTH = "true"
+# Public base URL used in SMS / Facebook booking links.
+PUBLIC_BASE_URL = "https://doggywood-pet-grooming.david-e1a.workers.dev"
+# FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+
+# Optional: persist the mock store between Worker restarts while previewing.
+# Create with: npx wrangler kv namespace create DOGGYWOOD_KV
+# [[kv_namespaces]]
+# binding = "DOGGYWOOD_KV"
+# id = "<namespace-id>"
+
+# Optional: before/after photo storage for the Facebook composer.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "doggywood-media"
+
+# Secrets (never commit). Set with `npx wrangler secret put NAME`:
+#   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+#   FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN
+#   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
+#   RESEND_API_KEY, EMAIL_FROM

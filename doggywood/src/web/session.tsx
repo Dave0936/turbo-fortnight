@@ -1,0 +1,158 @@
+// App-wide context: tenant config, who's signed in, the booking draft, toasts.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { PublicTenantConfig } from "../shared/tenant";
+import type { Actor, CoatCondition, SizeTier, Temperament } from "../shared/types";
+import { api, getPersona, setAccessToken, setPersona } from "./api";
+
+export interface BookingDraft {
+  packageId: string;
+  addOnIds: string[];
+  date?: string;
+  startMin?: number;
+  groomerId: string | null;
+  note: string;
+  dog: { id?: string; name: string; breed: string; size: SizeTier; weightKg?: number; photoUrl?: string; birthDate?: string };
+  owner: { firstName: string; lastName: string; mobile: string; email?: string };
+  coat: CoatCondition;
+  temperament: Temperament[];
+  vaccinationNotes: string;
+  vetNotes: string;
+  groomerNotes: string;
+  socialPhotoConsent: boolean;
+  policyAccepted: boolean;
+}
+
+export const emptyDraft: BookingDraft = {
+  packageId: "full_groom",
+  addOnIds: [],
+  groomerId: null,
+  note: "",
+  dog: { name: "", breed: "", size: "medium" },
+  owner: { firstName: "", lastName: "", mobile: "" },
+  coat: "good",
+  temperament: [],
+  vaccinationNotes: "",
+  vetNotes: "",
+  groomerNotes: "",
+  socialPhotoConsent: false,
+  policyAccepted: false,
+};
+
+interface Session {
+  tenant: PublicTenantConfig | null;
+  actor: Actor | null;
+  ready: boolean;
+  signInAs: (persona: "client" | "staff" | "owner" | null) => Promise<void>;
+  signInWithOtp: (contact: string) => Promise<string>;
+  draft: BookingDraft;
+  setDraft: (update: Partial<BookingDraft> | ((d: BookingDraft) => BookingDraft)) => void;
+  resetDraft: () => void;
+  toast: (msg: string) => void;
+}
+
+const Ctx = createContext<Session | null>(null);
+
+function loadDraft(): BookingDraft {
+  try {
+    const raw = sessionStorage.getItem("dw_draft");
+    return raw ? { ...emptyDraft, ...JSON.parse(raw) } : emptyDraft;
+  } catch {
+    return emptyDraft;
+  }
+}
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [tenant, setTenant] = useState<PublicTenantConfig | null>(null);
+  const [actor, setActor] = useState<Actor | null>(null);
+  const [ready, setReady] = useState(false);
+  const [draft, setDraftState] = useState<BookingDraft>(loadDraft);
+  const [toastMsg, setToast] = useState<string | null>(null);
+  const [supabase, setSupabase] = useState<any>(null);
+
+  const refreshMe = useCallback(async () => {
+    const me = await api<{ actor: Actor | null }>("/me").catch(() => ({ actor: null }));
+    setActor(me.actor);
+    return me.actor;
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const t = await api<PublicTenantConfig>("/tenant");
+      setTenant(t);
+      if (t.dataMode === "supabase" && t.supabase) {
+        // Live auth: passwordless sign-in by email or SMS code (Supabase Auth).
+        const { createClient } = await import("@supabase/supabase-js");
+        const sb = createClient(t.supabase.url, t.supabase.anonKey);
+        setSupabase(sb);
+        const { data } = await sb.auth.getSession();
+        setAccessToken(data.session?.access_token ?? null);
+        sb.auth.onAuthStateChange((_e: unknown, s: { access_token?: string } | null) => {
+          setAccessToken(s?.access_token ?? null);
+          refreshMe();
+        });
+      } else if (!t.demoAuth) {
+        setPersona(null);
+      }
+      await refreshMe();
+      setReady(true);
+    })().catch(() => setReady(true));
+  }, [refreshMe]);
+
+  const value = useMemo<Session>(
+    () => ({
+      tenant,
+      actor,
+      ready,
+      async signInAs(p) {
+        setPersona(p);
+        if (!p && supabase) await supabase.auth.signOut();
+        await refreshMe();
+      },
+      async signInWithOtp(contact) {
+        if (!supabase) throw new Error("Sign-in opens once the live database is connected. Use a demo persona for now.");
+        const isEmail = contact.includes("@");
+        const { error } = isEmail
+          ? await supabase.auth.signInWithOtp({ email: contact, options: { emailRedirectTo: location.origin + "/home" } })
+          : await supabase.auth.signInWithOtp({ phone: contact });
+        if (error) throw new Error(error.message);
+        return isEmail ? "Check your email for a sign-in link." : "We've texted you a code.";
+      },
+      draft,
+      setDraft(update) {
+        setDraftState((d) => {
+          const next = typeof update === "function" ? update(d) : { ...d, ...update };
+          sessionStorage.setItem("dw_draft", JSON.stringify(next));
+          return next;
+        });
+      },
+      resetDraft() {
+        sessionStorage.removeItem("dw_draft");
+        setDraftState(emptyDraft);
+      },
+      toast(msg) {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3200);
+      },
+    }),
+    [tenant, actor, ready, draft, supabase, refreshMe],
+  );
+
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {toastMsg && (
+        <div className="toast" role="status">
+          {toastMsg}
+        </div>
+      )}
+    </Ctx.Provider>
+  );
+}
+
+export function useSession(): Session {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("SessionProvider missing");
+  return s;
+}
+
+export { getPersona };

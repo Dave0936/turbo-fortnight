@@ -1,0 +1,29 @@
+/* Doggywood design tokens (Version 2 · Pawte). Source: Doggywood Pet Grooming design system. */
+:root {
+  --ground: #FEFEFE;
+  --ink: #0A0A0A;
+  --ink-soft: #404040;
+  --accent: #C9A7EB;
+  --accent-strong: #B48BE0;
+  --accent-pale: #EFE4FA;
+  --grey-subtle: #F0F0F1;
+  --grey-light: #F5F5F5;
+  --grey-line: #F3F4F8;
+  --grey: #B6B6B7;
+  --red: #FF2727;
+
+  --font-display: Aleo, Georgia, serif;
+  --font-sans: Quicksand, system-ui, sans-serif;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 24px;
+  --radius-2xl: 28px; --radius-sheet: 32px; --radius-nav: 40px; --radius-pill: 999px;
+
+  --shadow-card: 0 4px 14px rgba(10,10,10,0.08);
+  --shadow-nav: 0 -6px 20px rgba(10,10,10,0.06);
+
+  --target-min: 44px; --control-h: 52px; --button-h: 56px; --button-h-lg: 60px;
+  --icon-btn: 48px; --nav-h: 84px;
+}

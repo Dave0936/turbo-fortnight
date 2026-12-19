@@ -1,0 +1,150 @@
+# Doggywood Pet Grooming
+
+The booking app, staff run-sheet and owner admin for **Doggywood Pet Grooming Limited** (SC494226), Unit 4a, Craigshill Mall, Livingston EH54 5ED · 01506 238370.
+
+It is one Cloudflare Worker. A React single-page app is served as static assets, and a Hono API runs at `/api`. All styling comes from the Doggywood design system (`src/web/styles/components.css` is the design system's `bundle.css`; the tokens are in `tokens.css`).
+
+It runs **without any accounts or keys**. In mock mode it uses seeded demo data in memory, with demo sign-in personas, practice-mode Facebook and logged SMS/email. Every external service switches on when its environment variables are set.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173 (Vite + the Worker in workerd)
+npm test             # domain + API tests
+npm run typecheck
+npm run lint         # typecheck with unused-code checks
+npm run build        # dist/ for Cloudflare
+npm run deploy       # build + wrangler deploy
+```
+
+Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry (staff)* or *Debbie (owner)*. The owner pages are at `/admin`, and the staff run-sheet is at `/staff`.
+
+## Screens
+
+| Area | Route | What it does |
+|---|---|---|
+| Welcome / Home | `/`, `/home` | Brand welcome; services; next free weekday slot; "Closed weekends" card with Facebook fallback |
+| Book | `/book` → `/book/dog` → `/confirmed/:id` | Package, week picker (weekdays only), time slots, groomer or "Any". Then intake: owner, dog, weight → size tier, coat (matting → surcharge + consultation), temperament, vaccination/vet notes, photo consent, policy. Confirmation with ICS, drop-off card and Facebook links |
+| Status | `/status/:id` | Live groom progress (Checked in → Bathing → Drying & styling → Ready for collection), collection time, "I'm on my way" |
+| My dogs / Profile | `/dogs`, `/dogs/:id` | Past grooms, standing visits, coat notes, rebooking reminder, photo-consent toggle |
+| Staff run-sheet | `/staff` | Day list sorted by drop-off, filter by groomer, temperament and matting badges, tap to advance status (texts the owner) |
+| Owner: Calendar | `/admin/calendar` | Week of bookings. Move, reassign (pick a groomer or first available), cancel. Cancel offers **Draft Facebook post** for the freed slot |
+| Owner: Groomers | `/admin/groomers` | Add/edit/deactivate, Mon–Fri hours, skills, holiday/sick leave, lanes view. Reassignment banner: "One by one" or "Reassign N now" |
+| Owner: Yearly series | `/admin/series` | Reserve a year at 4/6/8/12 weeks. Live preview skips weekends and flags bank holidays, closures, leave and clashes, with auto-shift and manual **Shift**. Detail view: bulk-edit future visits, move/cancel one, cancel the rest, resend the schedule |
+| Owner: Analytics | `/admin/analytics` | Week/Month/Quarter/Year. Capacity (series vs one-off), revenue and the 12-month series projection, average ticket by package/size, matting/add-ons, rebooking 4–8 weeks, no-shows, peak heatmap, groomer and coat/temperament mix. CSV export for six tables |
+| Owner: Facebook | `/admin/facebook` | Templates, before/after photos, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
+| Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, demo reset |
+
+## How it's put together
+
+```
+src/shared/      pure TypeScript used by both the Worker and the browser
+  tenant.ts        brand, address, phone, hours, packages, prices, booking rules  ← edit here
+  calendar.ts      Scottish bank holidays, Europe/London dates, closures
+  scheduling.ts    durations + buffers, prices, slots, capacity, first-available groomer
+  series.ts        yearly series preview, clash detection, nearest free weekday, reassignment
+  analytics.ts     every dashboard number + CSV
+  status.ts        groom status flow, SMS wording, Facebook caption templates
+  seo.ts           LocalBusiness/PetStore JSON-LD
+src/worker/      Hono API (edge-safe: fetch only, no Node runtime APIs)
+  repo/            Repository interface + memory (mock) and Supabase adapters
+  routes/          public.ts (/api), staff.ts (/api/staff), admin.ts (/api/admin, owner only)
+  services/        bookings, series, notify (Twilio/Resend or mocked), facebook (Graph API), reminders
+  auth.ts          role guard: Supabase JWT → profiles.role (or demo persona in mock mode)
+  index.ts         app, JSON-LD injection with HTMLRewriter, cron (reminders + scheduled posts)
+src/web/         React app (pages/client, pages/staff, pages/admin)
+supabase/        migrations (schema, RLS, analytics views) + seed.sql
+scripts/         generate-seed-sql.ts
+tests/           vitest: domain rules + API role gating/flows
+```
+
+Rules are enforced on the server, not just in the UI:
+- **Weekdays only, 09:00–17:00.** Slots must end by 17:00. Bank holidays and closures are blocked, and an "open override" re-opens a day.
+- **No double-booking.** Slots are checked against each groomer's bookings, hours and leave. Postgres also has an exclusion constraint.
+- **Yearly series are owner/admin only.** This applies in the API and in RLS. Clients book one visit at a time, at most 8 weeks ahead, with one upcoming booking per dog.
+- **Photo consent gate.** The API returns 403, and a Postgres trigger refuses, any post with photos of a dog whose owner hasn't opted in.
+
+## Environment variables
+
+Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret put NAME`. For local dev, copy `.dev.vars.example` to `.dev.vars`.
+
+| Variable | Kind | Purpose |
+|---|---|---|
+| `DATA_MODE` | var | `mock` (default) or `supabase` |
+| `DEMO_AUTH` | var | `true` shows demo personas. Always off in supabase mode |
+| `PUBLIC_BASE_URL` | var | Canonical site URL for links, SEO and Facebook captions |
+| `FB_PAGE_URL` | var | Doggywood's Facebook page URL. Drives "Follow us" / "Message us" and JSON-LD `sameAs` |
+| `SUPABASE_URL` | var | `https://<project>.supabase.co` |
+| `SUPABASE_ANON_KEY` | var | Public anon key (sent to the browser for sign-in) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **secret** | Server-side database access. Never exposed to the browser |
+| `FB_PAGE_ID` | var/secret | Facebook Page ID |
+| `FB_PAGE_ACCESS_TOKEN` | **secret** | Long-lived Page access token |
+| `FB_GRAPH_VERSION` | var | Optional, default `v21.0` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | **secret** | Real SMS (status updates, reminders, schedules). Without them, SMS is logged only |
+| `RESEND_API_KEY`, `EMAIL_FROM` | **secret** | Real email (year schedule, confirmations) |
+| `DOGGYWOOD_KV` | binding | Optional KV, so mock data survives Worker restarts |
+| `MEDIA` | binding | Optional R2 bucket for Facebook before/after photos (otherwise photos up to 1.5MB are kept inline) |
+
+## Connect Supabase (when ready)
+
+1. Create a project at supabase.com (the free plan is fine). Region: London (`eu-west-2`).
+2. In **SQL Editor**, run in order: `supabase/migrations/0001_schema.sql`, `0002_rls.sql` and `0003_analytics_views.sql`.
+   - Or, with the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
+3. Optional demo data: run `npx vite-node --mode test scripts/generate-seed-sql.ts`, then run `supabase/seed.sql`. Skip this for a clean start.
+4. **Auth → Providers**: enable Email (magic link). Optionally enable Phone (SMS OTP), which needs Twilio in Supabase. Under **Auth → URL configuration**, set the site URL to your `PUBLIC_BASE_URL`.
+5. Make Debbie the owner. After she signs in once, run:
+   ```sql
+   update profiles set role = 'owner', name = 'Debbie' where id = (select id::text from auth.users where email = 'debbie@…');
+   -- groomers who sign in: role 'staff' and link their groomer row
+   update profiles set role = 'staff', groomer_id = 'gr_kerry' where id = '<auth user id>';
+   -- link a client login to their client record
+   update profiles set client_id = '<client id>' where id = '<auth user id>';
+   ```
+6. Set the variables on the Worker:
+   ```bash
+   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+   ```
+   In `wrangler.toml` `[vars]`, set `DATA_MODE = "supabase"`, `DEMO_AUTH = "false"`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+7. `npm run deploy`, then open `/api/health` and check it reports `"mode":"supabase"`.
+
+## Connect the Facebook Page (Meta Graph API)
+
+1. At developers.facebook.com, create an app (type: *Business*) and add the **Facebook Login for Business** product.
+2. In Graph API Explorer, pick the app and request the `pages_show_list`, `pages_read_engagement` and `pages_manage_posts` permissions. Generate a user token as a Page admin.
+3. Exchange it for a long-lived user token. Then call `GET /me/accounts` and copy Doggywood's `id` (the Page ID) and `access_token` (a long-lived Page token, which doesn't expire while the app stays authorised).
+4. Set:
+   ```bash
+   wrangler secret put FB_PAGE_ACCESS_TOKEN
+   ```
+   In `[vars]`, set `FB_PAGE_ID` and `FB_PAGE_URL` (for example `https://www.facebook.com/doggywoodpetgrooming`).
+5. Optional: bind an R2 bucket as `MEDIA` so photos are stored and served at `/api/media/...`.
+6. Deploy. The Facebook page now says **Connected**. Post now publishes, and scheduled posts go out from the 15-minute cron. Failed posts show the Graph error and a **Retry** button.
+
+Until then the composer runs in **practice mode**: drafts and schedules are saved, and "Post now" saves a draft.
+
+## Assumptions for Debbie to confirm
+
+Everything below lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`, and can be changed in one place.
+
+1. **Prices and durations** (`packages`, `addOns`) are placeholders. `pricesConfirmed: false` shows "prices are a guide" text.
+   - Full groom £45 / 2h; Bath & blow-dry £30 / 1h15; Puppy intro £20 / 45m; De-shed £38 / 1h30; Nail & paw tidy £10 / 20m; Tidy & bandana £15 / 30m.
+   - Add-ons: £3–£5.
+2. **Size uplift** for full-groom-style packages:
+   - Small/medium/large/giant cost +£0 / £5 / £12 / £20 and take +0 / 15 / 30 / 45 min.
+   - Weight bands: small under 10kg, medium under 20kg, large under 35kg, giant 35kg and over.
+3. **Matting**: a £10 surcharge plus 15 min, and a consultation flag. The final price is confirmed on inspection.
+4. **Buffers**: 15 min between dogs, plus 15 min extra for nervous, senior or reactive dogs. Slots start every 30 min.
+5. **Deposit and no-show policy**:
+   - £10 deposit and 48h notice; the toggles are in `tenant.policy`.
+   - No payment provider is connected yet, so `depositPaid` stays false. Stripe or Square would be next.
+6. **Breed and skill rules**:
+   - Large and giant dogs need a groomer with *Large breeds*.
+   - Reactive dogs need *Reactive dogs*.
+   - Puppy intros need *Puppies*.
+   - Nervous dogs and first grooms *prefer* matching groomers.
+7. **Booking limits for clients**: up to 8 weeks ahead, and one upcoming booking per dog.
+8. **Groomers in the demo**: Debbie is set up as the owner and a groomer (Mon–Fri 09:00–17:00, all skills). She is always bookable and can't be deactivated; add leave for her days off. Kerry, Jade and Amy, and their hours and skills, are made up. Replace them in Admin → Groomers.
+9. **Scottish bank holidays** for 2026 and 2027 are built in. The 2027 dates (including the Easter and Christmas substitute days) need checking against the gov.uk list. Use Settings to open or close extra days.
+10. **Phone and SMS**: calls go to 01506 238370. The salon has no SMS-capable mobile set (`phone.smsNumber: null`), so the "Text us" button is hidden and a callback request form shows instead.
+11. **Facebook page URL** is unknown. Until `FB_PAGE_URL` is set, links fall back to a Facebook search for "Doggywood Pet Grooming Livingston", and `sameAs` is omitted.
+12. **Map position** (`tenant.address.geo`) is approximate for Craigshill Mall. **Drop-off notes** (parking, entrance, toilet break) are drafts.
+13. **Push notifications** are a logged placeholder. Status updates go by SMS.

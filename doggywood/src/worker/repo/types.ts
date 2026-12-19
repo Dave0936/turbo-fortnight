@@ -1,0 +1,41 @@
+// The repository boundary. Services and routes only ever talk to this
+// interface; `DATA_MODE` picks the adapter (memory/KV mock or Supabase).
+
+import type { Booking, CallbackRequest, Client, ClosedDate, Dog, Groomer, Leave, OutboxMessage, Series, SocialPost } from "../../shared/types";
+
+export interface Table<T extends { id: string }> {
+  list(filter?: Partial<T>): Promise<T[]>;
+  get(id: string): Promise<T | null>;
+  insert(row: T): Promise<T>;
+  insertMany(rows: T[]): Promise<T[]>;
+  update(id: string, patch: Partial<T>): Promise<T>;
+  remove(id: string): Promise<void>;
+}
+
+export interface Profile {
+  id: string; // auth user id
+  role: "client" | "staff" | "owner" | "admin";
+  name: string;
+  clientId?: string;
+  groomerId?: string;
+}
+
+export interface Repository {
+  readonly mode: "mock" | "supabase";
+  clients: Table<Client>;
+  dogs: Table<Dog>;
+  groomers: Table<Groomer>;
+  leave: Table<Leave>;
+  closedDates: Table<ClosedDate>;
+  bookings: Table<Booking> & {
+    between(from: string, to: string): Promise<Booking[]>;
+    byReference(reference: string): Promise<Booking | null>;
+  };
+  series: Table<Series>;
+  posts: Table<SocialPost>;
+  outbox: Table<OutboxMessage>;
+  callbacks: Table<CallbackRequest>;
+  profiles: Table<Profile>;
+  /** Called after mutating requests (KV snapshot in mock mode; no-op for Supabase). */
+  flush(): Promise<void>;
+}
