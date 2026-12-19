@@ -6,11 +6,11 @@ import { useSession } from "../../session";
 export function Welcome() {
   const { tenant } = useSession();
   const arches = [
-    { left: "1.5%", h: 250, c: "var(--pale-banana)" },
-    { left: "21%", h: 340, c: "var(--banana)" },
-    { left: "40%", h: 220, c: "var(--pale-banana)" },
-    { left: "58.5%", h: 300, c: "var(--banana)" },
-    { left: "77.5%", h: 200, c: "var(--pale-banana)" },
+    { left: "1.5%", h: 250, c: "var(--accent-pale)" },
+    { left: "21%", h: 340, c: "var(--accent)" },
+    { left: "40%", h: 220, c: "var(--accent-pale)" },
+    { left: "58.5%", h: 300, c: "var(--accent)" },
+    { left: "77.5%", h: 200, c: "var(--accent-pale)" },
   ];
   return (
     <div className="phone">

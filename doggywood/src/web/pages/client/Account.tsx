@@ -14,7 +14,7 @@ function DemoRoles({ current }: { current?: string }) {
   const { signInAs } = useSession();
   const nav = useNavigate();
   return (
-    <section className="dw-card stack-sm" aria-labelledby="demo" style={{ background: "var(--banana)" }}>
+    <section className="dw-card stack-sm" aria-labelledby="demo" style={{ background: "var(--accent)" }}>
       <h2 id="demo" className="h6">{current ? "Switch demo role" : "Try the demo"}</h2>
       <p className="sub2" style={{ color: "var(--ink)" }}>No password needed. Pick who you want to be; you can switch any time from this page.</p>
       {DEMO_ROLES.map((r) => (

@@ -9,7 +9,7 @@ import { ErrorText, LOGO_WHITE, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 function badge(s: GroomStatus) {
-  if (s === "ready_for_collection") return <span className="dw-tag dw-tag--banana">Ready</span>;
+  if (s === "ready_for_collection") return <span className="dw-tag dw-tag--accent">Ready</span>;
   if (s === "booked") return <span className="dw-tag dw-tag--outline">Booked</span>;
   if (s === "collected") return <span className="dw-tag">Collected</span>;
   if (s === "no_show") return <span className="dw-tag dw-tag--outline">No-show</span>;
@@ -52,7 +52,7 @@ export function RunSheet() {
       <header className="run-header">
         <div className="row row--between">
           <div className="stack-sm" style={{ gap: 4 }}>
-            <span style={{ color: "var(--banana)", fontWeight: 700, fontSize: 14 }}>Staff · Run-sheet</span>
+            <span style={{ color: "var(--accent)", fontWeight: 700, fontSize: 14 }}>Staff · Run-sheet</span>
             <h1 className="tnum">{data ? formatDate(data.date) : "…"}</h1>
           </div>
           <Link to={actor.role === "staff" ? "/account" : "/admin"} aria-label="Doggywood admin">

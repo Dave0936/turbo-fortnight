@@ -195,7 +195,7 @@ function Lanes({ day, data }: { day: string; data: any }) {
           </div>
         );
       })}
-      <p className="sub2">Ink: booked · Banana: moved · Grey: unavailable · Dashed: clash that needs a call</p>
+      <p className="sub2">Ink: booked · Lilac: moved · Grey: unavailable · Dashed: clash that needs a call</p>
     </div>
   );
 }

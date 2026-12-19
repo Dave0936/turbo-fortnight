@@ -39,7 +39,7 @@ export function Confirmed() {
         <section className="dw-ticket" aria-label="Booking ticket">
           <div className="row row--between">
             <span className="dw-ticket__name">{data.dog?.name}</span>
-            <span className="dw-tag dw-tag--banana">{getPackage(b.packageId).name}</span>
+            <span className="dw-tag dw-tag--accent">{getPackage(b.packageId).name}</span>
           </div>
           <div className="ticket-cols">
             <div>

@@ -61,17 +61,17 @@ export function Profile() {
           <h2 className="h6">Health information</h2>
           <div className="health-grid">
             <div className="health-card">
-              <span className={`dot ${/due/i.test(vacc) ? "dot--pale" : "dot--yellow"}`} aria-hidden="true">{/due/i.test(vacc) ? "!" : "✓"}</span>
+              <span className={`dot ${/due/i.test(vacc) ? "dot--pale" : "dot--accent-strong"}`} aria-hidden="true">{/due/i.test(vacc) ? "!" : "✓"}</span>
               <h3 className="h8">Booster vaccine</h3>
               <span className="sub2" style={{ fontSize: 12 }}>{/due/i.test(vacc) ? "Due soon" : vacc ? "Up to date" : "Not recorded"}</span>
             </div>
             <div className="health-card">
-              <span className={`dot ${/kennel/i.test(vacc) ? "dot--yellow" : "dot--pale"}`} aria-hidden="true">{/kennel/i.test(vacc) ? "✓" : "!"}</span>
+              <span className={`dot ${/kennel/i.test(vacc) ? "dot--accent-strong" : "dot--pale"}`} aria-hidden="true">{/kennel/i.test(vacc) ? "✓" : "!"}</span>
               <h3 className="h8">Kennel cough</h3>
               <span className="sub2" style={{ fontSize: 12 }}>{/kennel/i.test(vacc) ? "Done" : "Ask at drop-off"}</span>
             </div>
             <div className="health-card">
-              <span className={`dot ${d.vetNotes ? "dot--pale" : "dot--yellow"}`} aria-hidden="true">{d.vetNotes ? "!" : "✓"}</span>
+              <span className={`dot ${d.vetNotes ? "dot--pale" : "dot--accent-strong"}`} aria-hidden="true">{d.vetNotes ? "!" : "✓"}</span>
               <h3 className="h8">Skin notes</h3>
               <span className="sub2" style={{ fontSize: 12 }}>{d.vetNotes ?? "Nothing flagged"}</span>
             </div>
@@ -82,12 +82,12 @@ export function Profile() {
           <section className="dw-card dw-card--ink" aria-label="Yearly plan">
             <div className="row row--between">
               <h2 className="h7" style={{ color: "var(--ground)" }}>Yearly plan · every {series.intervalWeeks} weeks</h2>
-              <span className="dw-tag dw-tag--banana">{series.remaining} left</span>
+              <span className="dw-tag dw-tag--accent">{series.remaining} left</span>
             </div>
             <span style={{ fontSize: 14, fontWeight: 600, color: "var(--grey-subtle)" }}>{getPackage(series.packageId).name} with {series.groomerName}</span>
             <div className="row wrap" style={{ gap: 8 }}>
               {seriesVisits.map((b: any, i: number) => (
-                <span key={b.id} className="dw-tag" style={i === 0 ? { background: "var(--banana)" } : { background: "var(--ink-soft)", color: "var(--ground)" }}>
+                <span key={b.id} className="dw-tag" style={i === 0 ? { background: "var(--accent)" } : { background: "var(--ink-soft)", color: "var(--ground)" }}>
                   {formatDate(b.date)} {formatTime(b.startMin)}
                 </span>
               ))}

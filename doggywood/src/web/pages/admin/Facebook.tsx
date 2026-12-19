@@ -136,7 +136,7 @@ export function Facebook() {
           <h2 className="h6">Preview</h2>
           <article className="fb-preview">
             <div className="fb-preview__head">
-              <span className="avatar-lg" style={{ width: 40, height: 40, background: "var(--banana)" }}><img src={LOGO_BLACK} alt="" style={{ objectFit: "contain", padding: 4 }} /></span>
+              <span className="avatar-lg" style={{ width: 40, height: 40, background: "var(--accent)" }}><img src={LOGO_BLACK} alt="" style={{ objectFit: "contain", padding: 4 }} /></span>
               <span className="stack-sm" style={{ gap: 0 }}>{tenant?.name ?? "Doggywood Pet Grooming"}<span className="sub3">{when ? `Scheduled · ${new Date(when).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Just now"} · 🌍</span></span>
             </div>
             <div className="fb-preview__body">{caption || "Your caption appears here."}</div>
@@ -150,7 +150,7 @@ export function Facebook() {
 
           {latestSlot && (
             <div className="dw-card dw-card--ink stack-sm" style={{ background: "var(--ink)", color: "var(--ground)" }}>
-              <span className="label" style={{ color: "var(--banana)" }}>Slot just opened</span>
+              <span className="label" style={{ color: "var(--accent)" }}>Slot just opened</span>
               <p className="sub1" style={{ color: "var(--ground)", whiteSpace: "pre-wrap" }}>{latestSlot.caption}</p>
               <div className="row" style={{ gap: 10 }}>
                 <button className="dw-btn dw-btn--accent dw-btn--sm" onClick={async () => { const r = await post<any>(`/admin/facebook/posts/${latestSlot.id}/publish`); toast(r.post.status === "published" ? "Posted" : r.post.practice ? "Practice mode: kept as a draft" : `Failed: ${r.post.error}`); reload(); }}>Post it</button>
@@ -191,7 +191,7 @@ function PhotoSquare({ label, photo, onFile, onClear }: { label: string; photo: 
   return (
     <div className="square">
       {photo && <img src={photo.previewUrl} alt={label} />}
-      <span className={`dw-tag dw-tag--mini ${label === "After" ? "dw-tag--banana" : "dw-tag--ink"}`}>{label}</span>
+      <span className={`dw-tag dw-tag--mini ${label === "After" ? "dw-tag--accent" : "dw-tag--ink"}`}>{label}</span>
       {photo ? (
         <button className="dw-round dw-round--sm" style={{ position: "absolute", right: 10, top: 10 }} aria-label={`Remove ${label.toLowerCase()} photo`} onClick={onClear}><Icon name="close" /></button>
       ) : (

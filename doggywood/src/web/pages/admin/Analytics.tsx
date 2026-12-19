@@ -14,7 +14,7 @@ const RANGES = [
   { id: "year", label: "Year" },
 ] as const;
 
-function Stat({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "ink" | "banana" }) {
+function Stat({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "ink" | "accent" }) {
   return (
     <div className={`dw-stat${tone ? ` dw-stat--${tone}` : ""}`}>
       <span className="dw-stat__label">{label}</span>
@@ -75,7 +75,7 @@ function Body({ d }: { d: Data }) {
       <p className="sub1">{d.label} · {formatDate(d.range.from)} to {formatDate(d.range.to)}</p>
       <div className="cards-4">
         <Stat tone="ink" label="Chairs booked" value={`${Math.round(c.utilisation)}%`} note={`${c.bookedHours} of ${c.availableHours} groomer hours`} />
-        <Stat tone="banana" label="Revenue taken" value={formatMoney(r.realised)} note={`Average ticket ${formatMoney(r.averageTicket)}`} />
+        <Stat tone="accent" label="Revenue taken" value={formatMoney(r.realised)} note={`Average ticket ${formatMoney(r.averageTicket)}`} />
         <Stat label="Booked by yearly series (12 months)" value={formatMoney(r.projected12m)} note={`${r.projectedVisits} visits across ${r.activeSeries} series`} />
         <Stat label="Rebooked within 4–8 weeks" value={`${Math.round(rel.rebookingRate)}%`} note={`${rel.rebooked} of ${rel.completedGrooms} grooms`} />
       </div>
@@ -85,11 +85,11 @@ function Body({ d }: { d: Data }) {
           <h2 id="cap" className="h6">Capacity</h2>
           <div className="bar" role="img" aria-label={`Series ${c.seriesShare}%, one-off ${c.oneOffShare}%, free ${c.freeShare}%`}>
             <span style={{ width: `${c.seriesShare}%`, background: "var(--ink)" }} />
-            <span style={{ width: `${c.oneOffShare}%`, background: "var(--yellow)" }} />
+            <span style={{ width: `${c.oneOffShare}%`, background: "var(--accent-strong)" }} />
           </div>
           <div className="row wrap sub2" style={{ gap: 16 }}>
             <span><span className="dot" style={{ background: "var(--ink)" }} /> Yearly series {Math.round(c.seriesShare)}%</span>
-            <span><span className="dot dot--yellow" /> One-off {Math.round(c.oneOffShare)}%</span>
+            <span><span className="dot dot--accent-strong" /> One-off {Math.round(c.oneOffShare)}%</span>
             <span><span className="dot" style={{ background: "var(--ground)", border: "1.5px solid var(--grey-subtle)" }} /> Free {Math.round(c.freeShare)}%</span>
           </div>
           <p className="sub2">{Math.round(c.seriesShareOfBooked)}% of booked time is standing visits.</p>
@@ -107,7 +107,7 @@ function Body({ d }: { d: Data }) {
             {r.byPackage.filter((p) => p.count).map((p) => (
               <div key={p.id} className="stack-sm" style={{ gap: 4 }}>
                 <div className="row row--between sub1"><b>{p.name}</b><span className="tnum">{formatMoney(p.average)} avg · {p.count}</span></div>
-                <div className="bar bar--sm"><span style={{ width: `${(p.average / maxPkg) * 100}%`, background: "var(--yellow)" }} /></div>
+                <div className="bar bar--sm"><span style={{ width: `${(p.average / maxPkg) * 100}%`, background: "var(--accent-strong)" }} /></div>
               </div>
             ))}
           </div>
@@ -154,7 +154,7 @@ function Body({ d }: { d: Data }) {
           </div>
           <div className="row wrap" style={{ gap: 8 }}>
             {m.byTemperament.filter((t) => t.count).map((t) => <span key={t.id} className="dw-tag" style={{ background: "var(--ground)" }}>{t.name} {t.count}</span>)}
-            {m.byCoat.map((c) => <span key={c.id} className={`dw-tag${c.id === "matted" ? " dw-tag--banana" : ""}`}>{c.id === "good" ? "Good coat" : c.id === "tangles" ? "Tangles" : "Matted"} {c.count}</span>)}
+            {m.byCoat.map((c) => <span key={c.id} className={`dw-tag${c.id === "matted" ? " dw-tag--accent" : ""}`}>{c.id === "good" ? "Good coat" : c.id === "tangles" ? "Tangles" : "Matted"} {c.count}</span>)}
           </div>
           <Notice muted>
             {m.extraBufferDogs} of {m.total} bookings were nervous, senior or reactive dogs, adding about {m.extraBufferHours} extra hours. Plan staffing for those days.
@@ -170,7 +170,7 @@ function Row({ day, row, max }: { day: string; row: number[]; max: number }) {
     <>
       <span>{day}</span>
       {row.map((n, h) => (
-        <span key={h} className="heat__cell" title={`${day} ${9 + h}:00 · ${n} bookings`} style={{ background: n === 0 ? "var(--grey-subtle)" : n / max > 0.66 ? "var(--ink)" : n / max > 0.33 ? "var(--yellow)" : "var(--pale-banana)" }} />
+        <span key={h} className="heat__cell" title={`${day} ${9 + h}:00 · ${n} bookings`} style={{ background: n === 0 ? "var(--grey-subtle)" : n / max > 0.66 ? "var(--ink)" : n / max > 0.33 ? "var(--accent-strong)" : "var(--accent-pale)" }} />
       ))}
     </>
   );
