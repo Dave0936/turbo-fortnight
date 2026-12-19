@@ -48,19 +48,19 @@ export function Calendar() {
             <h2 className="h7">{formatDate(d)} {closed && <span className="dw-tag dw-tag--mini dw-tag--pale">{closed}</span>}</h2>
             {!rows.length && <p className="sub2">{closed ? "" : "No bookings."}</p>}
             {rows.map((b: any) => (
-              <div key={b.id} className="dw-run" style={{ opacity: b.status === "cancelled" ? 0.5 : 1 }}>
-                <span className="dw-run__time">{formatTime(b.startMin)}</span>
-                <span className="dw-run__main">
-                  <b>{b.dogName} · {getPackage(b.packageId).name} · {gName(b.groomerId)}</b>
-                  <span>{b.clientName} · {formatMoney(b.price.total)}{b.seriesId ? " · Yearly series" : ""}{b.consultationRequired ? " · Matting consult" : ""}</span>
+              <div key={b.id} className={`dw-booking${b.status === "cancelled" ? " dw-booking--cancelled" : ""}`}>
+                <span className="dw-booking__time">{formatTime(b.startMin)}</span>
+                <span className="dw-booking__main">
+                  {b.dogName} · {getPackage(b.packageId).name} · {gName(b.groomerId)}
+                  <small>{b.clientName} · {formatMoney(b.price.total)}{b.seriesId ? " · Yearly series" : ""}{b.consultationRequired ? " · Matting consult" : ""}</small>
                 </span>
-                <span className="dw-tag dw-tag--mini">{statusLabels[b.status as keyof typeof statusLabels].short}</span>
+                <span className={`dw-booking__status dw-tag ${b.status === "booked" ? "dw-tag--outline" : b.status === "cancelled" || b.status === "no_show" ? "" : "dw-tag--accent"}`}>{statusLabels[b.status as keyof typeof statusLabels].short}</span>
                 {b.status === "booked" && (
-                  <span className="row" style={{ gap: 10 }}>
-                    <button className="link-btn" onClick={() => setMoving(b)}>Move</button>
-                    <button className="link-btn" onClick={() => setReassigning(b)}>Reassign</button>
+                  <span className="dw-booking__actions">
+                    <button className="dw-btn dw-btn--outline" onClick={() => setMoving(b)}>Move</button>
+                    <button className="dw-btn dw-btn--outline" onClick={() => setReassigning(b)}>Reassign</button>
                     <button
-                      className="link-btn"
+                      className="dw-btn dw-btn--outline"
                       onClick={async () => {
                         if (!confirm(`Cancel ${b.dogName} on ${formatDate(b.date)} at ${formatTime(b.startMin)}? The owner gets an SMS.`)) return;
                         const res = await post<any>(`/admin/bookings/${b.id}/cancel`);

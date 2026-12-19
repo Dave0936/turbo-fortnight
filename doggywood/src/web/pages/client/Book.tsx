@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { addDays, dayOfMonth, dowShort, formatDate, formatDuration, formatMonthYear, formatTime, salonNow, startOfWeek } from "../../../shared/calendar";
+import { addDays, dayOfMonth, dowShort, formatDate, formatDuration, formatMonthYear, formatTime, isWeekend, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { dogPhoto } from "../../../shared/breeds";
 import { getPackage, packages, sizeTiers } from "../../../shared/tenant";
@@ -146,8 +146,8 @@ export function Book() {
                 type="button"
                 className="dw-day"
                 aria-pressed={draft.date === d.date}
-                disabled={!!d.closedReason || d.date < today}
-                aria-label={`${formatDate(d.date)}${d.closedReason ? `: ${d.closedReason}` : !d.available ? ": fully booked" : ""}`}
+                disabled={!!d.closedReason || isWeekend(d.date) || d.date < today}
+                aria-label={`${formatDate(d.date)}${d.closedReason ? `: ${d.closedReason}` : isWeekend(d.date) ? ": closed weekends" : !d.available ? ": fully booked" : ""}`}
                 onClick={() => setDraft({ date: d.date, startMin: undefined })}
               >
                 <span>{dowShort(d.date)}</span>
@@ -202,7 +202,7 @@ export function Book() {
             </small>
             <strong>
               Total: {data ? formatMoney(data.price.total) : "…"}
-              {!tenant?.pricesConfirmed && <span className="sub3" style={{ marginLeft: 6 }}>est.</span>}
+              {!tenant?.pricesConfirmed && <span className="sub3" style={{ marginLeft: 6 }}>(estimate)</span>}
             </strong>
           </span>
           <button type="button" className="dw-btn dw-btn--accent" disabled={!ready} onClick={() => nav("/book/dog")}>

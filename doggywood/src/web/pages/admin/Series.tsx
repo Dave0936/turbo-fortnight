@@ -31,24 +31,26 @@ export function SeriesList() {
           {groomers.data?.groomers.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </div>
-      <table className="table">
+      <div className="dw-scroll-x">
+      <table className="table dw-table dw-table--stack">
         <thead><tr><th>Dog</th><th>Package</th><th>Every</th><th>Slot</th><th>Groomer</th><th>Next visit</th><th>Left</th><th>Done</th><th /></tr></thead>
         <tbody>
           {data?.series.map((s) => (
             <tr key={s.id}>
-              <td><b>{s.dogName}</b></td>
-              <td>{getPackage(s.packageId).name}</td>
-              <td>{s.intervalWeeks} weeks</td>
-              <td>{WEEKDAYS[s.weekday - 1]} {formatTime(s.startMin)}</td>
-              <td>{s.groomerName}</td>
-              <td>{s.next ? `${formatDate(s.next.date)} ${formatTime(s.next.startMin)}` : "—"}</td>
-              <td className="tnum">{s.remaining}</td>
-              <td className="tnum">{s.completed}</td>
-              <td><Link to={`/admin/series/${s.id}`}>Open</Link></td>
+              <td data-label="Dog"><b>{s.dogName}</b></td>
+              <td data-label="Package">{getPackage(s.packageId).name}</td>
+              <td data-label="Every">{s.intervalWeeks} weeks</td>
+              <td data-label="Slot">{WEEKDAYS[s.weekday - 1]} {formatTime(s.startMin)}</td>
+              <td data-label="Groomer">{s.groomerName}</td>
+              <td data-label="Next visit">{s.next ? `${formatDate(s.next.date)} ${formatTime(s.next.startMin)}` : "—"}</td>
+              <td data-label="Left" className="tnum">{s.remaining}</td>
+              <td data-label="Done" className="tnum">{s.completed}</td>
+              <td data-label=""><Link to={`/admin/series/${s.id}`} className="dw-btn dw-btn--outline dw-btn--sm">Open</Link></td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
       {data && !data.series.length && <Notice muted>No series match these filters.</Notice>}
     </AdminLayout>
   );

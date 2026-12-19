@@ -191,3 +191,70 @@
 .dw-post__text span { font-size: 12px; font-weight: 600; color: var(--ink-soft, #404040); }
 
 @media (prefers-reduced-motion: reduce) { .dw * { transition: none !important; animation: none !important; } }
+
+/* ---------- Layout and small-screen rules (added 19 Dec 2026) ---------- */
+/* Phones are the main surface: design at 360–390px first, then widen. Nothing may be wider than the screen. */
+.dw-screen { min-height: 100svh; box-sizing: border-box; padding: 20px 20px calc(var(--nav-h, 84px) + 24px + env(safe-area-inset-bottom, 0px)); }
+.dw-row > *, .dw-booking > *, .dw-run > *, .dw-post > * { min-width: 0; }
+.dw-scroll-x { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+
+/* BottomNav fixed to the screen edge, above the iPhone home bar */
+.dw-nav--fixed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: calc(var(--nav-h, 84px) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+
+/* Inputs and selects that sit on a grey card turn white, so they stay visible */
+.dw-card .dw-input, .dw-card .dw-select, .dw-input--on-card { background: var(--ground, #FEFEFE); }
+.dw-select { appearance: none; -webkit-appearance: none; height: var(--control-h, 52px); border: 0; border-radius: var(--radius-pill, 999px); background: var(--grey-subtle, #F0F0F1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%230A0A0A'/%3E%3C/svg%3E") no-repeat right 14px center / 22px; padding: 0 44px 0 18px; font: 600 15px/1 var(--font-sans, Quicksand, sans-serif); color: var(--ink, #0A0A0A); max-width: 100%; }
+
+/* AdminTopBar on phones: one brand row, then ONE row of tabs that scrolls sideways */
+@media (max-width: 767px) {
+  .dw-topbar { padding: 12px 16px 10px; gap: 10px; }
+  .dw-topbar__brand { flex: 1 1 auto; font-size: 16px; gap: 10px; }
+  .dw-topbar__brand img { width: 44px; height: 40px; }
+  .dw-topbar__user { font-size: 13px; }
+  .dw-topbar nav { order: 3; flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 16px 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 16px; }
+  .dw-topbar nav::-webkit-scrollbar { display: none; }
+  .dw-topbar nav a { flex: none; height: 40px; padding: 0 14px; font-size: 13px; }
+}
+
+/* BookingRow: owner calendar row. Phone: time | details | status, with actions on their own line */
+.dw-booking { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; grid-template-areas: "time main status" "time actions actions"; gap: 8px 12px; align-items: start; background: var(--grey-subtle, #F0F0F1); border-radius: var(--radius-xl, 24px); padding: 12px; }
+.dw-booking__time { grid-area: time; width: 58px; height: 58px; border-radius: 999px; background: var(--ground, #FEFEFE); display: flex; align-items: center; justify-content: center; font: 700 15px/1 var(--font-display, Aleo, serif); font-variant-numeric: tabular-nums; }
+.dw-booking__main { grid-area: main; display: flex; flex-direction: column; gap: 2px; font: 700 16px/1.3 var(--font-sans, Quicksand, sans-serif); overflow-wrap: anywhere; }
+.dw-booking__main small { font-size: 14px; font-weight: 600; color: var(--ink-soft, #404040); }
+.dw-booking__status { grid-area: status; }
+.dw-booking__actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 8px; }
+.dw-booking__actions .dw-btn { height: 40px; padding: 0 14px; font-size: 14px; }
+@media (min-width: 900px) {
+  .dw-booking { grid-template-columns: 58px minmax(0, 1fr) auto auto; grid-template-areas: "time main status actions"; align-items: center; }
+}
+
+/* Tables: scroll on tablets, become stacked cards on phones (add data-label to each td) */
+.dw-table { width: 100%; border-collapse: collapse; font: 600 15px/1.35 var(--font-sans, Quicksand, sans-serif); }
+.dw-table th { text-align: left; font: 700 13px/1.2 var(--font-sans, Quicksand, sans-serif); color: var(--ink-soft, #404040); padding: 8px 10px; white-space: nowrap; }
+.dw-table td { padding: 10px; border-top: 1.5px solid var(--grey-subtle, #F0F0F1); }
+@media (max-width: 767px) {
+  .dw-table--stack thead { display: none; }
+  .dw-table--stack, .dw-table--stack tbody { display: block; }
+  .dw-table--stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; background: var(--grey-subtle, #F0F0F1); border-radius: var(--radius-lg, 20px); padding: 12px 14px; margin-bottom: 8px; }
+  .dw-table--stack td { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; min-width: 0; }
+  .dw-table--stack td::before { content: attr(data-label); font: 700 12px/1.2 var(--font-sans, Quicksand, sans-serif); color: var(--ink-soft, #404040); }
+  .dw-table--stack td:first-child { grid-column: 1 / -1; font: 700 17px/1.2 var(--font-display, Aleo, serif); }
+  .dw-table--stack td:first-child::before, .dw-table--stack td[data-label=""]::before { content: none; }
+}
+
+/* GroomerLane: on narrow screens keep the day readable by scrolling it, never squashing it */
+.dw-lanes { display: flex; flex-direction: column; gap: 8px; min-width: 680px; }
+.dw-lane__block { min-width: 64px; text-overflow: ellipsis; }
+
+/* PostQueueRow: rows with two lines are rounded cards, not pills; actions wrap underneath */
+.dw-post { border-radius: var(--radius-xl, 24px); flex-wrap: wrap; padding: 10px 12px 10px 16px; }
+.dw-post__text { flex: 1 1 180px; }
+.dw-post__actions { display: flex; align-items: center; gap: 12px; margin-left: auto; font: 700 14px/1 var(--font-sans, Quicksand, sans-serif); }
+
+/* App additions in the same spirit */
+.dw-sheet .dw-btn:disabled { background: var(--ground, #FEFEFE); border-color: var(--ground, #FEFEFE); }
+.dw-booking--cancelled { opacity: 0.5; }
+@media (max-width: 767px) {
+  .table.dw-table--stack { border-spacing: 0; }
+  .table.dw-table--stack td, .table.dw-table--stack td:first-child, .table.dw-table--stack td:last-child { background: transparent; border-radius: 0; padding: 0; }
+}

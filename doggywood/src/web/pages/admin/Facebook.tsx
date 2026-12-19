@@ -89,12 +89,12 @@ export function Facebook() {
 
   return (
     <AdminLayout title="Facebook posts">
-      <p className="sub1 row" style={{ gap: 8 }}>
+      <div className="fb-status">
         <span className={`dw-tag ${data?.connected ? "dw-tag--ink" : "dw-tag--pale"}`}>{data?.connected ? "Connected" : "Practice mode"}</span>
-        {data?.connected
+        <p className="sub1">{data?.connected
           ? "Posts go straight to the Doggywood Facebook page."
-          : "Not connected to Facebook yet. You can write, schedule and save drafts; Post now saves a draft until the page token is added."}
-      </p>
+          : "Not connected to Facebook yet. You can write, schedule and save drafts; Post now saves a draft until the page token is added."}</p>
+      </div>
       <div className="cols">
         <section className="dw-card stack">
           <div className="row wrap" style={{ gap: 8 }}>
@@ -170,14 +170,16 @@ export function Facebook() {
                     {p.status === "scheduled" && p.scheduledFor ? `Scheduled ${formatDate(p.scheduledFor.slice(0, 10))} ${new Date(p.scheduledFor).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}` : p.status === "published" && p.publishedAt ? `Published ${formatDate(p.publishedAt.slice(0, 10))}` : p.status === "failed" ? `Failed: ${p.error ?? "unknown error"} (${p.attempts} tries)` : `Draft · ${formatDate(p.updatedAt.slice(0, 10))} ${formatTime(new Date(p.updatedAt).getUTCHours() * 60)}`}
                   </span>
                 </span>
+                <span className="dw-post__actions">
                 <span className={`dw-tag dw-tag--mini ${statusTag[p.status]}`}>{p.status[0].toUpperCase() + p.status.slice(1)}</span>
                 {p.status === "failed" && <button className="dw-btn dw-btn--sm" onClick={async () => { const r = await post<any>(`/admin/facebook/posts/${p.id}/publish`); toast(r.post.status === "published" ? "Posted" : `Still failing: ${r.post.error}`); reload(); }}>Retry</button>}
                 {(p.status === "draft" || p.status === "scheduled") && (
                   <>
-                    <button className="link-btn" onClick={() => { setTemplate(p.template); setCaption(p.caption); setDogId(p.dogId ?? ""); setBefore(p.beforeUrl ? { url: p.beforeUrl, previewUrl: p.beforeUrl.startsWith("r2:") ? `/api/media/${p.beforeUrl.slice(3)}` : p.beforeUrl } : null); setAfter(p.afterUrl ? { url: p.afterUrl, previewUrl: p.afterUrl.startsWith("r2:") ? `/api/media/${p.afterUrl.slice(3)}` : p.afterUrl } : null); setEditingId(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
-                    <button className="link-btn" aria-label="Delete post" onClick={async () => { await del(`/admin/facebook/posts/${p.id}`); reload(); }}>Delete</button>
+                    <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => { setTemplate(p.template); setCaption(p.caption); setDogId(p.dogId ?? ""); setBefore(p.beforeUrl ? { url: p.beforeUrl, previewUrl: p.beforeUrl.startsWith("r2:") ? `/api/media/${p.beforeUrl.slice(3)}` : p.beforeUrl } : null); setAfter(p.afterUrl ? { url: p.afterUrl, previewUrl: p.afterUrl.startsWith("r2:") ? `/api/media/${p.afterUrl.slice(3)}` : p.afterUrl } : null); setEditingId(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
+                    <button className="dw-btn dw-btn--outline dw-btn--sm" aria-label="Delete post" onClick={async () => { await del(`/admin/facebook/posts/${p.id}`); reload(); }}>Delete</button>
                   </>
                 )}
+                </span>
               </div>
             ))}
           </div>
