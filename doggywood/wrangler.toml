@@ -21,7 +21,7 @@ DATA_MODE = "mock"
 # Demo sign-in personas (client / staff / owner). Must be "false" in production.
 DEMO_AUTH = "true"
 # Public base URL used in SMS / Facebook booking links.
-PUBLIC_BASE_URL = "https://doggywood-pet-grooming.workers.dev"
+PUBLIC_BASE_URL = "https://doggywood-pet-grooming.david-e1a.workers.dev"
 # FB_PAGE_URL = "https://www.facebook.com/<confirm>"
 
 # Optional: persist the mock store between Worker restarts while previewing.
