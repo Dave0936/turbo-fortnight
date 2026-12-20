@@ -10,7 +10,7 @@ import { useConfirm } from "../../components/confirm";
 import { formatPhone, paymentMethods } from "../../../shared/format";
 import { NewBookingModal } from "./NewBooking";
 import { Icon } from "../../components/Icon";
-import { ErrorText, Modal, useLoad } from "../../components/ui";
+import { ErrorText, Modal, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 import { FB_DRAFT_KEY } from "./Facebook";
@@ -84,7 +84,8 @@ export function Calendar() {
         </div>
       }
     >
-      {days.map((d) => {
+      {!data && <SkeletonRows n={4} h={96} />}
+      {data && days.map((d) => {
         const closed = salonClosedReason(d, data?.closedDates ?? []);
         const rows = (data?.bookings ?? []).filter((b: any) => b.date === d && (!groomer || b.groomerId === groomer));
         return (

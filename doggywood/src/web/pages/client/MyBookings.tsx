@@ -6,7 +6,7 @@ import { statusLabels } from "../../../shared/status";
 import type { GroomStatus } from "../../../shared/types";
 import { post } from "../../api";
 import { useConfirm } from "../../components/confirm";
-import { BottomNav, ContactActions, ErrorText, LogoButton, Modal, Notice, useLoad } from "../../components/ui";
+import { BottomNav, ContactActions, ErrorText, LogoButton, Modal, Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 type Visit = {
@@ -85,6 +85,7 @@ export function MyBookings() {
         {actor && actor.role !== "client" && <Notice muted>This page is for clients. Staff can see every booking in the calendar.</Notice>}
         <ErrorText error={error || err} />
 
+        {!data && actor?.role === "client" && !error && <SkeletonRows n={3} h={140} />}
         {data && (
           <>
             <section className="stack-sm" aria-labelledby="coming">

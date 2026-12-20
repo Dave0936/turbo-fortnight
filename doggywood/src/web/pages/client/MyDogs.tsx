@@ -3,7 +3,7 @@ import { dogPhoto } from "../../../shared/breeds";
 import { sizeTiers } from "../../../shared/tenant";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
-import { BottomNav, LogoButton, Notice, useLoad } from "../../components/ui";
+import { BottomNav, LogoButton, Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 export function MyDogs() {
@@ -22,6 +22,7 @@ export function MyDogs() {
           </Notice>
         )}
         {error && <Notice>{error}</Notice>}
+        {!data && actor && !error && <SkeletonRows n={2} h={76} />}
         <div className="stack-sm">
           {data?.dogs.map((d) => (
             <Link key={d.id} to={`/dogs/${d.id}`} className="dw-run" style={{ textDecoration: "none", color: "inherit" }}>

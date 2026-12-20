@@ -5,7 +5,7 @@ import { nextStatus, statusLabels } from "../../../shared/status";
 import { temperamentTags } from "../../../shared/tenant";
 import type { GroomStatus } from "../../../shared/types";
 import { post } from "../../api";
-import { ErrorText, LOGO_WHITE, Notice, useLoad } from "../../components/ui";
+import { ErrorText, LOGO_WHITE, Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { useConfirm } from "../../components/confirm";
 
@@ -112,7 +112,7 @@ export function RunSheet() {
                     {r.groomerNotes && <small>Owner says: “{r.groomerNotes}”</small>}
                     {r.note && <small>Salon note: {r.note}</small>}
                   </span>
-                  {badge(r.status)}
+                  <span key={r.status} className="swap-in">{badge(r.status)}</span>
                 </div>
                 <div className="run-card__actions">
                   {next && (
@@ -138,6 +138,7 @@ export function RunSheet() {
               </article>
             );
           })}
+          {!data && !error && <SkeletonRows n={3} h={150} />}
           {data && !rows.length && <Notice muted>No dogs booked{groomer ? " for this groomer" : ""} on this day.</Notice>}
         </div>
         <p className="sub2">Steps go Check in → Bathing → Drying &amp; styling → Ready for collection → Collected. Each step before Collected texts the owner. Tapped the wrong one? Undo steps back without texting anyone.</p>

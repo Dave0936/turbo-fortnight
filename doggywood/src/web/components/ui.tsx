@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { AnimatePresence, NavPill, motion, spring } from "../motion";
 import { api, post } from "../api";
 import { useSession } from "../session";
 import { Icon } from "./Icon";
@@ -53,8 +55,13 @@ export function BottomNav() {
         {items.map((i) => (
           // NavLink sets aria-current="page" when active, which the dw-nav styles key off.
           <NavLink key={i.to} to={i.to}>
-            <Icon name={i.icon} size={24} />
-            <span>{i.label}</span>
+            {({ isActive }) => (
+              <>
+                {isActive && <NavPill id="bottom-nav" />}
+                <Icon name={i.icon} size={24} />
+                <span>{i.label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -206,23 +213,53 @@ export function SiteFooter() {
 }
 
 export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  // Closing from inside (X, backdrop, Escape) plays the exit, then tells the parent.
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
-  return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="row row--between">
-          <h2 className="h5">{title}</h2>
-          <button type="button" className="dw-round dw-round--sm dw-round--outline" aria-label="Close" onClick={onClose}>
-            <Icon name="close" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches;
+  return createPortal(
+    <AnimatePresence onExitComplete={onClose}>
+      {open && (
+        <motion.div
+          key="backdrop"
+          className="modal-backdrop"
+          onClick={(e) => e.target === e.currentTarget && close()}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+        >
+          <motion.div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            initial={phone ? { y: "100%" } : { opacity: 0, y: 14, scale: 0.97 }}
+            animate={phone ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={phone ? { y: "100%", transition: { duration: 0.24, ease: [0.65, 0, 0.35, 1] } } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.18 } }}
+            transition={spring}
+          >
+            <div className="row row--between">
+              <h2 className="h5">{title}</h2>
+              <button type="button" className="dw-round dw-round--sm dw-round--outline" aria-label="Close" onClick={close}>
+                <Icon name="close" />
+              </button>
+            </div>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -235,5 +272,22 @@ export function LogoButton() {
 }
 
 export function Loading() {
-  return <p className="sub2" style={{ padding: 20 }}>Fetching…</p>;
+  return (
+    <div className="skel-stack" role="status" aria-label="Loading">
+      <span className="skel" style={{ height: 220 }} />
+      <span className="skel skel--line" style={{ width: "60%" }} />
+      <span className="skel skel--line" style={{ width: "40%" }} />
+      <span className="skel" style={{ height: 64 }} />
+      <span className="skel" style={{ height: 64 }} />
+    </div>
+  );
+}
+
+/** Placeholder rows while a list loads. */
+export function SkeletonRows({ n = 3, h = 72 }: { n?: number; h?: number }) {
+  return (
+    <div className="stack-sm" role="status" aria-label="Loading">
+      {Array.from({ length: n }, (_, i) => <span key={i} className="skel" style={{ height: h }} />)}
+    </div>
+  );
 }

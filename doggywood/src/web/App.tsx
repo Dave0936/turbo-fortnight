@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ClientGate } from "./components/ClientGate";
+import { RouteFade } from "./motion";
 import { Analytics } from "./pages/admin/Analytics";
 import { ClientDetail, ClientsList } from "./pages/admin/Clients";
 import { Calendar } from "./pages/admin/Calendar";
@@ -22,6 +23,7 @@ import { RunSheet } from "./pages/staff/RunSheet";
 
 export function App() {
   return (
+    <RouteFade>
     <Routes>
       <Route path="/" element={<ClientGate><Welcome /></ClientGate>} />
       <Route path="/home" element={<ClientGate><Home /></ClientGate>} />
@@ -48,5 +50,6 @@ export function App() {
       <Route path="/admin/settings" element={<Settings />} />
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
+    </RouteFade>
   );
 }

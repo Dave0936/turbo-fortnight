@@ -7,15 +7,19 @@ import { ConfirmProvider } from "./components/confirm";
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/app.css";
+import "./styles/motion.css";
+import { MotionRoot } from "./motion";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
-      <SessionProvider>
-        <ConfirmProvider>
-          <App />
-        </ConfirmProvider>
-      </SessionProvider>
-    </BrowserRouter>
+    <MotionRoot>
+      <BrowserRouter>
+        <SessionProvider>
+          <ConfirmProvider>
+            <App />
+          </ConfirmProvider>
+        </SessionProvider>
+      </BrowserRouter>
+    </MotionRoot>
   </StrictMode>,
 );

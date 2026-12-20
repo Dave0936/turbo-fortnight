@@ -1,8 +1,9 @@
 // App-wide context: tenant config, who's signed in, the booking draft, toasts.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PublicTenantConfig } from "../shared/tenant";
 import type { Actor, CoatCondition, SizeTier, Temperament } from "../shared/types";
 import { api, getPersona, setAccessToken, setPersona } from "./api";
+import { ToastHost } from "./motion";
 
 export interface BookingDraft {
   packageId: string;
@@ -67,6 +68,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [draft, setDraftState] = useState<BookingDraft>(loadDraft);
   const [toastMsg, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const [supabase, setSupabase] = useState<any>(null);
 
   const refreshMe = useCallback(async () => {
@@ -131,7 +133,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       toast(msg) {
         setToast(msg);
-        setTimeout(() => setToast(null), 3200);
+        clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setToast(null), 3200);
       },
     }),
     [tenant, actor, ready, draft, supabase, refreshMe],
@@ -140,11 +143,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      {toastMsg && (
-        <div className="toast" role="status">
-          {toastMsg}
-        </div>
-      )}
+      <ToastHost message={toastMsg} />
     </Ctx.Provider>
   );
 }

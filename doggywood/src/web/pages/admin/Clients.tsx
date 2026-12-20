@@ -10,7 +10,7 @@ import { statusLabels } from "../../../shared/status";
 import { getPackage, sizeTiers, temperamentTags } from "../../../shared/tenant";
 import type { Client, Dog, Groomer, SizeTier, Temperament } from "../../../shared/types";
 import { patch, post } from "../../api";
-import { ErrorText, Modal, useLoad } from "../../components/ui";
+import { ErrorText, Modal, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 import { payLine } from "./Calendar";
@@ -35,7 +35,8 @@ export function ClientsList() {
         <span className="sr-only">Search clients</span>
         <input placeholder="Search by name, mobile or dog" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      <p className="sub2">{data ? `${rows.length} of ${data.clients.length} clients` : "Fetching…"}</p>
+      <p className="sub2">{data ? `${rows.length} of ${data.clients.length} clients` : "Loading clients…"}</p>
+      {!data && <SkeletonRows n={5} h={76} />}
       <div className="client-list">
         {rows.map((c) => (
           <Link key={c.id} to={`/admin/clients/${c.id}`} className="client-row">

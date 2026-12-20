@@ -1,3 +1,4 @@
+import { NavPill } from "../../motion";
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { LOGO_WHITE, Notice } from "../../components/ui";
@@ -27,7 +28,12 @@ export function AdminLayout({ title, action, children }: { title: string; action
         <nav aria-label="Admin">
           {tabs.map((t) => (
             <NavLink key={t.to} to={t.to}>
-              {t.label}
+              {({ isActive }) => (
+                <>
+                  {isActive && <NavPill id="admin-tab" />}
+                  {t.label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

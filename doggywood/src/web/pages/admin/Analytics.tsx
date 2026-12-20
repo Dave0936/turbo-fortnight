@@ -3,7 +3,7 @@ import type { Analytics as A } from "../../../shared/analytics";
 import { formatDate } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { apiFetch } from "../../api";
-import { Notice, useLoad } from "../../components/ui";
+import { Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { AdminLayout } from "./AdminLayout";
 
 type Data = A & { label: string };
@@ -61,7 +61,7 @@ export function Analytics() {
         </div>
       }
     >
-      {!data ? (loading ? <p className="sub1">Loading…</p> : null) : <Body d={data} />}
+      {!data ? (loading ? <SkeletonRows n={4} h={120} /> : null) : <Body d={data} />}
     </AdminLayout>
   );
 }
