@@ -1,0 +1,15 @@
+# Copy to .dev.vars for local `wrangler dev` / `vite`. Leave blank to stay in mock mode.
+DATA_MODE=mock
+DEMO_AUTH=true
+PUBLIC_BASE_URL=http://localhost:5173
+FB_PAGE_URL=
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+FB_PAGE_ID=
+FB_PAGE_ACCESS_TOKEN=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=
+RESEND_API_KEY=
+EMAIL_FROM=

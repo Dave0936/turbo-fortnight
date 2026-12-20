@@ -1,0 +1,164 @@
+/* Motion and high-fidelity finish. Soft, short, and never in the way:
+   - one easing curve and three durations, shared by everything
+   - entrances fade and rise a few pixels, staggered gently
+   - presses settle down slightly; hovers lift only where a pointer can hover
+   - everything is switched off for people who ask for reduced motion */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);     /* soft, decelerating */
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  --t-fast: 160ms;
+  --t-med: 280ms;
+  --t-slow: 520ms;
+  --shadow-soft: 0 1px 2px rgba(10,10,10,.04), 0 6px 18px -6px rgba(10,10,10,.10);
+  --shadow-lift: 0 2px 4px rgba(10,10,10,.05), 0 14px 32px -10px rgba(10,10,10,.20);
+  --ring: 0 0 0 4px var(--accent-pale);
+}
+
+/* ---------- Type finish ---------- */
+h1, h2, .h-hero, .h3, .h4, .h5 { letter-spacing: -0.012em; text-wrap: balance; }
+.sub1, .sub2, p { text-wrap: pretty; }
+::selection { background: var(--accent); color: var(--ink); }
+html { scroll-behavior: smooth; }
+
+/* ---------- Entrances ---------- */
+@keyframes dw-rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes dw-fade { from { opacity: 0; } }
+@keyframes dw-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes dw-grow-x { from { transform: scaleX(0); } }
+@keyframes dw-grow-y { from { transform: scaleY(0); } }
+@keyframes dw-settle { from { transform: scale(1.06); } }
+@keyframes dw-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(10,10,10,.18); } 50% { box-shadow: 0 0 0 8px rgba(10,10,10,0); } }
+@keyframes dw-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Page sections rise in, one after another. `backwards` leaves no transform
+   behind once done, so fixed-position children are never thrown off. */
+.screen > *, .admin-main > *, .admin-main .stack > * { animation: dw-rise var(--t-slow) var(--ease-out) backwards; }
+.screen > *:nth-child(2), .admin-main > *:nth-child(2) { animation-delay: 40ms; }
+.screen > *:nth-child(3), .admin-main > *:nth-child(3) { animation-delay: 80ms; }
+.screen > *:nth-child(4), .admin-main > *:nth-child(4) { animation-delay: 120ms; }
+.screen > *:nth-child(5), .admin-main > *:nth-child(5) { animation-delay: 160ms; }
+.screen > *:nth-child(6), .admin-main > *:nth-child(6) { animation-delay: 200ms; }
+.screen > *:nth-child(n+7), .admin-main > *:nth-child(n+7) { animation-delay: 240ms; }
+
+/* Rows and cards that arrive with data rise in as a short cascade. */
+.dw-run, .run-card, .dw-booking, .client-row, .rec-dog, .history-card, .dw-series, .dw-service, .dw-tile, .dw-step, .pick-row, .slot-grid > *, .chip-scroll > *, .choice-row > * {
+  animation: dw-rise var(--t-slow) var(--ease-out) backwards;
+}
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(2) { animation-delay: 30ms; }
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(3) { animation-delay: 60ms; }
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(4) { animation-delay: 90ms; }
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(5) { animation-delay: 120ms; }
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(6) { animation-delay: 150ms; }
+:is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(n+7) { animation-delay: 180ms; }
+
+/* ---------- Welcome: arches grow up from the ground, the photo settles ---------- */
+.welcome__arch { transform-origin: bottom; animation: dw-grow-y 900ms var(--ease-out) backwards; }
+.welcome__arch:nth-child(1) { animation-delay: 120ms; }
+.welcome__arch:nth-child(2) { animation-delay: 40ms; }
+.welcome__arch:nth-child(3) { animation-delay: 200ms; }
+.welcome__arch:nth-child(4) { animation-delay: 80ms; }
+.welcome__arch:nth-child(5) { animation-delay: 160ms; }
+.welcome__photo { animation: dw-rise 900ms var(--ease-out) 260ms backwards; }
+.welcome__actions { animation: dw-rise var(--t-slow) var(--ease-out) 420ms backwards; }
+.welcome > img, .welcome > div:not(.welcome__hero) { animation: dw-fade 700ms var(--ease-out) backwards; }
+
+/* Hero and profile photos settle from a touch of zoom. */
+.hero-card > img, .dog-card > img, .profile-photo { animation: dw-settle 1400ms var(--ease-out) backwards; }
+.hero-card__panel { animation: dw-rise 700ms var(--ease-out) 200ms backwards; }
+.big-check { animation: dw-pop 620ms var(--ease-out) 120ms backwards; }
+.big-check svg { animation: dw-fade 400ms var(--ease-out) 420ms backwards; }
+
+/* Analytics bars draw themselves in. */
+.bar > span { transform-origin: left; animation: dw-grow-x 900ms var(--ease-out) 200ms backwards; }
+.heat__cell { animation: dw-fade 600ms var(--ease-out) backwards; }
+
+/* The current groom step breathes, softly. */
+.dw-step--current .dw-step__dot { animation: dw-breathe 2.4s var(--ease-inout) infinite; }
+.dw-step, .dw-step__dot { transition: background-color var(--t-med) var(--ease-out), border-color var(--t-med) var(--ease-out), color var(--t-med) var(--ease-out); }
+
+/* ---------- Interaction ---------- */
+.dw-btn, .dw-chip, .dw-round, .dw-tile, .dw-service, .run-row-btn, .pick-row--btn, .client-row, .logo-btn, .dw-nav a, .dw-topbar nav a, .pill-track button, .dw-tabs button, .fold > summary, .switch-row, .dw-check, .menu-list > * {
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-med) var(--ease-out),
+    border-color var(--t-med) var(--ease-out),
+    color var(--t-med) var(--ease-out),
+    box-shadow var(--t-med) var(--ease-out),
+    opacity var(--t-med) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.dw-btn, .dw-chip, .dw-round, .pick-row--btn, .pill-track button, .fold > summary, .logo-btn):active:not(:disabled) { transform: scale(.97); }
+:is(.dw-tile, .dw-service, .client-row, .run-row-btn):active { transform: scale(.985); }
+
+@media (hover: hover) and (pointer: fine) {
+  .dw-btn:not(:disabled):hover { box-shadow: var(--shadow-soft); }
+  .dw-btn:not(.dw-btn--outline):not(.dw-btn--light):not(.dw-btn--accent):not(:disabled):hover { background: #1f1f1f; border-color: #1f1f1f; }
+  .dw-btn--outline:not(:disabled):hover, .dw-chip:not([aria-pressed="true"]):hover { background: var(--grey-light); }
+  .dw-btn--accent:not(:disabled):hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .dw-round:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+  .dw-service:hover, .dw-tile:hover, .client-row:hover, .history-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  .dw-service img, .dw-tile img, .history-card img { transition: transform 700ms var(--ease-out); }
+  .dw-service:hover img, .dw-tile:hover img, .history-card:hover img { transform: scale(1.04); }
+  .dw-topbar nav a:not([aria-current="page"]):hover { border-color: var(--grey); }
+  a { transition: color var(--t-fast) var(--ease-out); }
+}
+
+/* Inputs: a soft lilac ring rather than a hard outline. */
+.dw-input, .dw-select, .dw-textarea { transition: box-shadow var(--t-med) var(--ease-out), background-color var(--t-med) var(--ease-out); }
+.dw-input:focus, .dw-select:focus, .dw-textarea:focus { outline: none; box-shadow: 0 0 0 1.5px var(--ink), var(--ring); background: var(--ground); }
+:focus-visible { outline-color: var(--ink); transition: outline-offset var(--t-fast) var(--ease-out); }
+
+/* Cards: a hairline edge and a whisper of depth. */
+.dw-card { box-shadow: inset 0 0 0 1px rgba(10,10,10,.03); }
+.dw-card--float, .modal { box-shadow: var(--shadow-lift); }
+.run-card, .dw-booking { transition: background-color var(--t-med) var(--ease-out), opacity var(--t-med) var(--ease-out); }
+
+/* Bottom nav and admin tabs: the active pill slides between items (see motion.tsx). */
+.dw-nav a, .dw-topbar nav a { position: relative; isolation: isolate; }
+.dw-nav a[aria-current="page"], .dw-topbar nav a[aria-current="page"] { background: transparent; }
+.dw-topbar nav a[aria-current="page"] { border-color: transparent; }
+.nav-pill { position: absolute; inset: 0; border-radius: inherit; z-index: -1; }
+.dw-nav .nav-pill { background: var(--accent-strong); }
+.dw-topbar .nav-pill { background: var(--accent); }
+.fixed-bottom .dw-nav { box-shadow: 0 -1px 0 rgba(10,10,10,.04), 0 -10px 30px -12px rgba(10,10,10,.14); }
+
+/* Modal: rendered through a portal, animated by motion.tsx. On phones it
+   becomes a bottom sheet with a grab handle. */
+.modal-backdrop { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+@media (max-width: 600px) {
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { width: 100%; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; max-height: 92dvh; padding-top: 30px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .modal::before { content: ""; position: absolute; top: 10px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 999px; background: var(--grey); opacity: .6; }
+}
+.modal { position: relative; overscroll-behavior: contain; }
+
+/* Toast: pill with a lilac dot, sprung in by motion.tsx. */
+.toast { display: inline-flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lift); transform: none; left: 0; right: 0; margin: 0 auto; width: max-content; }
+.toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* Collapsible sections open smoothly where the browser can animate height. */
+.fold::details-content { transition: height var(--t-med) var(--ease-out), content-visibility var(--t-med) allow-discrete; height: 0; overflow: clip; }
+.fold[open]::details-content { height: auto; }
+@supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } }
+.fold > summary::after { transition: transform var(--t-med) var(--ease-out); }
+.fold[open] > summary::after { transform: rotate(180deg); }
+
+/* Switch thumb uses a springier curve. */
+.switch-row input::after { transition: transform 360ms cubic-bezier(.34, 1.56, .64, 1); }
+
+/* ---------- Skeletons ---------- */
+.skel { display: block; border-radius: var(--radius-xl); background: linear-gradient(90deg, var(--grey-subtle) 25%, var(--grey-light) 37%, var(--grey-subtle) 63%); background-size: 400% 100%; animation: dw-shimmer 1.6s ease-in-out infinite; }
+.skel--line { height: 14px; border-radius: 999px; }
+.skel-stack { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+
+/* ---------- Reduced motion: keep the colour changes, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  :is(.dw-btn, .dw-chip, .dw-round, .dw-tile, .dw-service, .client-row, .run-row-btn, .pick-row--btn):is(:hover, :active) { transform: none !important; }
+  .dw-service:hover img, .dw-tile:hover img, .history-card:hover img { transform: none !important; }
+}
+
+/* Status badge: a quick soft swap when it changes. */
+.swap-in { display: inline-flex; animation: dw-pop 420ms var(--ease-out) backwards; }
+@media (prefers-reduced-motion: reduce) { .swap-in { animation: none; } }
