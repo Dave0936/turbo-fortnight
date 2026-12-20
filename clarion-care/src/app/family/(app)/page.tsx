@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DemoBadge } from "@/components/ui";
 import { useNow } from "@/lib/hooks";
 import { getRepo } from "@/lib/repo";
 import { PersonAvatar } from "@/components/Photo";
 import { firstName, shoppingFlags, statusChips } from "@/lib/summary";
-import { isSameLondonDay, partOfDay, shortDate, time12, time24 } from "@/lib/time";
+import { isSameLondonDay, partOfDay, shortDate, time12 } from "@/lib/time";
 import type { HelpAlert, VisitLog } from "@/lib/types";
 import { useFamily } from "./FamilyContext";
 
@@ -26,20 +26,18 @@ export default function TimelinePage() {
 
   // Privacy-safe "push" banner: says that something happened, never what.
   const [banner, setBanner] = useState(false);
-  const latestSeen = useRef<string | null>(null);
+  // Remembered per phone, so the banner only appears for updates this phone hasn't shown yet.
   const latest = visits[0]?.logged_at ?? null;
+  const clockReady = now.getTime() > 0;
   useEffect(() => {
-    if (latestSeen.current === null) {
-      latestSeen.current = latest ?? "";
-      if (latest && isSameLondonDay(latest, new Date())) setBanner(true);
-      return;
-    }
-    if (latest && latest !== latestSeen.current) {
-      latestSeen.current = latest;
-      setBanner(true);
-    }
+    if (!latest || !clockReady) return;
+    const key = `clarion-seen-visit:${h.id}`;
+    const seen = localStorage.getItem(key);
+    localStorage.setItem(key, latest);
+    if ((!seen || latest > seen) && isSameLondonDay(latest, now)) setBanner(true);
+    // `now` is read, not watched: the banner is about new visits, not the clock ticking.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latest]);
+  }, [latest, h.id, clockReady]);
   useEffect(() => {
     if (!banner) return;
     const t = setTimeout(() => setBanner(false), TOAST_MS);
@@ -99,14 +97,19 @@ export default function TimelinePage() {
           </button>
         )}
       </header>
-      <div className="flex justify-center pt-2"><DemoBadge /></div>
-
       <main className="px-4 pt-5">
+        <div className="-mt-3 mb-4 flex justify-center"><DemoBadge /></div>
         {items.length === 0 && !upcoming ? (
           <p className="m-0 rounded-[18px] border-[1.5px] border-line bg-elevated px-5 py-6 text-center text-[17px] text-ink-2">
             {isToday ? "No visits logged yet today." : "No visits were logged this day."}
           </p>
         ) : (
+          <>
+          {dayVisits.length ? (
+            <p className="m-0 mb-4 flex items-center gap-2 text-[15px] text-ink-2">
+              <Icon name="tablet" size={18} /> Each visit shows on the living-room screen straight away.
+            </p>
+          ) : null}
           <ol className="relative m-0 flex list-none flex-col gap-5 p-0">
             {items.map((it, i) => (
               <Row key={it.kind + it.at} dot="done" last={i === items.length - 1 && !upcoming}>
@@ -124,6 +127,7 @@ export default function TimelinePage() {
               </Row>
             ) : null}
           </ol>
+          </>
         )}
       </main>
     </>
@@ -148,11 +152,11 @@ function VisitCard({ v, photo }: { v: VisitLog; photo: string | null }) {
   return (
     <article className="cc-fade rounded-[20px] border-[1.5px] border-line bg-brand-tint p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="pt-1 font-mono text-[22px] font-medium text-brand">{time24(v.logged_at)}</span>
+        <span className="pt-1 font-mono text-[22px] font-medium text-brand">{time12(v.logged_at)}</span>
         <PersonAvatar name={v.visitor_name} avatarUrl={photo} size={56} carer={v.visitor_role === "Care Team"} />
       </div>
       <h2 className="m-0 mt-2 font-display text-[23px] font-bold leading-tight">
-        {v.visitor_name} visited at {time12(v.logged_at)}
+        {v.visitor_name} visited
       </h2>
       {v.visitor_role && v.visitor_role !== "Care Team" ? <p className="m-0 mt-1 text-[15px] text-ink-2">{v.visitor_role}</p> : null}
       {status.length ? (
@@ -164,13 +168,10 @@ function VisitCard({ v, photo }: { v: VisitLog; photo: string | null }) {
       ) : null}
       {shopping.map((c) => (
         <p key={c} className="m-0 mt-4 flex items-center gap-2 rounded-[12px] bg-accent-tint px-4 py-3 text-[16px] font-semibold text-accent-ink">
-          <Icon name="alert" size={22} /> {c} — Added to list
+          <Icon name="alert" size={22} /> {c} — worth picking some up
         </p>
       ))}
       {v.note ? <p className="m-0 mt-4 text-[17px] italic leading-relaxed">&ldquo;{v.note}&rdquo;</p> : null}
-      <p className="m-0 mt-4 flex items-center gap-2 text-[15px] text-ink-2">
-        <Icon name="tablet" size={18} /> Living-room tablet updated automatically
-      </p>
     </article>
   );
 }
@@ -181,7 +182,7 @@ function UpcomingCard({ label, time, note, photo }: { label: string; time: strin
     <article className="relative overflow-hidden rounded-[20px] border-[1.5px] border-line bg-elevated p-5 pl-6">
       <span className="absolute inset-y-0 left-0 w-[6px] bg-upcoming" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
-        <span className="pt-1 font-mono text-[22px] font-medium text-ink-2">{time24(time)}</span>
+        <span className="pt-1 font-mono text-[22px] font-medium text-ink-2">{time12(time)}</span>
         {photo ? (
           <PersonAvatar name={name} avatarUrl={photo} size={56} />
         ) : (
@@ -201,10 +202,10 @@ function HelpCard({ a }: { a: HelpAlert }) {
   return (
     <article className="relative overflow-hidden rounded-[20px] border-[1.5px] border-line bg-elevated p-5 pl-6">
       <span className="absolute inset-y-0 left-0 w-[6px] bg-emergency" aria-hidden="true" />
-      <span className="font-mono text-[22px] font-medium text-emergency">{time24(a.raised_at)}</span>
+      <span className="font-mono text-[22px] font-medium text-emergency">{time12(a.raised_at)}</span>
       <h2 className="m-0 mt-2 font-display text-[21px] font-bold leading-tight">&ldquo;I Need Help&rdquo; was pressed</h2>
       <p className="m-0 mt-1 text-[16px] text-ink-2">
-        {a.acknowledged_by ?? "Someone"} picked it up at {a.acknowledged_at ? time24(a.acknowledged_at) : "—"}.
+        {a.acknowledged_by ?? "Someone"} picked it up at {a.acknowledged_at ? time12(a.acknowledged_at) : "—"}.
       </p>
     </article>
   );
@@ -216,7 +217,7 @@ function HelpBanner({ a, calls }: { a: HelpAlert; calls: string }) {
   return (
     <div className="mx-4 mt-3 rounded-[18px] bg-emergency p-4 text-on-emergency" role="alert">
       <p className="m-0 flex items-start gap-2 text-[18px] font-bold leading-snug">
-        <Icon name="medkit" /> {calls} pressed &ldquo;I Need Help&rdquo; at {time24(a.raised_at)}.
+        <Icon name="medkit" /> {calls} pressed &ldquo;I Need Help&rdquo; at {time12(a.raised_at)}.
       </p>
       <p className="m-0 mt-1 text-[15px]">Tell everyone you&rsquo;re on it, then call or go round. The screen will say who picked it up.</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -236,6 +237,9 @@ function HelpBanner({ a, calls }: { a: HelpAlert; calls: string }) {
           Grab-Sheet
         </Link>
       </div>
+      <a href="tel:999" className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-[12px] border-2 border-on-emergency px-3 text-[16px] font-bold text-on-emergency no-underline">
+        <Icon name="phone" size={20} /> Ring 999 if it&rsquo;s an emergency
+      </a>
     </div>
   );
 }

@@ -98,11 +98,11 @@ export function TabletScreen() {
     setHelpDismissed(null);
     setHelpShownFor(new Date().toISOString());
     if (key) await getRepo().raiseHelp(key).catch(() => false);
-    if (voiceOn) speak(`Help is on its way. ${callName === "family" ? "Your family" : callName} and the care team have been told.`);
+    if (voiceOn) speak("Your message has been sent to your family's app. If it's an emergency, ring 999.");
   }
 
   return (
-    <div className="cc-tablet" data-mode={tough && !showHelp ? "tough-day" : undefined} data-theme={!tough && prefs.high_contrast ? "high-contrast" : undefined}>
+    <main className="cc-tablet" data-mode={tough && !showHelp ? "tough-day" : undefined} data-theme={!tough && prefs.high_contrast ? "high-contrast" : undefined}>
       {showHelp ? (
         <HelpScreen
           data={data}
@@ -131,7 +131,7 @@ export function TabletScreen() {
       ) : (
         <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} />
       )}
-    </div>
+    </main>
   );
 }
 
@@ -341,16 +341,18 @@ function HelpScreen({ data, now, onBack }: { data: TabletPayload; now: Date; onB
   return (
     <div className="cca-lr cc-fade">
       <div className="cca-help-bar">
-        <span className="cca-help-bar__t"><Icon name="medkit" /> Help is on its way</span>
+        <span className="cca-help-bar__t"><Icon name="medkit" /> {seenBy ? "Help is on its way" : "Message sent"}</span>
         <span className="cca-lr__clock font-mono">{time12(now)}</span>
       </div>
       <div className="cca-help" role="status" style={{ width: "min(1000px, 100%)" }}>
         <Icon name={seenBy ? "check" : "bell"} />
         <p className="cca-help__t" style={{ fontSize: "clamp(40px, 6.5vh, 60px)" }}>
-          {seenBy ? `${seenBy} has seen your message` : `${who ? `${who} and the` : "The"} care team have been told`}
+          {seenBy ? `${seenBy} has seen your message` : "Your message has gone to your family\u2019s app"}
         </p>
         <p className="cca-help__s" style={{ fontSize: "clamp(24px, 3.8vh, 32px)" }}>
-          {seenBy ? `${seenBy} is sorting it out now. Stay where you are and keep warm.` : "Stay where you are. Someone will be in touch very soon."}
+          {seenBy
+            ? `${seenBy} is sorting it out now. Stay where you are and keep warm.`
+            : `${who ? `${who} or the` : "Your family or the"} care team will see it when they next look. If it\u2019s an emergency, ring 999.`}
         </p>
       </div>
       <div className="mx-auto w-full max-w-[640px]">
@@ -362,29 +364,20 @@ function HelpScreen({ data, now, onBack }: { data: TabletPayload; now: Date; onB
   );
 }
 
+/** Stopgap until real call requests exist: this screen can't place calls, so it says so plainly. */
 function CallScreen({ name, photo, onEnd, tremor, now }: { name: string; photo: string | null; onEnd: () => void; tremor: boolean; now: Date }) {
-  const [stage, setStage] = useState<"ringing" | "sent">("ringing");
-  useEffect(() => {
-    const t = setTimeout(() => setStage("sent"), 5000);
-    return () => clearTimeout(t);
-  }, []);
+  const who = name === "family" ? "your family" : name;
   return (
     <div className="cca-lr cc-fade">
       <Header now={now} />
       <div className="cca-call">
-        <span className="cca-av" aria-hidden="true">{photo ? <img src={photo} alt="" draggable={false} /> : name.slice(0, 1)}</span>
-        <p className="cca-call__t">{stage === "ringing" ? `Calling ${name}…` : `${name} knows you'd like a chat`}</p>
-        <p className="cca-call__state" role="status">
-          <i aria-hidden="true" />
-          {stage === "ringing" ? "Ringing" : "Message sent"}
-        </p>
-        <p className="cca-call__hint">
-          {stage === "ringing" ? "Hold on a moment. You don't need to do anything." : `${name} will ring you back soon.`}
-        </p>
+        <span className="cca-av" aria-hidden="true">{photo ? <img src={photo} alt="" draggable={false} /> : name.slice(0, 1).toUpperCase()}</span>
+        <p className="cca-call__t" role="status">Please ring {who} on your telephone</p>
+        <p className="cca-call__hint">This screen can&rsquo;t make phone calls yet. If it&rsquo;s an emergency, ring 999.</p>
       </div>
       <div className="mx-auto w-full max-w-[640px]">
-        <ReleaseButton className="cca-lr-btn cca-lr-btn--end w-full" tremor={tremor} onActivate={onEnd}>
-          {stage === "ringing" ? "End call" : "Back to my screen"}
+        <ReleaseButton className="cca-lr-btn cca-lr-btn--cancel w-full" tremor={tremor} onActivate={onEnd}>
+          Back to my screen
         </ReleaseButton>
       </div>
     </div>
@@ -393,7 +386,7 @@ function CallScreen({ name, photo, onEnd, tremor, now }: { name: string; photo: 
 
 function NotPaired({ message }: { message?: string }) {
   return (
-    <div className="cc-tablet">
+    <main className="cc-tablet">
       <div className="cca-lr items-center justify-center text-center">
         <Logo height={56} />
         <p className="m-0 max-w-[24ch] font-display text-[40px] font-bold leading-tight">This screen isn&rsquo;t linked to a home yet</p>
@@ -402,6 +395,6 @@ function NotPaired({ message }: { message?: string }) {
         </p>
         {message ? <p className="m-0 text-[18px] text-ink-2">({message})</p> : null}
       </div>
-    </div>
+    </main>
   );
 }

@@ -81,7 +81,8 @@ export function PhotoPicker({ member, canEdit, size = 56 }: { member: CircleMemb
       {has ? (
         <button
           type="button"
-          className="min-h-8 px-1 text-[13px] font-semibold text-ink-2 underline"
+          className="min-h-11 px-2 text-[15px] font-semibold text-ink-2 underline"
+          aria-label={`Remove photo of ${member.name}`}
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -89,18 +90,19 @@ export function PhotoPicker({ member, canEdit, size = 56 }: { member: CircleMemb
             setBusy(false);
           }}
         >
-          Remove
+          Remove photo
         </button>
       ) : (
-        <span className="text-[13px] font-semibold text-brand">Add photo</span>
+        <span className="text-[15px] font-semibold text-brand" aria-hidden="true">Add photo</span>
       )}
-      {err ? <span role="alert" className="max-w-[9rem] text-center text-[12px] text-accent-ink">{err}</span> : null}
+      {err ? <span role="alert" className="max-w-[9rem] text-center text-[14px] text-accent-ink">{err}</span> : null}
       <input
         ref={input}
         type="file"
         accept="image/*"
         className="sr-only"
         tabIndex={-1}
+        aria-label={`Choose a photo of ${member.name}`}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { getRepo } from "@/lib/repo";
@@ -72,30 +72,93 @@ export default function FamilyLayout({ children }: { children: React.ReactNode }
   );
 }
 
-/** The one control families reach for most: flips the living-room screen in under a second. */
+/** The one control families reach for most. It asks first and offers Undo, because it changes the screen in someone's home. */
 function ToughDayToggle() {
-  const { bundle } = useFamily();
+  const { bundle, me } = useFamily();
   const h = bundle.household;
+  const calls = me?.calls_them || h.display_name;
   const [pending, setPending] = useState<boolean | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [undo, setUndo] = useState<boolean | null>(null);
   const on = pending ?? h.display_mode === "tough_day";
+
+  useEffect(() => {
+    if (undo === null) return;
+    const t = setTimeout(() => setUndo(null), 10_000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  async function apply(tough: boolean) {
+    setPending(tough);
+    await getRepo()
+      .updateHousehold(h.id, { display_mode: tough ? "tough_day" : "good_day" })
+      .catch(() => {})
+      .finally(() => setPending(null));
+  }
+
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label="Tough Day Mode on the living-room screen"
-      onClick={async () => {
-        setPending(!on);
-        await getRepo()
-          .updateHousehold(h.id, { display_mode: on ? "good_day" : "tough_day" })
-          .catch(() => {})
-          .finally(() => setPending(null));
-      }}
-      className="cca-tab cc-tab"
-      style={on ? { color: "var(--text-primary)" } : undefined}
-    >
-      <span className="cca-switch cc-switch-sm pointer-events-none" aria-hidden="true" data-on={on} />
-      <span>Tough Day</span>
-    </button>
+    <>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Tough Day Mode on the living-room screen"
+        onClick={() => {
+          setUndo(null);
+          setAsking(true);
+        }}
+        className="cca-tab cc-tab"
+        style={on ? { color: "var(--text-primary)" } : undefined}
+      >
+        <span className="cca-switch cc-switch-sm pointer-events-none" aria-hidden="true" data-on={on} />
+        <span>Tough Day</span>
+      </button>
+      {asking || undo !== null ? (
+        <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+12px)] z-30 mx-auto w-full max-w-[520px] px-3 cc-fade">
+          <div className="rounded-[18px] border-[1.5px] border-line bg-elevated p-4 shadow-[var(--shadow-card)]" role={asking ? "dialog" : "status"} aria-label={asking ? "Confirm Tough Day change" : undefined}>
+            {asking ? (
+              <>
+                <p className="m-0 text-[17px] font-bold leading-snug">
+                  {on ? `Switch ${calls}\u2019s screen back to Good Day?` : `Switch ${calls}\u2019s screen to Tough Day?`}
+                </p>
+                <p className="m-0 mt-1 text-[15px] leading-snug text-ink-2">
+                  {on ? "The full screen comes back, with visits and the help button." : "The screen goes very simple: the time, who is coming and one big call button."}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <button type="button" className="cca-btn cca-btn--secondary" onClick={() => setAsking(false)}>Cancel</button>
+                  <button
+                    type="button"
+                    className="cca-btn cca-btn--primary"
+                    autoFocus
+                    onClick={() => {
+                      setAsking(false);
+                      setUndo(on);
+                      void apply(!on);
+                    }}
+                  >
+                    Switch
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <p className="m-0 flex-1 text-[16px] leading-snug">{calls}&rsquo;s screen is now on {undo ? "Good Day" : "Tough Day"}.</p>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-[12px] px-4 text-[16px] font-bold text-brand"
+                  onClick={() => {
+                    const back = undo!;
+                    setUndo(null);
+                    void apply(back);
+                  }}
+                >
+                  Undo
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }

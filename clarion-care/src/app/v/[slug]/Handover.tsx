@@ -6,7 +6,7 @@ import { Mark } from "@/components/Logo";
 import { getRepo } from "@/lib/repo";
 import { useLive, useNow } from "@/lib/hooks";
 import { getRecogniser } from "@/lib/speech";
-import { time12, time24 } from "@/lib/time";
+import { time12 } from "@/lib/time";
 import { QUICK_UPDATES, type QrContext } from "@/lib/types";
 
 type Visitor = { id: string | null; name: string; role: string };
@@ -40,14 +40,14 @@ export function Handover({ slug }: { slug: string }) {
 
   if (done) {
     return (
-      <Shell now={now}>
+      <Shell now={now} home={done.name}>
         <div className="cca-sent cc-fade" role="status">
           <span className="cca-sent__ico" aria-hidden="true">
             <Icon name="check" />
           </span>
           <p className="cca-sent__t">Thank you, {done.visitor}</p>
           <p className="cca-sent__s">{done.name}&rsquo;s screen and family have been updated.</p>
-          <span className="cca-sent__time">Sent {time24(done.at)}</span>
+          <span className="cca-sent__time">Sent {time12(done.at)}</span>
           <ul className="cca-sent__list">
             <li><Icon name="tablet" /><p>The living-room screen shows your visit.</p></li>
             <li><Icon name="users" /><p>The family can see your update in their Care Circle.</p></li>
@@ -90,7 +90,7 @@ export function Handover({ slug }: { slug: string }) {
   }
 
   return (
-    <Shell now={now}>
+    <Shell now={now} home={ctx.display_name}>
       <fieldset className="cca-card m-0 flex flex-col gap-4">
         <legend className="sr-only">Who is visiting?</legend>
         <p className="m-0 text-[19px] font-bold" aria-hidden="true">Who is visiting?</p>
@@ -114,7 +114,7 @@ export function Handover({ slug }: { slug: string }) {
           {QUICK_UPDATES.map((c) => {
             const on = chips.includes(c);
             return (
-              <button key={c} type="button" className="cca-chip" style={{ ...PILL, paddingInline: 12, gap: 6, fontSize: 16, whiteSpace: "nowrap" }} aria-pressed={on} onClick={() => toggle(c)}>
+              <button key={c} type="button" className="cca-chip" style={{ ...PILL, paddingInline: 14, gap: 6, fontSize: 16, lineHeight: 1.2, textAlign: "left", justifyContent: "flex-start" }} aria-pressed={on} onClick={() => toggle(c)}>
                 <span className={on ? "" : "opacity-40"}><Icon name="check" size={18} /></span>
                 {c}
               </button>
@@ -131,10 +131,13 @@ export function Handover({ slug }: { slug: string }) {
         </div>
       ) : null}
 
-      <button type="button" className="cca-btn cca-btn--primary cca-btn--block" disabled={!visitor || sending} onClick={submit}>
-        {sending ? "Sending…" : "Complete Visit Handover"}
-      </button>
-      {!visitor ? <p className="-mt-3 m-0 text-center text-[15px] text-ink-2">Choose who is visiting to send.</p> : null}
+      {/* Pinned so the carer always sees the step that sends the update. */}
+      <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t border-line bg-canvas px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+        <button type="button" className="cca-btn cca-btn--primary cca-btn--block" disabled={!visitor || sending} onClick={submit}>
+          {sending ? "Sending…" : chips.length ? `Complete Visit Handover (${chips.length})` : "Complete Visit Handover"}
+        </button>
+        {!visitor ? <p className="m-0 text-center text-[15px] text-ink-2">Choose who is visiting to send.</p> : null}
+      </div>
     </Shell>
   );
 }
@@ -204,15 +207,18 @@ function NoteField({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-function Shell({ now, children, busy }: { now: Date; children?: React.ReactNode; busy?: boolean }) {
+function Shell({ now, children, busy, home }: { now: Date; children?: React.ReactNode; busy?: boolean; home?: string }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-6 px-4 pb-10 pt-5" aria-busy={busy}>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-6 px-4 pb-0 pt-5" aria-busy={busy}>
       <header className="flex flex-col items-start gap-4 pt-6">
         <span className="text-brand"><Mark size={48} /></span>
-        <h1 className="m-0 font-display text-[32px] font-bold leading-tight">Quick Visit Check-In</h1>
+        <div>
+          <h1 className="m-0 font-display text-[32px] font-bold leading-tight">{home ? `${home}\u2019s home` : "Quick Visit Check-In"}</h1>
+          {home ? <p className="m-0 mt-1 text-[18px] text-ink-2">Quick visit check-in. Check this is the right home.</p> : null}
+        </div>
         <span className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent-tint px-4 font-mono text-[16px] font-medium text-accent-ink" suppressHydrationWarning>
           <Icon name="clock" size={20} />
-          {now.getTime() ? time12(now) : "--:--"} • Under 20s
+          {now.getTime() ? time12(now) : "--:--"} • Under 20 seconds
         </span>
       </header>
       {children}

@@ -32,7 +32,7 @@ export default function HouseholdPage({ params }: { params: Promise<{ id: string
 
   return (
     <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <Link href="/admin" className="no-print inline-flex w-fit items-center gap-1 text-[16px] font-bold text-brand no-underline">
+      <Link href="/admin" className="no-print -my-2 inline-flex min-h-11 w-fit items-center gap-1 text-[16px] font-bold text-brand no-underline">
         <Icon name="back" /> All households
       </Link>
       <Summary b={data} origin={origin} />
@@ -126,16 +126,16 @@ function Circle({ b }: { b: HouseholdBundle }) {
               </div>
             </div>
             <div className="flex w-full gap-2 sm:w-auto sm:flex-col">
-              <button type="button" className="cca-btn cca-btn--secondary flex-1 sm:flex-none" style={{ minHeight: 48 }} onClick={() => void invite(m)} disabled={!m.email}>
+              <button type="button" className="cca-btn cca-btn--secondary min-w-0 flex-1 sm:flex-none" style={{ minHeight: 48, whiteSpace: "normal" }} onClick={() => void invite(m)} disabled={!m.email}>
                 <Icon name="mail" /> Invite link
               </button>
               <button
                 type="button"
-                className="cca-btn cca-btn--quiet flex-1 sm:flex-none"
-                style={{ minHeight: 48 }}
-                onClick={() => confirm(`Remove ${m.name} from ${h.display_name}'s Care Circle?`) && void getRepo().removeMember(m.id)}
+                className="cca-btn cca-btn--quiet min-w-0 flex-1 sm:flex-none"
+                style={{ minHeight: 48, color: "var(--accent-ink)", whiteSpace: "normal", lineHeight: 1.2 }}
+                onClick={() => confirm(`Remove ${m.name} from ${h.display_name}'s Care Circle? They will lose access straight away.`) && void getRepo().removeMember(m.id)}
               >
-                Remove
+                Remove from circle
               </button>
             </div>
           </li>
@@ -226,7 +226,7 @@ function Roster({ b }: { b: HouseholdBundle }) {
               sub={c.is_active ? "Shown on the card. Their photo shows on the tablet after a visit." : "Hidden from the card"}
             >
               <Switch label={`Show ${c.name} on the card`} checked={c.is_active} onChange={(v) => void getRepo().setMemberActive(c.id, v)} />
-              <button type="button" className="cca-btn cca-btn--quiet" onClick={() => void getRepo().removeMember(c.id)} aria-label={`Remove ${c.name}`}>
+              <button type="button" className="cca-btn cca-btn--quiet" onClick={() => confirm(`Remove ${c.name} from the carer card?`) && void getRepo().removeMember(c.id)} aria-label={`Remove ${c.name} from the carer card`}>
                 <Icon name="x" />
               </button>
             </SettingRow>
@@ -319,9 +319,9 @@ function QrManagement({ b, origin }: { b: HouseholdBundle; origin: string }) {
       <section className="cca-card no-print flex flex-col items-center gap-3 p-6 text-center" aria-labelledby="tab-h">
         <h2 id="tab-h" className="m-0 font-display text-[20px] font-semibold">Pair the living-room tablet</h2>
         <p className="m-0 text-[15px] text-ink-2">Scan with the tablet&rsquo;s camera, then add it to the home screen and lock it in Guided Access or Fully Kiosk.</p>
-        {origin ? <QRCodeSVG value={tabletUrl} size={140} marginSize={0} fgColor="#1E1926" /> : null}
-        <code className="break-all font-mono text-[12px] text-ink-2">{tabletUrl}</code>
-        <p className="m-0 text-[13px] text-ink-2">Keep this link private: it shows {h.display_name}&rsquo;s screen.</p>
+        {origin ? <QRCodeSVG value={tabletUrl} size={140} marginSize={0} fgColor="#1E1926" title={`QR code to pair ${h.display_name}'s tablet`} role="img" aria-label={`QR code to pair ${h.display_name}'s tablet`} /> : null}
+        <code className="break-all font-mono text-[14px] text-ink-2">{tabletUrl}</code>
+        <p className="m-0 text-[14px] text-ink-2">Keep this link private: it shows {h.display_name}&rsquo;s screen.</p>
       </section>
     </aside>
   );

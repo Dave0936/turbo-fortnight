@@ -47,7 +47,7 @@ export default function MessagesPage() {
             {name && previewTime ? `${name} is visiting at ${time12(previewTime)}` : "Nothing else planned today"}
           </p>
           {note.trim() ? <p className="m-0 text-[16px] text-ink-2">{note.trim()}</p> : null}
-          <p className="m-0 mt-1 flex items-center gap-1 text-[13px] font-bold uppercase tracking-wide text-ink-2"><Icon name="tablet" size={16} /> Living-room screen</p>
+          <p className="m-0 mt-1 flex items-center gap-1 text-[14px] font-bold uppercase tracking-wide text-ink-2"><Icon name="tablet" size={16} /> Living-room screen</p>
         </section>
 
         {!isPoa ? <Notice>Only the Power of Attorney holder can change this message.</Notice> : null}

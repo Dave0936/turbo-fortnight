@@ -88,7 +88,7 @@ textarea.cc-input { min-height: 120px; resize: vertical; }
 .cca-tab { position: relative; }
 .cca-switch.cc-switch-sm { width: 46px; height: 28px; }
 /* Footer tabs: four equal columns, labels never wrap. */
-.cc-tab { min-width: 0; min-height: 60px; padding: 6px 0 0; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.cc-tab { min-width: 0; min-height: 60px; padding: 6px 0 0; font-size: 15px; line-height: 1.2; white-space: nowrap; }
 .cc-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .cc-tab .cca-switch.cc-switch-sm { width: 40px; height: 24px; margin: 0; }
 .cc-tab .cca-switch.cc-switch-sm::after { top: 3px; left: 3px; width: 18px; height: 18px; }

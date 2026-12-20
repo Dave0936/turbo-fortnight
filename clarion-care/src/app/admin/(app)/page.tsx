@@ -124,11 +124,11 @@ function Row({ r, now }: { r: HouseholdSummary; now: Date }) {
   return (
     <tr className="border-b-[1.5px] border-line last:border-0">
       <td className="px-5 py-4">
-        <Link href={`/admin/households/${h.id}`} className="font-bold text-ink no-underline hover:underline">
+        <Link href={`/admin/households/${h.id}`} className="inline-flex min-h-11 items-center font-bold text-ink no-underline hover:underline">
           {h.display_name}
           {h.age ? <span className="font-normal text-ink-2"> ({h.age})</span> : null}
         </Link>
-        <div className="font-mono text-[13px] text-ink-2">/v/{h.slug}</div>
+        <div className="font-mono text-[14px] text-ink-2">/v/{h.slug}</div>
       </td>
       <td className="px-5 py-4">
         {h.display_mode === "tough_day" ? (

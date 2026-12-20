@@ -31,13 +31,13 @@ export default function SetupPage() {
 
         <h2 className="m-0 font-display text-[24px] font-bold">{h.display_name}&rsquo;s Profile</h2>
         <Row
-          title={<span className="font-display text-[20px] font-bold">Good Day Mode (Guided)</span>}
-          sub="Large print, tremor-safe buttons"
+          title={<span className="font-display text-[20px] font-bold">Tough Day</span>}
+          sub="A very simple living-room screen for harder days. Same as the Tough Day switch in the menu."
         >
           <Switch
-            label="Good Day Mode (Guided)"
-            checked={h.display_mode === "good_day"}
-            onChange={(v) => void run(getRepo().updateHousehold(h.id, { display_mode: v ? "good_day" : "tough_day" }))}
+            label="Tough Day on the living-room screen"
+            checked={h.display_mode === "tough_day"}
+            onChange={(v) => void run(getRepo().updateHousehold(h.id, { display_mode: v ? "tough_day" : "good_day" }))}
           />
         </Row>
 

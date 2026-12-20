@@ -19,7 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="no-print border-b-[1.5px] border-line bg-elevated">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-5">
-            <Link href="/admin" aria-label="Clarion Care admin home" className="flex-none"><Logo height={32} variant={hc ? "tough" : "default"} /></Link>
+            <Link href="/admin" aria-label="Clarion Care admin home" className="flex min-h-11 flex-none items-center"><Logo height={32} variant={hc ? "tough" : "default"} /></Link>
             <span className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
             <div className="hidden sm:block">
               <p className="m-0 font-display text-[18px] font-semibold leading-tight">{data?.org.name ?? " "}</p>

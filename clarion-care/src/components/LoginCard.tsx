@@ -124,7 +124,7 @@ export function LoginCard({ area }: { area: Area }) {
           {!isSupabaseConfigured && msg ? <div className="mt-4"><Notice tone={msg.tone}>{msg.text}</Notice></div> : null}
         </div>
         <p className="mt-6 text-center text-[15px] text-ink-2">
-          <a className="font-bold text-brand" href="/">Back to the demo hub</a>
+          <a className="inline-flex min-h-11 items-center font-bold text-brand" href="/">Back to the demo hub</a>
         </p>
       </div>
     </main>
