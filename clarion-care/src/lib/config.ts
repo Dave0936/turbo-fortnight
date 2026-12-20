@@ -6,6 +6,8 @@ export const isSupabaseConfigured =
   /^https:\/\/.+/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_URL.includes("your-");
 
 export const DEMO_SLUG = "margaret-demo";
+/** The same app built without a database: made-up people, and nothing leaves the visitor's browser. */
+export const DEMO_SITE_URL = "https://clarion-care-demo.david-e1a.workers.dev";
 /** Seeded tablet token for Margaret's living-room screen (see supabase/seed.sql). */
 export const DEMO_TABLET_TOKEN = "8a6f3c1e-2b4d-4e5f-9a10-c1a210000001";
 

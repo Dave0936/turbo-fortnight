@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { DemoBadge, Notice } from "@/components/ui";
-import { DEMO_COOKIES, DEMO_SLUG, DEMO_TABLET_TOKEN, isSupabaseConfigured } from "@/lib/config";
+import { DEMO_COOKIES, DEMO_SITE_URL, DEMO_SLUG, DEMO_TABLET_TOKEN, isSupabaseConfigured } from "@/lib/config";
 import { getRepo } from "@/lib/repo";
 
 type Launch = { href: string; title: string; who: string; body: string; icon: IconName; area?: "admin" | "family"; ui: string };
@@ -51,6 +51,16 @@ export default function DemoHub() {
           Clarion Care helps care providers and councils coordinate support at home. Margaret, 82, lives on her own with help from
           Sarah from the care team, her son David and her sister Claire. Open the screens below side by side to watch them update together.
         </p>
+        {isSupabaseConfigured ? (
+          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[18px] bg-brand-tint px-5 py-4">
+            <p className="m-0 min-w-0 flex-1 text-[17px] leading-snug">
+              <b>Just looking?</b> Try every screen with made-up people. No sign-in, and nothing you do is sent anywhere.
+            </p>
+            <a className="cca-btn cca-btn--primary" href={DEMO_SITE_URL}>
+              <Icon name="external" /> Try the demo
+            </a>
+          </div>
+        ) : null}
       </section>
 
       <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,7 +69,6 @@ export default function DemoHub() {
             <div className="flex flex-1 flex-col gap-4 rounded-[20px] border-[1.5px] border-line bg-elevated p-5">
               <div className="flex items-start justify-between gap-3">
                 <span className="cca-tile__ico"><Icon name={l.icon} /></span>
-                <span className="font-mono text-[13px] text-ink-2">{l.ui}</span>
               </div>
               <div className="flex-1">
                 <h2 className="m-0 font-display text-[21px] font-semibold leading-snug">{l.title}</h2>
@@ -99,7 +108,7 @@ export default function DemoHub() {
       <footer className="mt-auto border-t-[1.5px] border-line pt-6 text-[14px] text-ink-2">
         {isSupabaseConfigured
           ? "Connected to Supabase (London). Sign in to the portal and Care Circle with your seeded accounts."
-          : "Running in local demo mode: data lives in this browser and syncs between tabs. Add Supabase keys to go live."}
+          : "This is a demo with made-up people. Anything you do stays in this browser and isn't sent anywhere. Use Reset Demo Data to start again."}
       </footer>
     </main>
   );
