@@ -95,3 +95,16 @@ export function shortDate(d: Date): string {
   const get = (t: string) => f.find((p) => p.type === t)?.value ?? "";
   return `${get("weekday")}, ${get("day")} ${get("month")}`;
 }
+
+/**
+ * Which day a future time falls on, in words for the living-room screen: "" for today,
+ * then "tomorrow", "on Friday" within the week, or "on 28 Dec". Never a count of hours past today.
+ */
+export function dayWords(from: Date, to: Date | string): string {
+  const t = new Date(to);
+  if (isSameLondonDay(from, t)) return "";
+  const tomorrow = new Date(from.getTime() + 24 * 3600 * 1000);
+  if (isSameLondonDay(tomorrow, t)) return "tomorrow";
+  if (t.getTime() - from.getTime() < 6 * 24 * 3600 * 1000) return `on ${weekday(t)}`;
+  return `on ${t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" })}`;
+}

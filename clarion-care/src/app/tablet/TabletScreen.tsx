@@ -10,7 +10,7 @@ import { getRepo } from "@/lib/repo";
 import { useLive, useMounted, useNow } from "@/lib/hooks";
 import { speak } from "@/lib/speech";
 import { firstName } from "@/lib/summary";
-import { dayAnchor, isSameLondonDay, time12, untilText } from "@/lib/time";
+import { dayAnchor, isSameLondonDay, time12, untilText, dayWords } from "@/lib/time";
 import type { TabletPayload } from "@/lib/types";
 
 const TOKEN_KEY = "clarion-tablet-token";
@@ -237,7 +237,7 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
             <>
               <BigAvatar name={nextName} tone="plain" photo={next.photo} />
               <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight">
-                {nextName} is visiting at <span className="whitespace-nowrap">{time12(next.time!)}</span>
+                {nextName} is visiting {dayWords(now, next.time!) ? `${dayWords(now, next.time!)} ` : ""}at <span className="whitespace-nowrap">{time12(next.time!)}</span>
               </p>
               {next.note ? <p className="m-0 text-[clamp(22px,3.4vh,30px)] leading-snug text-ink-2">{next.note}</p> : null}
             </>
@@ -275,12 +275,14 @@ function ToughDay({
 
   return (
     <div className="cca-lr cc-fade items-center">
-      <div className="flex w-full justify-end">
+      <div className="flex w-full items-center justify-between gap-6">
+        {/* Same size as Good Day, in bright yellow: the time is the first thing to read from across the room. */}
+        <span className="cca-lr__clock whitespace-nowrap text-brand">{time12(now)}</span>
         <button
           type="button"
           aria-pressed={voiceOn}
           onClick={() => onVoice(!voiceOn)}
-          className="flex min-h-16 items-center gap-3 rounded-full px-5 text-[28px] font-bold"
+          className="flex min-h-16 flex-none items-center gap-3 rounded-full px-5 text-[28px] font-bold"
           style={{ color: "#FFFFFF" }}
         >
           <span className="text-brand"><Icon name="wave" size={36} /></span>
@@ -296,11 +298,17 @@ function ToughDay({
           <div className="flex items-center gap-10">
             <BigAvatar name={name} tone="tough" photo={next?.photo} />
             <p className="m-0 text-left text-[clamp(34px,6vh,54px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>
-              {future ? (
+              {future && !dayWords(now, next!.time!) ? (
                 <>
                   {name} arrives in
                   <br />
                   {untilText(now, next!.time!)} ({time12(next!.time!)})
+                </>
+              ) : future ? (
+                <>
+                  {name} is coming
+                  <br />
+                  {dayWords(now, next!.time!)} at {time12(next!.time!)}
                 </>
               ) : (
                 <>{name} is thinking of you.</>
