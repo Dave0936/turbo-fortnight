@@ -3,6 +3,7 @@ import { formatDate, formatTime, salonInstant } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { getPackage, tenant as tenantConfig } from "../../../shared/tenant";
 import { Icon } from "../../components/Icon";
+import { useSession } from "../../session";
 import { ContactActions, DropOffCard, FacebookLinks, Loading, Notice, useLoad } from "../../components/ui";
 
 function icsFor(b: any, dogName: string) {
@@ -22,6 +23,7 @@ function icsFor(b: any, dogName: string) {
 
 export function Confirmed() {
   const { id } = useParams();
+  const { actor } = useSession();
   const [params] = useSearchParams();
   const t = params.get("t") ?? "";
   const { data, error } = useLoad<any>(`/bookings/${id}?t=${encodeURIComponent(t)}`);
@@ -67,10 +69,15 @@ export function Confirmed() {
           <Link className="dw-btn dw-btn--accent dw-btn--block" to={`/status/${b.id}?t=${encodeURIComponent(t)}`}>
             Track the groom on the day
           </Link>
-          <FacebookLinks />
-          <ContactActions />
-          <Link to="/home" className="link-btn" style={{ alignSelf: "center" }}>Back to home</Link>
         </div>
+        <section className="section" aria-labelledby="change">
+          <h2 id="change" className="h6">Need to change something?</h2>
+          <p className="sub2">You can move or cancel up to {tenantConfig.policy.cancellationHours} hours before{actor?.role === "client" ? " from My bookings" : ""}. After that, give us a call.</p>
+          {actor?.role === "client" && <Link className="dw-btn dw-btn--outline dw-btn--block" to="/bookings">My bookings</Link>}
+          <ContactActions />
+          <FacebookLinks />
+        </section>
+        <Link to="/home" className="dw-btn dw-btn--outline" style={{ alignSelf: "center" }}>Back to home</Link>
       </main>
     </div>
   );

@@ -91,8 +91,11 @@ export function computeAnalytics(i: AnalyticsInput) {
 
   // Revenue & forecasting
   const realised = inRange.filter(done);
-  const realisedRevenue = realised.reduce((s, b) => s + b.price.total, 0);
-  const depositsKept = inRange.filter((b) => b.status === "no_show" && b.depositPaid && tenant.policy.keepDepositOnNoShow).reduce((s, b) => s + b.price.deposit, 0);
+  // The final bill when the owner recorded one, otherwise the price quoted at booking.
+  const takings = (b: Booking) => b.payment?.finalTotal ?? b.price.total;
+  const realisedRevenue = realised.reduce((s, b) => s + takings(b), 0);
+  const kept = (b: Booking) => b.payment?.depositKept ?? (b.status === "no_show" && b.depositPaid && tenant.policy.keepDepositOnNoShow);
+  const depositsKept = inRange.filter((b) => (b.status === "no_show" || b.status === "cancelled") && b.depositPaid && kept(b)).reduce((s, b) => s + b.price.deposit, 0);
   const horizon = addDays(i.today, 365);
   const activeSeries = new Set(i.series.filter((s) => s.status === "active").map((s) => s.id));
   const projected = i.bookings.filter((b) => b.seriesId && activeSeries.has(b.seriesId) && b.status === "booked" && b.date > i.today && b.date <= horizon);
@@ -102,7 +105,7 @@ export function computeAnalytics(i: AnalyticsInput) {
       const k = key(b);
       const e = m.get(k) ?? { n: 0, sum: 0 };
       e.n++;
-      e.sum += b.price.total;
+      e.sum += takings(b);
       m.set(k, e);
     }
     return m;

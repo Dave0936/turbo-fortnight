@@ -6,6 +6,7 @@ import { useSession } from "../../session";
 const tabs = [
   { to: "/staff", label: "Run-sheet" },
   { to: "/admin/calendar", label: "Calendar" },
+  { to: "/admin/clients", label: "Clients" },
   { to: "/admin/groomers", label: "Groomers" },
   { to: "/admin/series", label: "Yearly series" },
   { to: "/admin/analytics", label: "Analytics" },

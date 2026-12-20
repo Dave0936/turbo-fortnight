@@ -5,11 +5,12 @@ import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { addDays, salonNow } from "../../shared/calendar";
 import { closedMessage, daysFrom, nextAvailableSlot, openNow, planDuration, priceFor, requiredSkills, slotsFor, type DogFactors } from "../../shared/scheduling";
-import { addOns, packages, tenant, type PublicTenantConfig } from "../../shared/tenant";
-import type { Booking, SizeTier, Temperament } from "../../shared/types";
+import { addOns, getPackage, packages, tenant, type PublicTenantConfig } from "../../shared/tenant";
+import type { Booking, Dog, SizeTier, Temperament } from "../../shared/types";
 import { isOwner, isStaff, requireRole, type AppEnv } from "../auth";
-import { dataMode, demoAuthEnabled, facebookConnected } from "../env";
-import { createBooking, loadCtx } from "../services/bookings";
+import { clientPortalEnabled, dataMode, demoAuthEnabled, facebookConnected } from "../env";
+import { clientCancel, clientMove, createBooking, hoursUntil, loadCtx, normaliseMobile } from "../services/bookings";
+import { cleanDog } from "../services/records";
 import { notify } from "../services/notify";
 
 export const publicRoutes = new Hono<AppEnv>();
@@ -30,6 +31,7 @@ export function publicConfig(env: AppEnv["Bindings"]): PublicTenantConfig {
     pricesConfirmed: tenant.pricesConfirmed,
     dataMode: dataMode(env),
     demoAuth: demoAuthEnabled(env),
+    clientPortal: clientPortalEnabled(env),
     facebookConnected: facebookConnected(env),
     supabase: dataMode(env) === "supabase" ? { url: env.SUPABASE_URL!, anonKey: env.SUPABASE_ANON_KEY! } : undefined,
   };
@@ -170,4 +172,75 @@ publicRoutes.patch("/dogs/:id/consent", requireRole("client"), async (c) => {
   if (!isStaff(c) && a.clientId !== dog.clientId) throw new HTTPException(403, { message: "Not your dog" });
   const { socialPhotoConsent } = await c.req.json<{ socialPhotoConsent: boolean }>();
   return c.json({ dog: await repo.dogs.update(dog.id, { socialPhotoConsent: !!socialPhotoConsent }) });
+});
+
+// --- Signed-in client: own bookings, details and dogs ---
+
+publicRoutes.get("/me/bookings", requireRole("client"), async (c) => {
+  const a = c.get("actor")!;
+  if (!a.clientId) return c.json({ upcoming: [], past: [] });
+  const repo = c.get("repo");
+  const today = salonNow().date;
+  const [bookings, dogs, groomers] = await Promise.all([repo.bookings.list({ clientId: a.clientId }), repo.dogs.list({ clientId: a.clientId }), repo.groomers.list()]);
+  const view = (b: Booking) => ({
+    id: b.id, reference: b.reference, date: b.date, startMin: b.startMin, readyMin: b.readyMin, status: b.status, packageId: b.packageId, packageName: getPackage(b.packageId).name,
+    dogId: b.dogId, size: b.sizeAtBooking, coat: b.intake.coat, groomerId: b.groomerId, dogName: dogs.find((d) => d.id === b.dogId)?.name, groomerName: groomers.find((g) => g.id === b.groomerId)?.name, total: b.price.total, deposit: b.price.deposit, depositPaid: b.depositPaid,
+    seriesId: b.seriesId, canChange: b.status === "booked" && !b.seriesId && hoursUntil(b) >= tenant.policy.cancellationHours, canCancel: b.status === "booked",
+  });
+  const sorted = bookings.sort((x, y) => x.date.localeCompare(y.date) || x.startMin - y.startMin);
+  return c.json({
+    upcoming: sorted.filter((b) => b.date >= today && b.status !== "cancelled" && b.status !== "collected" && b.status !== "no_show").map(view),
+    past: sorted.filter((b) => b.date < today || b.status === "collected" || b.status === "cancelled" || b.status === "no_show").reverse().slice(0, 20).map(view),
+    cancellationHours: tenant.policy.cancellationHours,
+  });
+});
+
+async function ownBooking(c: Context<AppEnv>) {
+  const a = c.get("actor")!;
+  const b = await c.get("repo").bookings.get(c.req.param("id")!);
+  if (!b || !a.clientId || b.clientId !== a.clientId) throw new HTTPException(404, { message: "Booking not found" });
+  return b;
+}
+
+publicRoutes.post("/me/bookings/:id/cancel", requireRole("client"), async (c) => {
+  const b = await ownBooking(c);
+  const res = await clientCancel(c.env, c.get("repo"), b, c.get("actor")!);
+  return c.json({ booking: res.booking, late: res.late, depositKept: res.depositKept });
+});
+
+publicRoutes.post("/me/bookings/:id/move", requireRole("client"), async (c) => {
+  const b = await ownBooking(c);
+  const to = await c.req.json<{ date: string; startMin: number }>();
+  return c.json({ booking: await clientMove(c.env, c.get("repo"), b, { date: to.date, startMin: Math.round(Number(to.startMin)) }) });
+});
+
+publicRoutes.patch("/me", requireRole("client"), async (c) => {
+  const a = c.get("actor")!;
+  if (!a.clientId) throw new HTTPException(400, { message: "No client profile" });
+  const body = await c.req.json<{ firstName?: string; lastName?: string; mobile?: string; email?: string }>();
+  const repo = c.get("repo");
+  const patch: Record<string, string | undefined> = {};
+  if (body.firstName !== undefined) {
+    if (!body.firstName.trim()) throw new HTTPException(400, { message: "Please add your first name" });
+    patch.firstName = body.firstName.trim().slice(0, 60);
+  }
+  if (body.lastName !== undefined) patch.lastName = body.lastName.trim().slice(0, 60);
+  if (body.email !== undefined) patch.email = body.email.trim().slice(0, 120) || undefined;
+  if (body.mobile !== undefined) {
+    if (!/^\+?[0-9 ]{10,15}$/.test(body.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
+    const mobile = normaliseMobile(body.mobile);
+    const hit = (await repo.clients.list({ mobile }))[0];
+    if (hit && hit.id !== a.clientId) throw new HTTPException(409, { message: "That number is already on another account. Call us and we'll sort it." });
+    patch.mobile = mobile;
+  }
+  return c.json({ client: await repo.clients.update(a.clientId, patch) });
+});
+
+publicRoutes.post("/me/dogs", requireRole("client"), async (c) => {
+  const a = c.get("actor")!;
+  if (!a.clientId) throw new HTTPException(400, { message: "No client profile" });
+  const body = cleanDog(await c.req.json<Partial<Dog>>());
+  if (!body.name || !body.breed || !body.size) throw new HTTPException(400, { message: "Name, breed and size, please" });
+  const dog: Dog = { id: crypto.randomUUID(), clientId: a.clientId, temperament: [], socialPhotoConsent: false, createdAt: new Date().toISOString(), ...body } as Dog;
+  return c.json({ dog: await c.get("repo").dogs.insert(dog) }, 201);
 });

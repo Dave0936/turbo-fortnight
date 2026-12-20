@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { SessionProvider } from "./session";
+import { ConfirmProvider } from "./components/confirm";
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/app.css";
@@ -11,7 +12,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <SessionProvider>
-        <App />
+        <ConfirmProvider>
+          <App />
+        </ConfirmProvider>
       </SessionProvider>
     </BrowserRouter>
   </StrictMode>,

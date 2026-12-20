@@ -1,11 +1,11 @@
 import { HTTPException } from "hono/http-exception";
-import { addDays, formatDate, formatTime, salonNow } from "../../shared/calendar";
+import { addDays, formatDate, formatTime, salonInstant, salonNow } from "../../shared/calendar";
 import { firstAvailableGroomer, groomerFree, hasSkills, planDuration, preferredSkills, priceFor, requiredSkills, type Ctx, type DogFactors } from "../../shared/scheduling";
 import { planReassignment } from "../../shared/series";
 import { nextStatus, postTemplates, slotPostVars, statusLabels, statusMessage } from "../../shared/status";
 import { getPackage, tenant } from "../../shared/tenant";
-import type { Actor, Booking, Client, Dog, GroomStatus, Intake, SizeTier } from "../../shared/types";
-import { baseUrl, type Env } from "../env";
+import type { Actor, Booking, Client, Dog, GroomStatus, Intake, PaymentMethod, SizeTier } from "../../shared/types";
+import { baseUrl, clientPortalEnabled, type Env } from "../env";
 import type { Repository } from "../repo/types";
 import { notify } from "./notify";
 
@@ -27,6 +27,10 @@ export interface CreateBookingInput {
   startMin: number;
   groomerId?: string | null; // null/undefined = first available
   note?: string;
+  /** Staff bookings: an existing client, chosen in the admin. */
+  clientId?: string;
+  /** Staff bookings: skip the booking text (e.g. a walk-in standing at the desk). */
+  silent?: boolean;
   owner: { firstName: string; lastName: string; mobile: string; email?: string };
   dog: { id?: string; name: string; breed: string; size: SizeTier; weightKg?: number; photoUrl?: string };
   intake: Intake;
@@ -34,17 +38,24 @@ export interface CreateBookingInput {
 
 export async function createBooking(env: Env, repo: Repository, actor: Actor | null, input: CreateBookingInput): Promise<{ booking: Booking; dog: Dog; client: Client }> {
   getPackage(input.packageId); // validates
-  if (!input.intake.policyAccepted && (tenant.policy.depositEnabled || tenant.policy.noShowPolicyEnabled))
+  const staffBooking = !!actor && actor.role !== "client";
+  if (!staffBooking && !clientPortalEnabled(env)) throw new HTTPException(403, { message: `Online booking isn't open yet. Call us on ${tenant.phone.display}.` });
+  // Staff read the policy to the owner on the phone, so only online bookings must tick it.
+  if (!staffBooking && !input.intake.policyAccepted && (tenant.policy.depositEnabled || tenant.policy.noShowPolicyEnabled))
     throw new HTTPException(400, { message: "Please agree to the deposit and cancellation policy" });
-  if (!/^\+?[0-9 ]{10,15}$/.test(input.owner.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
-  const staffBooking = actor && actor.role !== "client";
+  if (!(staffBooking && input.clientId) && !/^\+?[0-9 ]{10,15}$/.test(input.owner.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
   const today = salonNow().date;
   if (!staffBooking && input.date > addDays(today, tenant.booking.clientHorizonDays))
     throw new HTTPException(400, { message: `Online booking is open up to ${tenant.booking.clientHorizonDays / 7} weeks ahead. Call us for later dates.` });
 
   // Client: the signed-in client, an existing client matched by mobile, or a new guest profile.
-  const mobile = normaliseMobile(input.owner.mobile);
-  let client = actor?.clientId ? await repo.clients.get(actor.clientId) : (await repo.clients.list({ mobile }))[0] ?? null;
+  const mobile = input.owner.mobile ? normaliseMobile(input.owner.mobile) : "";
+  let client = staffBooking && input.clientId
+    ? await repo.clients.get(input.clientId)
+    : actor?.clientId
+      ? await repo.clients.get(actor.clientId)
+      : mobile ? (await repo.clients.list({ mobile }))[0] ?? null : null;
+  if (staffBooking && input.clientId && !client) throw new HTTPException(404, { message: "Client not found" });
   const now = new Date().toISOString();
   if (!client) {
     client = await repo.clients.insert({ id: crypto.randomUUID(), firstName: input.owner.firstName.trim(), lastName: input.owner.lastName.trim(), mobile, email: input.owner.email, createdAt: now });
@@ -119,6 +130,7 @@ export async function createBooking(env: Env, repo: Repository, actor: Actor | n
   const groomer = ctx.groomers.find((g) => g.id === groomerId)!;
   const link = `${baseUrl(env)}/status/${booking.id}?t=${booking.accessToken}`;
   const body = `You're booked! ${dog.name}: ${getPackage(booking.packageId).name} with ${groomer.name}, ${formatDate(booking.date)} ${formatTime(booking.startMin)}. Ready about ${formatTime(booking.readyMin)}. Doggywood, Unit 4a Craigshill Mall. Track: ${link}`;
+  if (input.silent) return { booking, dog, client };
   await notify(env, repo, { channel: "sms", to: client.mobile, body, kind: "booking_confirmation", bookingId: booking.id });
   if (client.email) await notify(env, repo, { channel: "email", to: client.email, subject: `You're booked: ${dog.name}, ${formatDate(booking.date)}`, body, kind: "booking_confirmation", bookingId: booking.id });
   return { booking, dog, client };
@@ -132,9 +144,10 @@ export function normaliseMobile(m: string): string {
   return `+44${d}`;
 }
 
-export async function setStatus(env: Env, repo: Repository, b: Booking, status: GroomStatus, by?: string): Promise<Booking> {
+export async function setStatus(env: Env, repo: Repository, b: Booking, status: GroomStatus, by?: string, opts: { silent?: boolean; extra?: Partial<Booking> } = {}): Promise<Booking> {
   const at = new Date().toISOString();
-  const updated = await repo.bookings.update(b.id, { status, statusHistory: [...b.statusHistory, { status, at, by }], updatedAt: at });
+  const updated = await repo.bookings.update(b.id, { ...opts.extra, status, statusHistory: [...b.statusHistory, { status, at, by }], updatedAt: at });
+  if (opts.silent) return updated;
   const [dog, client] = await Promise.all([repo.dogs.get(b.dogId), repo.clients.get(b.clientId)]);
   const text = dog && statusMessage(status, dog.name);
   if (text && client) {
@@ -202,4 +215,79 @@ export async function moveBooking(repo: Repository, b: Booking, to: { date: stri
     rescheduledFrom: { date: b.date, startMin: b.startMin },
     updatedAt: new Date().toISOString(),
   });
+}
+
+// --- Owner tools: deposits, final payment, no-shows ---
+
+const live = (b: Booking) => b.status !== "cancelled" && b.status !== "no_show";
+
+/** Record (or clear, with method null) a deposit taken in the salon or by phone. */
+export async function recordDeposit(repo: Repository, b: Booking, method: PaymentMethod | null): Promise<Booking> {
+  const payment = { ...b.payment, depositMethod: method ?? undefined, depositAt: method ? new Date().toISOString() : undefined };
+  return repo.bookings.update(b.id, { depositPaid: !!method, payment, updatedAt: new Date().toISOString() });
+}
+
+/** Finish a visit: the final price and how it was paid. Marks the dog collected. */
+export async function completeBooking(env: Env, repo: Repository, b: Booking, input: { finalTotal: number; method: PaymentMethod }, by?: string): Promise<Booking> {
+  if (!live(b)) throw new HTTPException(409, { message: "This booking was cancelled or missed" });
+  if (!Number.isInteger(input.finalTotal) || input.finalTotal < 0 || input.finalTotal > 100000) throw new HTTPException(400, { message: "Enter the final price" });
+  const at = new Date().toISOString();
+  const payment = { ...b.payment, finalTotal: input.finalTotal, method: input.method, paidAt: at };
+  if (b.status === "collected") return repo.bookings.update(b.id, { payment, updatedAt: at });
+  return setStatus(env, repo, b, "collected", by, { silent: true, extra: { payment } });
+}
+
+/** No-show: frees nothing (the time has passed) but keeps the deposit if one was paid. */
+export async function markNoShow(env: Env, repo: Repository, b: Booking, by?: string): Promise<Booking> {
+  if (b.status !== "booked" && b.status !== "checked_in") throw new HTTPException(409, { message: "Only a booking that hasn't started can be a no-show" });
+  const keep = tenant.policy.keepDepositOnNoShow && b.depositPaid;
+  return setStatus(env, repo, b, "no_show", by, { silent: true, extra: { payment: { ...b.payment, depositKept: keep } } });
+}
+
+// --- Clients managing their own bookings ---
+
+/** Hours from now until the booking starts. */
+export function hoursUntil(b: Pick<Booking, "date" | "startMin">, now = new Date()): number {
+  return (salonInstant(b.date, b.startMin).getTime() - now.getTime()) / 3_600_000;
+}
+
+export async function clientCancel(env: Env, repo: Repository, b: Booking, actor: Actor) {
+  if (b.status !== "booked") throw new HTTPException(409, { message: "This booking can't be cancelled online. Please call us." });
+  const late = hoursUntil(b) < tenant.policy.cancellationHours;
+  const keep = late && b.depositPaid && tenant.policy.keepDepositOnNoShow;
+  const res = await cancelBooking(env, repo, b, actor.userId, false);
+  const booking = await repo.bookings.update(b.id, { payment: { ...b.payment, depositKept: keep } });
+  const dog = await repo.dogs.get(b.dogId);
+  await notify(env, repo, {
+    channel: "sms",
+    to: tenant.phone.smsNumber ?? tenant.phone.e164,
+    body: `${dog?.name ?? "A dog"} cancelled online: ${formatDate(b.date)} ${formatTime(b.startMin)} (${b.reference})${late ? ", less than 48 hours' notice" : ""}.`,
+    kind: "cancellation",
+    bookingId: b.id,
+  });
+  return { booking, late, depositKept: keep, facebookDraft: res.facebookDraft };
+}
+
+/** A client moves their own booking: same rules as booking online, plus the notice period. */
+export async function clientMove(env: Env, repo: Repository, b: Booking, to: { date: string; startMin: number }) {
+  if (b.status !== "booked") throw new HTTPException(409, { message: "This booking can't be changed online. Please call us." });
+  if (b.seriesId) throw new HTTPException(409, { message: "Visits in a yearly plan are changed by the salon. Please call us." });
+  if (hoursUntil(b) < tenant.policy.cancellationHours) throw new HTTPException(409, { message: `Changes need ${tenant.policy.cancellationHours} hours' notice. Please call us.` });
+  const today = salonNow().date;
+  if (to.date < today || to.date > addDays(today, tenant.booking.clientHorizonDays)) throw new HTTPException(400, { message: `Pick a date in the next ${tenant.booking.clientHorizonDays / 7} weeks` });
+  const total = b.endMin - b.startMin;
+  const ctx = await loadCtx(repo, to.date, to.date);
+  const same = ctx.groomers.find((g) => g.id === b.groomerId);
+  const done = async (moved: Booking) => {
+    const [dog, client] = await Promise.all([repo.dogs.get(b.dogId), repo.clients.get(b.clientId)]);
+    const when = `${formatDate(moved.date)} at ${formatTime(moved.startMin)}`;
+    if (client) await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog?.name ?? "Your dog"}'s groom is now ${when}. Ref ${b.reference}. Doggywood`, kind: "booking_confirmation", bookingId: b.id });
+    await notify(env, repo, { channel: "sms", to: tenant.phone.smsNumber ?? tenant.phone.e164, body: `${dog?.name ?? "A dog"} moved online: ${formatDate(b.date)} ${formatTime(b.startMin)} to ${when} (${b.reference}).`, kind: "booking_confirmation", bookingId: b.id });
+    return moved;
+  };
+  if (same && groomerFree(ctx, same, to.date, to.startMin, total, [b.id]).ok) return done(await moveBooking(repo, b, to));
+  const f = factorsOf(b);
+  const other = firstAvailableGroomer({ ...ctx, bookings: ctx.bookings.filter((x) => x.id !== b.id) }, to.date, to.startMin, total, requiredSkills(b.packageId, f), preferredSkills(f));
+  if (!other) throw new HTTPException(409, { message: `${formatTime(to.startMin)} on ${formatDate(to.date)} isn't free. Please pick another time.` });
+  return done(await moveBooking(repo, b, { ...to, groomerId: other.id }));
 }

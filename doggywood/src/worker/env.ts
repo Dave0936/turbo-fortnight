@@ -6,6 +6,8 @@ export interface Env {
   ASSETS?: Fetcher;
   DATA_MODE?: string;
   DEMO_AUTH?: string;
+  /** "off" = admin-only: the public booking pages are hidden and online booking is refused. */
+  CLIENT_PORTAL?: string;
   PUBLIC_BASE_URL?: string;
   FB_PAGE_URL?: string;
   FB_PAGE_ID?: string;
@@ -36,3 +38,4 @@ export async function getRepository(env: Env): Promise<Repository> {
 export const demoAuthEnabled = (env: Env) => env.DEMO_AUTH !== "false" && dataMode(env) === "mock";
 export const facebookConnected = (env: Env) => Boolean(env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN);
 export const baseUrl = (env: Env) => (env.PUBLIC_BASE_URL ?? "").replace(/\/$/, "");
+export const clientPortalEnabled = (env: Env) => (env.CLIENT_PORTAL ?? "on").toLowerCase() !== "off";

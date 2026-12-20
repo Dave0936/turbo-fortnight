@@ -52,8 +52,9 @@ export function BottomNav() {
       <nav className="dw-nav" aria-label="Main">
         {items.map((i) => (
           // NavLink sets aria-current="page" when active, which the dw-nav styles key off.
-          <NavLink key={i.to} to={i.to} aria-label={i.label}>
-            <Icon name={i.icon} size={26} />
+          <NavLink key={i.to} to={i.to}>
+            <Icon name={i.icon} size={24} />
+            <span>{i.label}</span>
           </NavLink>
         ))}
       </nav>
@@ -154,8 +155,8 @@ export function FacebookLinks({ variant = "buttons" }: { variant?: "buttons" | "
   if (variant === "inline")
     return (
       <span className="row wrap" style={{ gap: 14 }}>
-        <a href={fb.followUrl} target="_blank" rel="noopener">Follow us on Facebook</a>
-        <a href={msg} target="_blank" rel="noopener">Message us on Facebook</a>
+        <a className="tap" href={fb.followUrl} target="_blank" rel="noopener">Follow us on Facebook</a>
+        <a className="tap" href={msg} target="_blank" rel="noopener">Message us on Facebook</a>
       </span>
     );
   return (
@@ -181,7 +182,7 @@ export function DropOffCard() {
         ))}
       </ul>
       <p className="sub2">{tenant.dropOff.disclaimer}</p>
-      <a className="link-btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Doggywood Pet Grooming, Craigshill Mall, Livingston EH54 5ED")}`} target="_blank" rel="noopener">
+      <a className="link-btn tap" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Doggywood Pet Grooming, Craigshill Mall, Livingston EH54 5ED")}`} target="_blank" rel="noopener">
         Open in Maps
       </a>
     </section>
@@ -197,9 +198,8 @@ export function SiteFooter() {
         {tenant.legalName} · Company no. {tenant.companyNumber}
       </span>
       <span>{tenant.address.oneLine}</span>
-      <span>
-        <a href={`tel:${tenant.phone.e164}`}>{tenant.phone.display}</a> · {tenant.hours.display} · {tenant.hours.closedDisplay}
-      </span>
+      <span>{tenant.hours.display} · {tenant.hours.closedDisplay}</span>
+      <a className="tap" href={`tel:${tenant.phone.e164}`}>Call {tenant.phone.display}</a>
       <FacebookLinks variant="inline" />
     </footer>
   );

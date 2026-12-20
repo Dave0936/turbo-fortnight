@@ -38,9 +38,19 @@ export function MyDogs() {
             </Link>
           ))}
         </div>
+        {actor?.role === "client" && (
+          <Link to="/dogs/new" className="dw-btn dw-btn--outline dw-btn--block">
+            Add another dog
+          </Link>
+        )}
         <Link to="/book" className="dw-btn dw-btn--block">
           Book a groom
         </Link>
+        {actor?.role === "client" && (
+          <Link to="/bookings" className="dw-btn dw-btn--outline dw-btn--block">
+            My bookings
+          </Link>
+        )}
       </main>
       <BottomNav />
     </div>

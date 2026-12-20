@@ -7,6 +7,8 @@ import type { Booking, Groomer, Series as SeriesT } from "../../../shared/types"
 import { patch, post } from "../../api";
 import { ErrorText, Modal, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
+import { useConfirm } from "../../components/confirm";
+import { formatPhone } from "../../../shared/format";
 import { AdminLayout } from "./AdminLayout";
 
 type Row = { occurrence: number; targetDate: string; date: string; startMin: number; groomerId: string; status: "clear" | "moved" | "manual" | "unresolved"; conflict?: string; reason?: string };
@@ -102,7 +104,7 @@ export function SeriesNew() {
           <div className="stack-sm">
             <span className="label">Repeat every</span>
             <div className="pill-track" role="group" aria-label="Interval">
-              {([4, 6, 8, 12] as const).map((w) => <button key={w} aria-pressed={f.intervalWeeks === w} onClick={() => { setF({ ...f, intervalWeeks: w }); setOverrides({}); }}>{w} weeks</button>)}
+              {([4, 6, 8, 12] as const).map((w) => <button key={w} aria-pressed={f.intervalWeeks === w} onClick={() => { setF({ ...f, intervalWeeks: w }); setOverrides({}); }}>{w} wk</button>)}
             </div>
           </div>
           <div className="stack-sm">
@@ -151,7 +153,7 @@ export function SeriesNew() {
                   {formatDate(r.date)} · {formatTime(r.startMin)}{r.groomerId !== f.groomerId ? ` · ${gName(r.groomerId)}` : ""}
                   <span>{r.status === "clear" ? "Clear" : r.status === "unresolved" ? `Clash: ${r.reason}` : r.status === "manual" ? `Shifted by you (was ${formatDate(r.targetDate)})` : `Moved from ${formatDate(r.targetDate)}: ${(r.reason ?? "").replace(/, moved to .*$/, "").replace(" (bank holiday) (bank holiday)", " (bank holiday)")}`}</span>
                 </span>
-                {r.status !== "clear" && <button className="link-btn" onClick={() => setEditRow(r)}>Shift</button>}
+                {r.status !== "clear" && <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => setEditRow(r)}>Shift</button>}
                 <span className="dw-series__mark" aria-hidden>{r.status === "clear" ? "✓" : r.status === "unresolved" ? "!" : "↻"}</span>
               </div>
             ))}
@@ -217,6 +219,7 @@ function ShiftModal({ row, onClose, onSave, onReset }: { row: { date: string; st
 export function SeriesDetail() {
   const { id } = useParams();
   const { toast } = useSession();
+  const confirm = useConfirm();
   const { data, reload } = useLoad<{ series: SeriesT; bookings: Booking[]; dog: any; client: any }>(`/admin/series/${id}`, [id]);
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
   const [edit, setEdit] = useState<{ groomerId: string; packageId: string; startMin: number } | null>(null);
@@ -230,15 +233,16 @@ export function SeriesDetail() {
   if (!data || !edit) return <AdminLayout title="Series">{null}</AdminLayout>;
   const s = data.series;
   const future = data.bookings.filter((b) => b.date >= today && b.status === "booked");
+  const visits = data.bookings.filter((b) => b.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date));
   const gName = (gid: string) => groomers.data?.groomers.find((g) => g.id === gid)?.name ?? "";
 
   return (
     <AdminLayout
       title={`${data.dog?.name}'s year · every ${s.intervalWeeks} weeks`}
-      action={<Link to="/admin/series" className="link-btn">All series</Link>}
+      action={<Link to="/admin/series" className="dw-btn dw-btn--outline dw-btn--sm">All series</Link>}
     >
       <p className="sub1">
-        {getPackage(s.packageId).name} · {WEEKDAYS[s.weekday - 1]}s at {formatTime(s.startMin)} with {gName(s.groomerId)} · {formatDate(s.startDate)} to {formatDate(s.endDate)} · {data.client?.firstName} {data.client?.lastName} ({data.client?.mobile}) · <b>{s.status}</b>
+        {getPackage(s.packageId).name} · {WEEKDAYS[s.weekday - 1]}s at {formatTime(s.startMin)} with {gName(s.groomerId)} · {visits.length ? `${formatDate(visits[0].date)} to ${formatDate(visits[visits.length - 1].date)}` : "no visits"} · {data.client?.firstName} {data.client?.lastName}{data.client?.mobile && <> · <a href={`tel:${data.client.mobile}`}>{formatPhone(data.client.mobile)}</a></>} · <b>{s.status}</b>
       </p>
       <div className="cols">
         <section className="dw-card stack">
@@ -284,7 +288,7 @@ export function SeriesDetail() {
               className="dw-btn dw-btn--outline dw-btn--sm"
               disabled={!future.length}
               onClick={async () => {
-                if (!confirm(`Cancel the remaining ${future.length} visits? The owner gets one SMS.`)) return;
+                if (!(await confirm({ title: `Cancel the remaining ${future.length} visits?`, body: "The owner gets one text to say the series has stopped. Past visits stay in the history.", confirmLabel: "Cancel the rest", cancelLabel: "Keep them" }))) return;
                 const r = await post<any>(`/admin/series/${s.id}/cancel-remaining`);
                 toast(`Cancelled ${r.cancelled} visits`);
                 reload();
@@ -306,11 +310,11 @@ export function SeriesDetail() {
                 </span>
                 {editable && (
                   <>
-                    <button className="link-btn" onClick={() => setMoving(b)}>Move</button>
+                    <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => setMoving(b)}>Move</button>
                     <button
-                      className="link-btn"
+                      className="dw-btn dw-btn--outline dw-btn--sm"
                       onClick={async () => {
-                        if (!confirm(`Cancel ${formatDate(b.date)}?`)) return;
+                        if (!(await confirm({ title: `Cancel ${formatDate(b.date)}?`, body: "Only this visit is cancelled. The rest of the series stays.", confirmLabel: "Cancel visit", cancelLabel: "Keep it" }))) return;
                         await post(`/admin/bookings/${b.id}/cancel`);
                         toast("Visit cancelled");
                         reload();

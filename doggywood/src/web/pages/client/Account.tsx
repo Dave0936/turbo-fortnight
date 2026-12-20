@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BottomNav, ContactActions, DropOffCard, ErrorText, FacebookLinks, LogoButton, Notice, SiteFooter } from "../../components/ui";
+import { formatPhone } from "../../../shared/format";
+import { patch } from "../../api";
+import { BottomNav, ContactActions, Modal, useLoad, DropOffCard, ErrorText, FacebookLinks, LogoButton, Notice, SiteFooter } from "../../components/ui";
 import { useSession } from "../../session";
 
 const DEMO_ROLES = [
@@ -94,10 +96,12 @@ export function Account() {
                 Owner admin
               </Link>
             )}
+            {actor.role === "client" && <MyDetails />}
             {actor.role === "client" && (
-              <Link className="dw-btn dw-btn--outline dw-btn--block" to="/dogs">
-                My dogs
-              </Link>
+              <div className="row" style={{ gap: 8 }}>
+                <Link className="dw-btn dw-btn--outline" style={{ flex: 1 }} to="/bookings">My bookings</Link>
+                <Link className="dw-btn dw-btn--outline" style={{ flex: 1 }} to="/dogs">My dogs</Link>
+              </div>
             )}
             <button className="dw-btn dw-btn--outline dw-btn--block" onClick={() => signInAs(null)}>
               Sign out
@@ -115,5 +119,50 @@ export function Account() {
       </main>
       <BottomNav />
     </div>
+  );
+}
+
+type Me = { firstName: string; lastName: string; mobile: string; email?: string };
+
+function MyDetails() {
+  const { actor, toast } = useSession();
+  const { data, setData } = useLoad<{ client: Me | null }>("/me", [actor?.userId]);
+  const [edit, setEdit] = useState<Me | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const c = data?.client;
+  if (!c) return null;
+  return (
+    <section className="dw-card stack-sm" aria-labelledby="details">
+      <div className="row row--between">
+        <h2 id="details" className="h7">Your details</h2>
+        <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => { setError(null); setEdit({ ...c, mobile: formatPhone(c.mobile), email: c.email ?? "" }); }}>Edit</button>
+      </div>
+      <span className="sub1">{c.firstName} {c.lastName}</span>
+      <span className="sub2">{formatPhone(c.mobile)}{c.email ? ` · ${c.email}` : ""}</span>
+      {edit && (
+        <Modal title="Your details" onClose={() => setEdit(null)}>
+          <label className="dw-field">First name<input className="dw-input" value={edit.firstName} onChange={(e) => setEdit({ ...edit, firstName: e.target.value })} autoComplete="given-name" /></label>
+          <label className="dw-field">Last name<input className="dw-input" value={edit.lastName} onChange={(e) => setEdit({ ...edit, lastName: e.target.value })} autoComplete="family-name" /></label>
+          <label className="dw-field">Mobile<input className="dw-input" inputMode="tel" value={edit.mobile} onChange={(e) => setEdit({ ...edit, mobile: e.target.value })} autoComplete="tel" /></label>
+          <label className="dw-field">Email<input className="dw-input" type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} autoComplete="email" /></label>
+          <ErrorText error={error} />
+          <button
+            className="dw-btn dw-btn--block"
+            onClick={async () => {
+              try {
+                const r = await patch<{ client: Me }>("/me", edit);
+                setData({ ...(data as any), client: r.client });
+                setEdit(null);
+                toast("Details saved");
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            Save
+          </button>
+        </Modal>
+      )}
+    </section>
   );
 }

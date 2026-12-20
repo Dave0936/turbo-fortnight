@@ -41,6 +41,8 @@ export interface Client {
   mobile: string; // E.164, e.g. +447700900123
   email?: string;
   userId?: string; // auth user, when the client has signed in
+  /** Salon-only notes about the client (never shown to the client). */
+  notes?: string;
   createdAt: string;
 }
 
@@ -140,6 +142,8 @@ export interface Booking {
   /** Pricing snapshot in pence. */
   price: { base: number; sizeUplift: number; addOns: number; matting: number; total: number; deposit: number };
   depositPaid: boolean;
+  /** Recorded by the owner: how the deposit and the final bill were paid. */
+  payment?: Payment;
   consultationRequired: boolean;
   note?: string;
   movedReason?: string;
@@ -147,6 +151,19 @@ export interface Booking {
   statusHistory: { status: GroomStatus; at: string; by?: string }[];
   createdAt: string;
   updatedAt: string;
+}
+
+export type PaymentMethod = "card" | "cash" | "bank_transfer" | "online";
+
+export interface Payment {
+  depositMethod?: PaymentMethod;
+  depositAt?: string;
+  /** Final amount charged in pence, including any deposit already taken. */
+  finalTotal?: number;
+  method?: PaymentMethod;
+  paidAt?: string;
+  /** Deposit kept after a no-show or late cancellation. */
+  depositKept?: boolean;
 }
 
 export interface Series {

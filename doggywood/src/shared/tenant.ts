@@ -188,6 +188,8 @@ export interface PublicTenantConfig {
   pricesConfirmed: boolean;
   dataMode: "mock" | "supabase";
   demoAuth: boolean;
+  /** false = admin-only mode: no public booking pages. */
+  clientPortal: boolean;
   facebookConnected: boolean;
   supabase?: { url: string; anonKey: string };
 }

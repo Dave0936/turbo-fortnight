@@ -5,7 +5,8 @@ import { HTTPException } from "hono/http-exception";
 import { salonClosedReason, salonNow } from "../../shared/calendar";
 import { nextWeekday } from "../seed";
 import { requireRole, type AppEnv } from "../auth";
-import { advance, setStatus } from "../services/bookings";
+import { advance, markNoShow, setStatus } from "../services/bookings";
+import { statusFlow } from "../../shared/status";
 import { getPackage } from "../../shared/tenant";
 import type { GroomStatus } from "../../shared/types";
 
@@ -42,6 +43,7 @@ staffRoutes.get("/runsheet", async (c) => {
         groomerNotes: b.intake.groomerNotes,
         vetNotes: b.intake.vetNotes ?? dog?.vetNotes,
         seriesId: b.seriesId,
+        note: b.note,
       };
     });
   return c.json({ date, closedReason: salonClosedReason(date, closed), groomers: groomers.filter((g) => g.active).map((g) => ({ id: g.id, name: g.name })), rows });
@@ -58,8 +60,27 @@ staffRoutes.post("/bookings/:id/status", async (c) => {
   const repo = c.get("repo");
   const b = await repo.bookings.get(c.req.param("id"));
   if (!b) throw new HTTPException(404, { message: "Booking not found" });
-  const { status } = await c.req.json<{ status: GroomStatus }>();
+  const { status, silent } = await c.req.json<{ status: GroomStatus; silent?: boolean }>();
   const allowed: GroomStatus[] = ["booked", "checked_in", "bathing", "drying_styling", "ready_for_collection", "collected", "no_show"];
   if (!allowed.includes(status)) throw new HTTPException(400, { message: "Unknown status" });
-  return c.json({ booking: await setStatus(c.env, repo, b, status, c.get("actor")!.userId) });
+  // silent: an undo, so the owner isn't texted about a step they've already been told about.
+  return c.json({ booking: await setStatus(c.env, repo, b, status, c.get("actor")!.userId, { silent: !!silent }) });
+});
+
+/** Step back one stage (a mis-tap). Never texts the owner. */
+staffRoutes.post("/bookings/:id/undo", async (c) => {
+  const repo = c.get("repo");
+  const b = await repo.bookings.get(c.req.param("id"));
+  if (!b) throw new HTTPException(404, { message: "Booking not found" });
+  const i = statusFlow.indexOf(b.status);
+  const prev = b.status === "no_show" ? "booked" : i > 0 ? statusFlow[i - 1] : null;
+  if (!prev) throw new HTTPException(409, { message: "Nothing to undo" });
+  return c.json({ booking: await setStatus(c.env, repo, b, prev, c.get("actor")!.userId, { silent: true, extra: b.status === "no_show" ? { payment: { ...b.payment, depositKept: false } } : {} }) });
+});
+
+staffRoutes.post("/bookings/:id/no-show", async (c) => {
+  const repo = c.get("repo");
+  const b = await repo.bookings.get(c.req.param("id"));
+  if (!b) throw new HTTPException(404, { message: "Booking not found" });
+  return c.json({ booking: await markNoShow(c.env, repo, b, c.get("actor")!.userId) });
 });

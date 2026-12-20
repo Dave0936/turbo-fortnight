@@ -6,6 +6,7 @@ import { api, del, patch, post } from "../../api";
 import { Icon } from "../../components/Icon";
 import { ErrorText, Modal, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
+import { useConfirm } from "../../components/confirm";
 import { AdminLayout } from "./AdminLayout";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -18,6 +19,7 @@ function nextOpenDay(from: string) {
 
 export function Groomers() {
   const { toast } = useSession();
+  const confirm = useConfirm();
   const { data, reload } = useLoad<{ groomers: Groomer[]; leave: Leave[] }>("/admin/groomers");
   const [editing, setEditing] = useState<Partial<Groomer> | null>(null);
   const [leaveFor, setLeaveFor] = useState<Groomer | null>(null);
@@ -114,21 +116,21 @@ export function Groomers() {
                   {upcoming.map((l) => (
                     <span key={l.id} className="row sub2" style={{ gap: 6 }}>
                       {l.kind === "sick" ? "Sick" : l.kind === "holiday" ? "Holiday" : "Off"}: {l.from === l.to ? formatDate(l.from) : `${formatDate(l.from)}–${formatDate(l.to)}`}
-                      <button className="link-btn" onClick={async () => { await del(`/admin/leave/${l.id}`); reload(); }}>Remove</button>
+                      <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={async () => { await del(`/admin/leave/${l.id}`); reload(); }}>Remove</button>
                     </span>
                   ))}
                 </div>
               )}
               <div className="row wrap" style={{ gap: 14 }}>
-                <button className="link-btn" onClick={() => setEditing(g)}>Edit</button>
-                <button className="link-btn" onClick={() => setLeaveFor(g)}>Add leave</button>
+                <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => setEditing(g)}>Edit</button>
+                <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => setLeaveFor(g)}>Add leave</button>
                 {g.isOwner ? (
                   <span className="sub2">Owner · always bookable</span>
                 ) : g.active ? (
                   <button
-                    className="link-btn"
+                    className="dw-btn dw-btn--outline dw-btn--sm"
                     onClick={async () => {
-                      if (!confirm(`Deactivate ${g.name}? Their history stays; future bookings will need reassigning.`)) return;
+                      if (!(await confirm({ title: `Deactivate ${g.name}?`, body: "Their history stays. Any future bookings will need reassigning to someone else.", confirmLabel: "Deactivate" }))) return;
                       const res = await post<any>(`/admin/groomers/${g.id}/deactivate`);
                       toast(`${g.name} deactivated · ${res.affected.length} future bookings to reassign`);
                       reload();
@@ -137,7 +139,7 @@ export function Groomers() {
                     Deactivate
                   </button>
                 ) : (
-                  <button className="link-btn" onClick={async () => { await post(`/admin/groomers/${g.id}/activate`); reload(); }}>Reactivate</button>
+                  <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={async () => { await post(`/admin/groomers/${g.id}/activate`); reload(); }}>Reactivate</button>
                 )}
               </div>
             </article>
@@ -150,7 +152,7 @@ export function Groomers() {
           <h2 id="lanes" className="h6">Who's doing what · {formatDate(day)}</h2>
           <div className="row" style={{ gap: 6 }}>
             <button className="dw-round dw-round--sm dw-round--outline" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><Icon name="arrow-back" /></button>
-            <input className="dw-input" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} style={{ width: 170, height: 40, background: "var(--ground)" }} />
+            <input className="dw-input" type="date" aria-label="Day to show" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} style={{ width: 170, height: 40, background: "var(--ground)" }} />
             <button className="dw-round dw-round--sm dw-round--outline" aria-label="Next day" onClick={() => setDay(addDays(day, 1))}><Icon name="arrow-forward" /></button>
           </div>
         </div>

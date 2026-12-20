@@ -25,14 +25,17 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Welcome / Home | `/`, `/home` | Brand welcome; services; next free weekday slot; "Closed weekends" card with Facebook fallback |
 | Book | `/book` → `/book/dog` → `/confirmed/:id` | Package, week picker (weekdays only), time slots, groomer or "Any". Then intake: owner, dog, weight → size tier, coat (matting → surcharge + consultation), temperament, vaccination/vet notes, photo consent, policy. Confirmation with ICS, drop-off card and Facebook links |
 | Status | `/status/:id` | Live groom progress (Checked in → Bathing → Drying & styling → Ready for collection), collection time, "I'm on my way" |
-| My dogs / Profile | `/dogs`, `/dogs/:id` | Past grooms, standing visits, coat notes, rebooking reminder, photo-consent toggle |
-| Staff run-sheet | `/staff` | Day list sorted by drop-off, filter by groomer, temperament and matting badges, tap to advance status (texts the owner) |
-| Owner: Calendar | `/admin/calendar` | Week of bookings. Move, reassign (pick a groomer or first available), cancel. Cancel offers **Draft Facebook post** for the freed slot |
+| My dogs / Profile | `/dogs`, `/dogs/:id`, `/dogs/new` | Past grooms, standing visits, coat notes, rebooking reminder, photo-consent switch, "Book again". Signed-in clients can add another dog |
+| My bookings | `/bookings` | Coming up and past visits. Change time or cancel up to 48 hours before (late cancellations explain the deposit). Yearly-plan visits show the next one only |
+| Account | `/account` | Sign in, edit name/mobile/email, links to My bookings and My dogs |
+| Staff run-sheet | `/staff` | Day list sorted by drop-off, opens on the signed-in groomer's dogs, temperament and matting badges, salon notes. A button for the next step (texts the owner), **Undo** (steps back without texting) and **No-show** |
+| Owner: Calendar | `/admin/calendar` | Week of bookings with Today tag, go-to-date and groomer filter. **+ New booking** for phone bookings (existing or new client and dog, live free times, optional confirmation text). Per booking: Complete (final price and how they paid), Move, record deposit, notes, reassign, no-show, cancel. Cancel offers **Draft Facebook post** for the freed slot |
+| Owner: Clients | `/admin/clients`, `/admin/clients/:id` | Search clients by name, mobile or dog. Record: call/text/email, salon-only notes, dogs (add/edit/book), coming up and history |
 | Owner: Groomers | `/admin/groomers` | Add/edit/deactivate, Mon–Fri hours, skills, holiday/sick leave, lanes view. Reassignment banner: "One by one" or "Reassign N now" |
 | Owner: Yearly series | `/admin/series` | Reserve a year at 4/6/8/12 weeks. Live preview skips weekends and flags bank holidays, closures, leave and clashes, with auto-shift and manual **Shift**. Detail view: bulk-edit future visits, move/cancel one, cancel the rest, resend the schedule |
 | Owner: Analytics | `/admin/analytics` | Week/Month/Quarter/Year. Capacity (series vs one-off), revenue and the 12-month series projection, average ticket by package/size, matting/add-ons, rebooking 4–8 weeks, no-shows, peak heatmap, groomer and coat/temperament mix. CSV export for six tables |
 | Owner: Facebook | `/admin/facebook` | Templates, before/after photos, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
-| Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, demo reset |
+| Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, **Download backup** (all data as one JSON file), demo reset |
 
 ## How it's put together
 
@@ -71,6 +74,7 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 |---|---|---|
 | `DATA_MODE` | var | `mock` (default) or `supabase` |
 | `DEMO_AUTH` | var | `true` shows demo personas. Always off in supabase mode |
+| `CLIENT_PORTAL` | var | `on` (default) or `off`. `off` is admin-only mode: client pages show "Book by phone for now" with a staff sign-in, and online booking is refused. The owner and groomers keep everything |
 | `PUBLIC_BASE_URL` | var | Canonical site URL for links, SEO and Facebook captions |
 | `FB_PAGE_URL` | var | Doggywood's Facebook page URL. Drives "Follow us" / "Message us" and JSON-LD `sameAs` |
 | `SUPABASE_URL` | var | `https://<project>.supabase.co` |
@@ -87,7 +91,7 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 ## Connect Supabase (when ready)
 
 1. Create a project at supabase.com (the free plan is fine). Region: London (`eu-west-2`).
-2. In **SQL Editor**, run in order: `supabase/migrations/0001_schema.sql`, `0002_rls.sql` and `0003_analytics_views.sql`.
+2. In **SQL Editor**, run in order: `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_analytics_views.sql` and `0004_owner_tools.sql` (payments, client notes, takings view).
    - Or, with the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 3. Optional demo data: run `npx vite-node --mode test scripts/generate-seed-sql.ts`, then run `supabase/seed.sql`. Skip this for a clean start.
 4. **Auth → Providers**: enable Email (magic link). Optionally enable Phone (SMS OTP), which needs Twilio in Supabase. Under **Auth → URL configuration**, set the site URL to your `PUBLIC_BASE_URL`.

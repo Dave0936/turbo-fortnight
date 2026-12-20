@@ -74,12 +74,14 @@ function Body({ d }: { d: Data }) {
     <>
       <p className="sub1">{d.label} · {formatDate(d.range.from)} to {formatDate(d.range.to)}</p>
       <div className="cards-4">
-        <Stat tone="ink" label="Chairs booked" value={`${Math.round(c.utilisation)}%`} note={`${c.bookedHours} of ${c.availableHours} groomer hours`} />
-        <Stat tone="accent" label="Revenue taken" value={formatMoney(r.realised)} note={`Average ticket ${formatMoney(r.averageTicket)}`} />
-        <Stat label="Booked by yearly series (12 months)" value={formatMoney(r.projected12m)} note={`${r.projectedVisits} visits across ${r.activeSeries} series`} />
+        <Stat tone="ink" label="Takings" value={formatMoney(r.realised)} note={`Average groom ${formatMoney(r.averageTicket)}`} />
+        <Stat tone="accent" label="Chairs booked" value={`${Math.round(c.utilisation)}%`} note={`${c.bookedHours} of ${c.availableHours} groomer hours`} />
         <Stat label="Rebooked within 4–8 weeks" value={`${Math.round(rel.rebookingRate)}%`} note={`${rel.rebooked} of ${rel.completedGrooms} grooms`} />
+        <Stat label="Booked ahead by yearly plans" value={formatMoney(r.projected12m)} note={`${r.projectedVisits} visits across ${r.activeSeries} plans, next 12 months`} />
       </div>
 
+      <details className="fold">
+      <summary>Capacity and takings detail</summary>
       <div className="cols-even">
         <section className="dw-card stack" aria-labelledby="cap">
           <h2 id="cap" className="h6">Capacity</h2>
@@ -102,7 +104,7 @@ function Body({ d }: { d: Data }) {
         </section>
 
         <section className="dw-card stack" aria-labelledby="rev">
-          <h2 id="rev" className="h6">Revenue</h2>
+          <h2 id="rev" className="h6">Takings by package</h2>
           <div className="stack-sm">
             {r.byPackage.filter((p) => p.count).map((p) => (
               <div key={p.id} className="stack-sm" style={{ gap: 4 }}>
@@ -121,7 +123,10 @@ function Body({ d }: { d: Data }) {
           </div>
         </section>
       </div>
+      </details>
 
+      <details className="fold">
+      <summary>Reliability, busiest times and dog mix</summary>
       <div className="cols-even">
         <section className="dw-card stack" aria-labelledby="rel">
           <h2 id="rel" className="h6">Retention &amp; reliability</h2>
@@ -161,6 +166,7 @@ function Body({ d }: { d: Data }) {
           </Notice>
         </section>
       </div>
+      </details>
     </>
   );
 }

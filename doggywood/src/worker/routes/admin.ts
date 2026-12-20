@@ -6,11 +6,12 @@ import { HTTPException } from "hono/http-exception";
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
 import { addDays, salonNow } from "../../shared/calendar";
 import { postTemplates } from "../../shared/status";
-import type { ClosedDate, Groomer, Leave, SocialPost } from "../../shared/types";
+import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
+import { cleanDog } from "../services/records";
 import { requireRole, type AppEnv } from "../auth";
 import { baseUrl, facebookConnected } from "../env";
 import { resetMemory } from "../repo/memory";
-import { cancelBooking, moveBooking, reassign } from "../services/bookings";
+import { cancelBooking, completeBooking, createBooking, markNoShow, moveBooking, normaliseMobile, reassign, recordDeposit, type CreateBookingInput } from "../services/bookings";
 import { attemptPublish } from "../services/facebook";
 import { bulkEditFuture, cancelRemaining, createSeries, preview, sendSchedule, seriesDetail, type SeriesRequest } from "../services/series";
 
@@ -105,19 +106,56 @@ adminRoutes.get("/bookings", async (c) => {
   const today = salonNow().date;
   const from = c.req.query("from") || today;
   const to = c.req.query("to") || addDays(from, 6);
-  const [bookings, dogs, clients, groomers, leave] = await Promise.all([repo.bookings.between(from, to), repo.dogs.list(), repo.clients.list(), repo.groomers.list(), repo.leave.list()]);
+  const [bookings, dogs, clients, groomers, leave, closedDates] = await Promise.all([repo.bookings.between(from, to), repo.dogs.list(), repo.clients.list(), repo.groomers.list(), repo.leave.list(), repo.closedDates.list()]);
   return c.json({
     from,
     to,
+    closedDates,
     bookings: bookings
       .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin)
       .map((b) => {
         const cl = clients.find((x) => x.id === b.clientId);
-        return { ...b, dogName: dogs.find((d) => d.id === b.dogId)?.name, clientName: cl && `${cl.firstName} ${cl.lastName}` };
+        const dog = dogs.find((d) => d.id === b.dogId);
+        return { ...b, dogName: dog?.name, dogBreed: dog?.breed, clientName: cl && `${cl.firstName} ${cl.lastName}`, clientMobile: cl?.mobile };
       }),
     groomers,
     leave: leave.filter((l) => l.to >= from && l.from <= to),
   });
+});
+
+/** Owner adds a booking (phone call or walk-in). Same slot rules as online, no 8-week limit. */
+adminRoutes.post("/bookings", async (c) => {
+  const body = await c.req.json<CreateBookingInput>();
+  return c.json(await createBooking(c.env, c.get("repo"), c.get("actor"), body), 201);
+});
+
+async function bookingOr404(c: Context<AppEnv>) {
+  const b = await c.get("repo").bookings.get(c.req.param("id")!);
+  if (!b) throw new HTTPException(404, { message: "Booking not found" });
+  return b;
+}
+const methods: PaymentMethod[] = ["card", "cash", "bank_transfer", "online"];
+const methodOf = (m: unknown): PaymentMethod => {
+  if (!methods.includes(m as PaymentMethod)) throw new HTTPException(400, { message: "Choose how it was paid" });
+  return m as PaymentMethod;
+};
+
+adminRoutes.post("/bookings/:id/deposit", async (c) => {
+  const { method } = await c.req.json<{ method: PaymentMethod | null }>();
+  return c.json({ booking: await recordDeposit(c.get("repo"), await bookingOr404(c), method === null ? null : methodOf(method)) });
+});
+
+adminRoutes.post("/bookings/:id/complete", async (c) => {
+  const body = await c.req.json<{ finalTotal: number; method: PaymentMethod }>();
+  return c.json({ booking: await completeBooking(c.env, c.get("repo"), await bookingOr404(c), { finalTotal: Math.round(Number(body.finalTotal)), method: methodOf(body.method) }, c.get("actor")!.userId) });
+});
+
+adminRoutes.post("/bookings/:id/no-show", async (c) => c.json({ booking: await markNoShow(c.env, c.get("repo"), await bookingOr404(c), c.get("actor")!.userId) }));
+
+adminRoutes.patch("/bookings/:id/note", async (c) => {
+  const { note } = await c.req.json<{ note?: string }>();
+  const b = await bookingOr404(c);
+  return c.json({ booking: await c.get("repo").bookings.update(b.id, { note: note?.trim().slice(0, 1000) || undefined, updatedAt: new Date().toISOString() }) });
 });
 
 adminRoutes.post("/bookings/:id/cancel", async (c) => {
@@ -158,6 +196,95 @@ adminRoutes.get("/dogs", async (c) => {
   const repo = c.get("repo");
   const [dogs, clients] = await Promise.all([repo.dogs.list(), repo.clients.list()]);
   return c.json({ dogs: dogs.map((d) => ({ ...d, client: clients.find((x) => x.id === d.clientId) })).sort((a, b) => a.name.localeCompare(b.name)) });
+});
+
+// --- Client records ---
+
+adminRoutes.get("/clients", async (c) => {
+  const repo = c.get("repo");
+  const today = salonNow().date;
+  const [clients, dogs, bookings] = await Promise.all([repo.clients.list(), repo.dogs.list(), repo.bookings.list()]);
+  const rows = clients.map((cl) => {
+    const mine = bookings.filter((b) => b.clientId === cl.id && b.status !== "cancelled");
+    const past = mine.filter((b) => b.status === "collected").map((b) => b.date).sort();
+    const next = mine.filter((b) => b.date >= today && b.status === "booked").map((b) => b.date).sort()[0];
+    return { ...cl, dogs: dogs.filter((d) => d.clientId === cl.id).map((d) => ({ id: d.id, name: d.name, breed: d.breed, size: d.size, photoUrl: d.photoUrl })), lastVisit: past[past.length - 1], nextVisit: next, visits: past.length };
+  });
+  return c.json({ clients: rows.sort((a, b) => `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`)) });
+});
+
+adminRoutes.get("/clients/:id", async (c) => {
+  const repo = c.get("repo");
+  const client = await repo.clients.get(c.req.param("id"));
+  if (!client) throw new HTTPException(404, { message: "Client not found" });
+  const [dogs, bookings, groomers] = await Promise.all([repo.dogs.list({ clientId: client.id }), repo.bookings.list({ clientId: client.id }), repo.groomers.list()]);
+  const gName = (id: string) => groomers.find((g) => g.id === id)?.name;
+  return c.json({
+    client,
+    dogs,
+    bookings: bookings.sort((a, b) => b.date.localeCompare(a.date) || b.startMin - a.startMin).map((b) => ({ ...b, dogName: dogs.find((d) => d.id === b.dogId)?.name, groomerName: gName(b.groomerId) })),
+  });
+});
+
+function cleanClient(body: Partial<Client>): Partial<Client> {
+  const out: Partial<Client> = {};
+  if (body.firstName !== undefined) out.firstName = body.firstName.trim().slice(0, 60);
+  if (body.lastName !== undefined) out.lastName = body.lastName.trim().slice(0, 60);
+  if (body.mobile !== undefined) {
+    if (!/^\+?[0-9 ]{10,15}$/.test(body.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
+    out.mobile = normaliseMobile(body.mobile);
+  }
+  if (body.email !== undefined) out.email = body.email.trim().slice(0, 120) || undefined;
+  if (body.notes !== undefined) out.notes = body.notes.trim().slice(0, 2000) || undefined;
+  return out;
+}
+
+async function mobileTaken(repo: AppEnv["Variables"]["repo"], mobile: string, exceptId?: string) {
+  const hit = (await repo.clients.list({ mobile }))[0];
+  if (hit && hit.id !== exceptId) throw new HTTPException(409, { message: `${hit.firstName} ${hit.lastName} already has that mobile number` });
+}
+
+adminRoutes.post("/clients", async (c) => {
+  const repo = c.get("repo");
+  const body = cleanClient(await c.req.json<Partial<Client>>());
+  if (!body.firstName || !body.mobile) throw new HTTPException(400, { message: "First name and mobile are required" });
+  await mobileTaken(repo, body.mobile);
+  const client: Client = { id: crypto.randomUUID(), lastName: "", createdAt: new Date().toISOString(), ...body } as Client;
+  return c.json({ client: await repo.clients.insert(client) }, 201);
+});
+
+adminRoutes.patch("/clients/:id", async (c) => {
+  const repo = c.get("repo");
+  const body = cleanClient(await c.req.json<Partial<Client>>());
+  if (body.mobile) await mobileTaken(repo, body.mobile, c.req.param("id"));
+  return c.json({ client: await repo.clients.update(c.req.param("id"), body) });
+});
+
+adminRoutes.post("/clients/:id/dogs", async (c) => {
+  const repo = c.get("repo");
+  const client = await repo.clients.get(c.req.param("id"));
+  if (!client) throw new HTTPException(404, { message: "Client not found" });
+  const body = cleanDog(await c.req.json<Partial<Dog>>());
+  if (!body.name || !body.breed || !body.size) throw new HTTPException(400, { message: "Name, breed and size are required" });
+  const dog: Dog = { id: crypto.randomUUID(), clientId: client.id, temperament: [], socialPhotoConsent: false, createdAt: new Date().toISOString(), ...body } as Dog;
+  return c.json({ dog: await repo.dogs.insert(dog) }, 201);
+});
+
+adminRoutes.patch("/dogs/:id", async (c) => {
+  const repo = c.get("repo");
+  if (!(await repo.dogs.get(c.req.param("id")))) throw new HTTPException(404, { message: "Dog not found" });
+  return c.json({ dog: await repo.dogs.update(c.req.param("id"), cleanDog(await c.req.json<Partial<Dog>>())) });
+});
+
+/** Everything the salon holds, as one JSON file. The free database plan has no automatic backups. */
+adminRoutes.get("/backup", async (c) => {
+  const repo = c.get("repo");
+  const [clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks] = await Promise.all([
+    repo.clients.list(), repo.dogs.list(), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.bookings.list(), repo.series.list(), repo.posts.list(), repo.callbacks.list(),
+  ]);
+  const stamp = salonNow().date;
+  c.header("content-disposition", `attachment; filename="doggywood-backup-${stamp}.json"`);
+  return c.json({ exportedAt: new Date().toISOString(), version: 1, clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks });
 });
 
 // --- Yearly series ---

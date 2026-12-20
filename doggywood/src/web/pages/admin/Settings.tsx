@@ -1,20 +1,38 @@
 import { useState } from "react";
 import { bankHoliday, formatDate, salonNow, scottishBankHolidays } from "../../../shared/calendar";
 import type { CallbackRequest, ClosedDate, OutboxMessage } from "../../../shared/types";
-import { del, post } from "../../api";
+import { api, del, post } from "../../api";
+import { useConfirm } from "../../components/confirm";
 import { ErrorText, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 
 export function Settings() {
   const { tenant, toast } = useSession();
+  const confirm = useConfirm();
+  const [backingUp, setBackingUp] = useState(false);
+  const backup = async () => {
+    setBackingUp(true);
+    try {
+      const data = await api("/admin/backup");
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: `doggywood-backup-${salonNow().date}.json` });
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Backup downloaded");
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBackingUp(false);
+    }
+  };
   const closed = useLoad<{ closedDates: ClosedDate[] }>("/admin/closed-dates");
   const outbox = useLoad<{ outbox: OutboxMessage[]; callbacks: CallbackRequest[] }>("/admin/outbox");
   const [f, setF] = useState({ date: salonNow().date, kind: "salon_closed" as ClosedDate["kind"], reason: "" });
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <AdminLayout title="Closures, messages & demo data">
+    <AdminLayout title="Settings">
       <div className="cols-even">
         <section className="dw-card stack">
           <h2 className="h6">Closed days &amp; bank holidays</h2>
@@ -36,7 +54,7 @@ export function Settings() {
             {closed.data?.closedDates.map((c) => (
               <div key={c.id} className="dw-post" style={{ background: "var(--ground)" }}>
                 <span className="dw-post__text">{formatDate(c.date, true)}<span>{c.kind === "open_override" ? "Open (override)" : c.kind === "bank_holiday" ? "Bank holiday" : "Closed"}{c.reason ? ` · ${c.reason}` : ""}</span></span>
-                <button className="link-btn" onClick={async () => { await del(`/admin/closed-dates/${c.id}`); closed.reload(); }}>Remove</button>
+                <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={async () => { await del(`/admin/closed-dates/${c.id}`); closed.reload(); }}>Remove</button>
               </div>
             ))}
           </div>
@@ -65,8 +83,13 @@ export function Settings() {
             ))}
           </div>
           {tenant?.dataMode === "mock" && (
-            <button className="dw-btn dw-btn--outline" onClick={async () => { if (!confirm("Reset all demo data back to the sample salon?")) return; await post("/admin/demo/reset"); toast("Demo data reset"); location.reload(); }}>Reset demo data</button>
+            <button className="dw-btn dw-btn--outline" onClick={async () => { if (!(await confirm({ title: "Reset the demo?", body: "Everything goes back to the sample salon. Changes anyone made while testing are lost.", confirmLabel: "Reset demo data" }))) return; await post("/admin/demo/reset"); toast("Demo data reset"); location.reload(); }}>Reset demo data</button>
           )}
+        </section>
+        <section className="dw-card stack">
+          <h2 className="h6">Backup</h2>
+          <p className="sub2">Download every client, dog, booking, groomer and closure as one file. Keep it somewhere safe, for example once a week. {tenant?.dataMode === "supabase" ? "The free database plan doesn't keep automatic backups." : ""}</p>
+          <button className="dw-btn dw-btn--outline" disabled={backingUp} onClick={backup}>{backingUp ? "Preparing…" : "Download backup"}</button>
         </section>
       </div>
     </AdminLayout>

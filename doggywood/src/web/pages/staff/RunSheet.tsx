@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { addDays, formatDate, formatTime } from "../../../shared/calendar";
 import { nextStatus, statusLabels } from "../../../shared/status";
@@ -7,6 +7,7 @@ import type { GroomStatus } from "../../../shared/types";
 import { post } from "../../api";
 import { ErrorText, LOGO_WHITE, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
+import { useConfirm } from "../../components/confirm";
 
 function badge(s: GroomStatus) {
   if (s === "ready_for_collection") return <span className="dw-tag dw-tag--accent">Ready</span>;
@@ -18,7 +19,12 @@ function badge(s: GroomStatus) {
 
 export function RunSheet() {
   const { actor, toast } = useSession();
-  const [groomer, setGroomer] = useState("");
+  const confirm = useConfirm();
+  // Groomers see their own dogs first; the owner sees everyone.
+  const [groomer, setGroomer] = useState(actor?.role === "staff" ? actor.groomerId ?? "" : "");
+  useEffect(() => {
+    if (actor?.role === "staff" && actor.groomerId) setGroomer(actor.groomerId);
+  }, [actor?.userId]);
   const [date, setDate] = useState<string | null>(null);
   const q = new URLSearchParams({ ...(date ? { date } : {}), ...(groomer ? { groomer } : {}) });
   const { data, error, reload } = useLoad<any>(actor && actor.role !== "client" ? `/staff/runsheet?${q}` : null, [actor?.userId]);
@@ -31,14 +37,16 @@ export function RunSheet() {
     );
 
   const rows = data?.rows ?? [];
-  const advance = async (r: any) => {
-    const next = nextStatus(r.status);
-    if (!next) return;
+  const act = async (r: any, kind: "advance" | "undo" | "no-show") => {
     setBusy(r.id);
     setErr(null);
     try {
-      await post(`/staff/bookings/${r.id}/advance`);
-      toast(`${r.dogName}: ${statusLabels[next].label}. Owner updated by text.`);
+      await post(`/staff/bookings/${r.id}/${kind}`);
+      if (kind === "advance") {
+        const next = nextStatus(r.status)!;
+        toast(`${r.dogName}: ${statusLabels[next].label}.${next === "collected" ? "" : " Owner updated by text."}`);
+      } else if (kind === "undo") toast(`${r.dogName}: step undone. No text sent.`);
+      else toast(`${r.dogName} marked as a no-show`);
       await reload();
     } catch (e) {
       setErr((e as Error).message);
@@ -59,7 +67,7 @@ export function RunSheet() {
             <img src={LOGO_WHITE} alt="" width={60} height={52} style={{ objectFit: "contain" }} />
           </Link>
         </div>
-        <div className="row wrap" style={{ gap: 8 }} role="group" aria-label="Filter by groomer">
+        <div className="chip-scroll" role="group" aria-label="Filter by groomer">
           <button className="dw-chip dw-chip--on-dark" aria-pressed={!groomer} onClick={() => setGroomer("")}>All</button>
           {data?.groomers.map((g: any) => (
             <button key={g.id} className="dw-chip dw-chip--on-dark" aria-pressed={groomer === g.id} onClick={() => setGroomer(g.id)}>{g.name}</button>
@@ -78,8 +86,10 @@ export function RunSheet() {
         <div className="stack-sm">
           {rows.map((r: any) => {
             const next = nextStatus(r.status);
+            const live = r.status !== "booked" && r.status !== "collected" && r.status !== "no_show";
+            const canUndo = r.status !== "booked";
             return (
-              <button key={r.id} type="button" className="run-row-btn" disabled={!next || busy === r.id} onClick={() => advance(r)} aria-label={`${r.dogName}, ${r.service}. ${next ? `Tap to mark ${statusLabels[next].label}` : statusLabels[r.status as GroomStatus].label}`}>
+              <article key={r.id} className="run-card" aria-busy={busy === r.id}>
                 <div className="dw-run">
                   <span className="dw-run__time">
                     <b>{formatTime(r.startMin)}</b>
@@ -99,16 +109,38 @@ export function RunSheet() {
                       {r.coat === "tangles" && <span className="dw-tag dw-tag--pale dw-tag--mini">Tangles</span>}
                       {r.vetNotes && <span className="dw-tag dw-tag--pale dw-tag--mini">Vet note</span>}
                     </span>
-                    {r.groomerNotes && <small>“{r.groomerNotes}”</small>}
+                    {r.groomerNotes && <small>Owner says: “{r.groomerNotes}”</small>}
+                    {r.note && <small>Salon note: {r.note}</small>}
                   </span>
                   {badge(r.status)}
                 </div>
-              </button>
+                <div className="run-card__actions">
+                  {next && (
+                    <button className={`dw-btn dw-btn--sm${live || r.status === "booked" ? "" : " dw-btn--outline"}`} disabled={busy === r.id} onClick={() => act(r, "advance")}>
+                      {next === "checked_in" ? "Check in" : next === "collected" ? "Collected" : statusLabels[next].label}
+                    </button>
+                  )}
+                  {canUndo && (
+                    <button className="dw-btn dw-btn--outline dw-btn--sm" disabled={busy === r.id} onClick={() => act(r, "undo")}>Undo</button>
+                  )}
+                  {r.status === "booked" && (
+                    <button
+                      className="dw-btn dw-btn--outline dw-btn--sm"
+                      disabled={busy === r.id}
+                      onClick={async () => {
+                        if (await confirm({ title: `Mark ${r.dogName} as a no-show?`, body: "Any deposit is kept. You can undo this if they turn up.", confirmLabel: "Mark no-show" })) act(r, "no-show");
+                      }}
+                    >
+                      No-show
+                    </button>
+                  )}
+                </div>
+              </article>
             );
           })}
           {data && !rows.length && <Notice muted>No dogs booked{groomer ? " for this groomer" : ""} on this day.</Notice>}
         </div>
-        <p className="sub2">Tap a dog to move it to the next step: Checked in → Bathing → Drying &amp; styling → Ready for collection → Collected. Each step texts the owner.</p>
+        <p className="sub2">Steps go Check in → Bathing → Drying &amp; styling → Ready for collection → Collected. Each step before Collected texts the owner. Tapped the wrong one? Undo steps back without texting anyone.</p>
       </main>
     </div>
   );

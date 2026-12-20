@@ -137,16 +137,17 @@ export function Intake() {
         </label>
 
         <section className="section">
-          <div className="section__head">
-            <h2 className="label">Size</h2>
-            <label className="row sub2" style={{ gap: 6 }}>
-              Weight
-              <input className="dw-input" style={{ width: 84, height: 40 }} inputMode="decimal" placeholder="kg" value={draft.dog.weightKg ?? ""} onChange={(e) => {
+          <label className="dw-field">
+            Weight, if you know it (we'll pick the size)
+            <span className="input-suffix" style={{ maxWidth: 180 }}>
+              <input className="dw-input" inputMode="decimal" value={draft.dog.weightKg ?? ""} onChange={(e) => {
                 const kg = Number(e.target.value);
                 setDraft((d) => ({ ...d, dog: { ...d.dog, weightKg: kg || undefined, size: kg ? sizeFromWeight(kg) : d.dog.size } }));
               }} />
-            </label>
-          </div>
+              <span aria-hidden="true">kg</span>
+            </span>
+          </label>
+          <h2 className="label">Size</h2>
           <div className="chips-eq" role="group" aria-label="Size">
             {sizeTiers.map((s) => (
               <button key={s.id} type="button" className="dw-chip" aria-pressed={draft.dog.size === s.id} onClick={() => set("size", s.id)} title={s.range}>
@@ -234,9 +235,6 @@ export function Intake() {
       <div className="fixed-bottom" style={{ padding: "16px 20px 22px", background: "var(--ground)", display: "flex", gap: 12 }}>
         <button type="button" className="dw-btn dw-btn--lg" style={{ flex: 1 }} disabled={busy} onClick={confirm}>
           {busy ? "Booking…" : "Confirm booking"}
-        </button>
-        <button type="button" className="dw-round dw-round--lg dw-round--accent" aria-label="Confirm booking" disabled={busy} onClick={confirm}>
-          <Icon name="arrow-forward" size={26} />
         </button>
       </div>
     </div>

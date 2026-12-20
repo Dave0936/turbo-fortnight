@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { dogPhoto } from "../../../shared/breeds";
 import { statusLabels } from "../../../shared/status";
@@ -17,7 +17,8 @@ function age(birth?: string) {
 
 export function Profile() {
   const { id } = useParams();
-  const { toast } = useSession();
+  const { toast, setDraft } = useSession();
+  const nav = useNavigate();
   const { data, error, setData } = useLoad<any>(`/dogs/${id}`);
   if (error) return <div className="phone"><main className="screen"><Notice>{error}</Notice><Link to="/account?signin=1">Sign in</Link></main></div>;
   if (!data) return <div className="phone"><Loading /></div>;
@@ -121,9 +122,21 @@ export function Profile() {
           )}
         </section>
 
-        <label className="dw-check">
+        <button
+          className="dw-btn dw-btn--block"
+          onClick={() => {
+            setDraft({ dog: { id: d.id, name: d.name, breed: d.breed, size: d.size, weightKg: d.weightKg, photoUrl: d.photoUrl, birthDate: d.birthDate }, temperament: d.temperament, ...(data.past[0] ? { packageId: data.past[0].packageId } : {}) });
+            nav("/book");
+          }}
+        >
+          {data.past.length ? `Book ${d.name} again` : `Book ${d.name}'s first groom`}
+        </button>
+
+        <label className="switch-row">
+          <span>Staff can post {d.name}'s makeovers on Facebook</span>
           <input
             type="checkbox"
+            role="switch"
             checked={d.socialPhotoConsent}
             onChange={async (e) => {
               const res = await patch<any>(`/dogs/${d.id}/consent`, { socialPhotoConsent: e.target.checked });
@@ -131,7 +144,6 @@ export function Profile() {
               toast(res.dog.socialPhotoConsent ? "Thanks! We may share their makeovers." : "Got it: no photos on Facebook.");
             }}
           />
-          Staff can post {d.name}'s makeovers on Facebook
         </label>
       </main>
       <BottomNav />

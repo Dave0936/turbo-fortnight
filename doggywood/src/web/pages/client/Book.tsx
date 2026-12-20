@@ -76,6 +76,7 @@ export function Book() {
   return (
     <div className="phone">
       <main className="screen screen--sheet">
+        <h1 className="sr-only">Book a groom</h1>
         <section className="dog-card" aria-label="Your dog">
           <img src={photo} alt={draft.dog.name ? `${draft.dog.name}` : "Your dog"} />
           <span className="dog-card__back">
@@ -102,9 +103,15 @@ export function Book() {
                 ))}
               </select>
             ) : (
-              <button type="button" className="dw-btn dw-btn--light dw-btn--sm" onClick={() => nav("/book/dog")}>
-                {draft.dog.name ? "Change dog" : "Add dog"}
-              </button>
+              (myDogs.data?.dogs.length ?? 0) === 1 ? (
+                <button type="button" className="dw-btn dw-btn--light dw-btn--sm" onClick={() => nav("/dogs/new")}>
+                  Add another dog
+                </button>
+              ) : (
+                <button type="button" className="dw-btn dw-btn--light dw-btn--sm" onClick={() => nav("/book/dog")}>
+                  {draft.dog.name ? "Edit dog details" : "Add dog"}
+                </button>
+              )
             )}
           </div>
         </section>
@@ -131,10 +138,10 @@ export function Book() {
           <div className="section__head">
             <h2 className="h6">Select date &amp; time</h2>
             <span className="row" style={{ gap: 6 }}>
-              <button type="button" className="dw-round dw-round--sm dw-round--outline" aria-label="Previous week" disabled={weekStart <= startOfWeek(today)} onClick={() => setWeekStart(addDays(weekStart, -7))}>
+              <button type="button" className="dw-round dw-round--outline" aria-label="Previous week" disabled={weekStart <= startOfWeek(today)} onClick={() => setWeekStart(addDays(weekStart, -7))}>
                 <Icon name="arrow-back" />
               </button>
-              <button type="button" className="dw-round dw-round--sm dw-round--outline" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))}>
+              <button type="button" className="dw-round dw-round--outline" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))}>
                 <Icon name="arrow-forward" />
               </button>
             </span>

@@ -4,7 +4,7 @@ import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { homeCategories, packages } from "../../../shared/tenant";
 import { Icon } from "../../components/Icon";
-import { BottomNav, FacebookLinks, LogoButton, SiteFooter, useLoad } from "../../components/ui";
+import { BottomNav, LogoButton, SiteFooter, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 export function Home() {
@@ -31,7 +31,7 @@ export function Home() {
       <main className="screen screen--nav">
         <header className="app-header">
           <a className="loc" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Craigshill Mall Livingston EH54 5ED")}`} target="_blank" rel="noopener">
-            <Icon name="location" /> Craigshill Mall, Livingston <Icon name="chevron-down" />
+            <Icon name="location" /> Craigshill Mall, Livingston
           </a>
           <div className="row" style={{ gap: 8 }}>
             {tenant && (
@@ -47,7 +47,6 @@ export function Home() {
           <Icon name="search" />
           <span className="sr-only">Search grooms</span>
           <input placeholder="Search grooms, add-ons…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <svg className="dw-search__tune" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" /></svg>
         </label>
         <div className="dw-tabs" role="tablist" aria-label="Groom types">
           {homeCategories.map((c) => (
@@ -65,7 +64,7 @@ export function Home() {
               Book now
             </Link>
             {data?.closedMessage && (
-              <a href={tenant?.facebook.messageUrl ?? tenant?.facebook.followUrl} target="_blank" rel="noopener" style={{ color: "var(--ground)", fontSize: 13, fontWeight: 700 }}>
+              <a href={tenant?.facebook.messageUrl ?? tenant?.facebook.followUrl} target="_blank" rel="noopener" className="tap" style={{ color: "var(--ground)", fontSize: 13, fontWeight: 700 }}>
                 Message us on Facebook
               </a>
             )}
@@ -75,7 +74,7 @@ export function Home() {
         <section className="section">
           <div className="section__head">
             <h2 className="h6">Popular grooms</h2>
-            <button className="link-btn" onClick={() => setTab("all")}>See all</button>
+            <Link className="link-btn tap" to="/book">See all</Link>
           </div>
           <div className="grid-2">
             {shown.map((p) => (
@@ -95,7 +94,6 @@ export function Home() {
           </div>
           {!tenant?.pricesConfirmed && <p className="sub2">Prices are a guide for small dogs; add-ons and coat assessments are confirmed on inspection.</p>}
         </section>
-        <FacebookLinks variant="inline" />
         <SiteFooter />
       </main>
       <BottomNav />
