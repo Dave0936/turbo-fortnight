@@ -1,15 +1,19 @@
+import { londonHour } from "./time";
 import { SHOPPING_CHIPS, type VisitLog } from "./types";
 
 /**
  * Turns a carer's chips into one gentle line for the living-room screen.
  * Never mentions confusion or anything that could make the person feel watched.
  */
-export function tabletSummary(chips: string[]): string {
+export function tabletSummary(chips: string[], loggedAt: string | Date): string {
   const has = (c: string) => chips.includes(c);
   const parts: string[] = [];
   if (has("Ate Lunch")) parts.push("lunch");
   if (has("Drank Fluids")) parts.push("a good drink");
-  if (has("Meds Prompted")) parts.push("your afternoon tablets");
+  if (has("Meds Prompted")) {
+    const h = londonHour(new Date(loggedAt));
+    parts.push(`your ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"} tablets`);
+  }
   if (parts.length === 0) return "They popped in to see you.";
   const list = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0];
   return `You had ${list}.`;

@@ -2,11 +2,17 @@
   "name": "Clarion Care",
   "short_name": "Clarion",
   "description": "Calm clarity for good days and tough days.",
-  "start_url": "/tablet",
   "scope": "/",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#F6F5F8",
   "theme_color": "#5B3765",
-  "icons": [{ "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

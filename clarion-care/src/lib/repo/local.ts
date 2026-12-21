@@ -3,6 +3,7 @@
 import { DEMO_COOKIES, DEMO_SLUG } from "../config";
 import { buildDemoDb, DEMO_FAMILY_MEMBER_ID, DEMO_ORG_ID, type DemoDb } from "../demo-seed";
 import { randomSuffix, slugify, tabletSummary } from "../summary";
+import { isSameLondonDay } from "../time";
 import type { HouseholdBundle, HouseholdSummary, TabletPayload } from "../types";
 import { blobToDataUrl } from "../photo";
 import type { Repo } from "./types";
@@ -16,7 +17,8 @@ function load(): DemoDb {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw) as DemoDb;
-      if (db.version === 5) return db;
+      // A fresh story each UK day, so nobody opens the demo to an empty day.
+      if (db.version === 6 && isSameLondonDay(db.seeded_at, new Date())) return db;
     }
   } catch {
     /* fall through to a fresh seed */
@@ -74,7 +76,7 @@ function bundleFor(db: DemoDb, householdId: string): HouseholdBundle | null {
   };
 }
 
-/** Offset that makes the demo clock read 1:35 PM at the moment of the last reset. */
+/** Always 0 now that the demo runs on real UK time; kept for older stored stories. */
 export function demoClockOffset(): number {
   try {
     return load().clock_offset_ms ?? 0;
@@ -104,7 +106,7 @@ export function createLocalRepo(): Repo {
         display_mode: h.display_mode,
         accessibility_prefs: h.accessibility_prefs,
         latest_visit: latest
-          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips), photo: photoOf(latest.visitor_member_id) }
+          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips, latest.logged_at), photo: photoOf(latest.visitor_member_id) }
           : null,
         next_visit: h.next_visit_label
           ? { label: h.next_visit_label, time: h.next_visit_time, note: h.next_visit_note, photo: photoOf(h.next_visit_member_id) }

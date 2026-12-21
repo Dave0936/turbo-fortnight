@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { DemoBadge, Notice } from "@/components/ui";
@@ -17,8 +18,12 @@ const LAUNCHES: Launch[] = [
   { href: "/family/emergency", area: "family", icon: "alert", ui: "UI-07", title: "Emergency Grab-Sheet", who: "Paramedics at 2 AM", body: "Baseline vs acute, critical medication, allergies and LPA." },
 ];
 
+const TABLET_HREF = LAUNCHES.find((l) => l.icon === "tablet")!.href;
+
 export default function DemoHub() {
   const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
 
   function prepare(l: Launch) {
     // One-click demo: skip the login screens when Supabase isn't connected yet.
@@ -28,7 +33,7 @@ export default function DemoHub() {
   }
 
   async function reset() {
-    if (!confirm("Reset the demo to Margaret's 1:35 PM story? This clears any visits you've logged.")) return;
+    if (!confirm("Reset the demo to the start of Margaret's day? This clears any visits you've logged.")) return;
     try {
       await getRepo().resetDemo();
       setResetMsg("Demo reset. Every open screen has been updated.");
@@ -104,6 +109,24 @@ export default function DemoHub() {
       </ul>
 
       {resetMsg ? <Notice>{resetMsg}</Notice> : null}
+
+      <section className="flex flex-wrap items-center gap-6 rounded-[20px] border-[1.5px] border-line bg-elevated p-6" aria-labelledby="ipad-h">
+        <div className="flex-none rounded-[12px] bg-white p-3">
+          {origin ? (
+            <QRCodeSVG value={origin + TABLET_HREF} size={148} marginSize={0} fgColor="#1E1926" title="QR code to open the living-room screen on an iPad" />
+          ) : (
+            <span className="block h-[148px] w-[148px]" />
+          )}
+        </div>
+        <div className="min-w-[260px] flex-1">
+          <h2 id="ipad-h" className="m-0 font-display text-[24px] font-semibold">Set up a living-room iPad</h2>
+          <ol className="cca-howto mt-3 list-decimal text-[17px]">
+            <li>Point the iPad&rsquo;s camera at this code and tap the link. It opens the living-room screen in Safari.</li>
+            <li>Tap the Share button, then <span className="font-bold">Add to Home Screen</span>. Open Clarion Care from the home screen and it fills the whole screen.</li>
+            <li>Turn the iPad sideways and stand it up. To keep it on this screen, turn on <span className="font-bold">Guided Access</span> in Settings, under Accessibility.</li>
+          </ol>
+        </div>
+      </section>
 
       <footer className="mt-auto border-t-[1.5px] border-line pt-6 text-[14px] text-ink-2">
         {isSupabaseConfigured

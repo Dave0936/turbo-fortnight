@@ -39,7 +39,7 @@ export function useLive<T>(
   return { data, error, loading: data === undefined && !error, refresh };
 }
 
-/** "Now", ticking. In demo mode the clock starts at 1:35 PM from the last reset. */
+/** "Now", ticking, on the real clock. */
 export function useNow(intervalMs = 15_000): Date {
   const read = () => new Date(Date.now() + (isSupabaseConfigured ? 0 : demoClockOffset()));
   const [now, setNow] = useState<Date | null>(null);

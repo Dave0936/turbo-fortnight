@@ -24,7 +24,7 @@ export function longDate(d: Date): string {
   return fmt({ weekday: "long", day: "numeric", month: "long" }).format(d);
 }
 
-function londonHour(d: Date): number {
+export function londonHour(d: Date): number {
   return Number(fmt({ hour: "2-digit", hour12: false }).format(d)) % 24;
 }
 
