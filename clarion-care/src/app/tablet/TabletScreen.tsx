@@ -28,18 +28,35 @@ function useTabletKey(): string | null | undefined {
   return key;
 }
 
-/** Keeps a kiosk tablet awake while the screen is showing. */
+/**
+ * Keeps a kiosk tablet awake while the screen is showing. Safari can refuse the first request
+ * until the screen is touched, and drops the lock when the screen hides, so ask again on every
+ * touch and whenever the screen comes back. The iPad's Auto-Lock setting is the backstop.
+ */
 function useWakeLock() {
   useEffect(() => {
-    type Lock = { release(): Promise<void> };
+    type Lock = { released: boolean; release(): Promise<void>; addEventListener(t: "release", f: () => void): void };
     let lock: Lock | null = null;
     const nav = navigator as Navigator & { wakeLock?: { request(t: "screen"): Promise<Lock> } };
-    const get = () => nav.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {});
-    void get();
-    const onVis = () => document.visibilityState === "visible" && void get();
+    const get = () => {
+      if (!nav.wakeLock || document.visibilityState !== "visible" || (lock && !lock.released)) return;
+      nav.wakeLock
+        .request("screen")
+        .then((l) => {
+          lock = l;
+          l.addEventListener("release", () => (lock = null));
+        })
+        .catch(() => {});
+    };
+    get();
+    const onVis = () => get();
     document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pointerdown", get);
+    window.addEventListener("focus", get);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointerdown", get);
+      window.removeEventListener("focus", get);
       void lock?.release();
     };
   }, []);
