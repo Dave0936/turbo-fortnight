@@ -134,6 +134,7 @@ export function TabletScreen() {
           title: sentence(reminder.message),
           sub: `From ${reminder.sent_by} at ${time12(reminder.sent_at)}`,
           who: reminder.sent_by,
+          at: time12(reminder.sent_at),
           photo: reminder.photo,
           bed: /\bbed/i.test(reminder.message),
         }
@@ -142,6 +143,7 @@ export function TabletScreen() {
             title: `Time for bed, ${data.display_name}`,
             sub: data.accessibility_prefs.bedtime_note?.trim() || "Time to start getting ready for bed.",
             who: null,
+            at: null,
             photo: null,
             bed: true,
           }
@@ -228,7 +230,8 @@ function useSpokenUpdates(key: string | null, data: TabletPayload | null, now: D
     }
     const fresh: Said = {
       visit: data.latest_visit?.logged_at,
-      next: data.next_visit?.time ?? undefined,
+      // Who, when and the friendly line: a change to any of them is news worth saying.
+      next: data.next_visit?.time ? [data.next_visit.label, data.next_visit.time, data.next_visit.note ?? ""].join("|") : undefined,
       help: data.help?.acknowledged_by ? data.help.raised_at : undefined,
     };
     if (!said) {
@@ -246,9 +249,11 @@ function useSpokenUpdates(key: string | null, data: TabletPayload | null, now: D
     const nextAt = n?.time ? Date.parse(n.time) : null;
     if (who && n?.time && nextAt && nextAt > now.getTime()) {
       const mins = Math.round((nextAt - now.getTime()) / 60_000);
-      if (n.time !== said.next && mins > 15) {
+      // Tablets set up before the friendly line was tracked stored the time alone.
+      const changed = said.next?.includes("|") ? fresh.next !== said.next : n.time !== said.next;
+      if (changed && mins > 15) {
         const day = dayWords(now, n.time);
-        lines.push(`${who} is visiting ${day ? `${day} ` : ""}at ${time12(n.time)}.`);
+        lines.push(`${who} is visiting ${day ? `${day} ` : ""}at ${time12(n.time)}.` + (n.note?.trim() ? ` ${sentence(n.note)}` : ""));
       } else if (mins <= 15 && said.soon !== n.time) {
         lines.push(`${who} will be here in about ${mins <= 2 ? "a minute or two" : `${mins} minutes`}.`);
       }
@@ -260,7 +265,7 @@ function useSpokenUpdates(key: string | null, data: TabletPayload | null, now: D
     localStorage.setItem(store, JSON.stringify({ ...fresh, soon }));
     if (lines.length && canSpeak) announce(lines.join(" "));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, data?.latest_visit?.logged_at, data?.next_visit?.time, data?.help?.acknowledged_by, minute]);
+  }, [key, data?.latest_visit?.logged_at, data?.next_visit?.time, data?.next_visit?.label, data?.next_visit?.note, data?.help?.acknowledged_by, minute]);
 }
 
 const BED_WINDOW_MIN = 30;
@@ -326,18 +331,18 @@ function Moon({ size }: { size: number }) {
 }
 
 /** A reminder from family, or the bedtime reminder, shown inside the normal screen. */
-type Prompt = { title: string; sub: string; who: string | null; photo: string | null; bed: boolean };
+type Prompt = { title: string; sub: string; who: string | null; at: string | null; photo: string | null; bed: boolean };
 
 /** The round picture for a prompt: the sender's photo, their initial, or a moon or bell. */
-function PromptAvatar({ prompt, tone }: { prompt: Prompt; tone: "plain" | "tough" }) {
-  if (prompt.photo || (prompt.who && !prompt.bed)) return <BigAvatar name={prompt.who ?? "?"} tone={tone} photo={prompt.photo} />;
+function PromptAvatar({ prompt, tone, size = AV }: { prompt: Prompt; tone: "plain" | "tough"; size?: string }) {
+  if (prompt.photo || (prompt.who && !prompt.bed)) return <BigAvatar name={prompt.who ?? "?"} tone={tone} photo={prompt.photo} size={size} />;
   const style: React.CSSProperties =
     tone === "tough"
       ? { background: "var(--bg-canvas)", color: "var(--brand-primary)", boxShadow: "0 0 0 5px var(--brand-primary)" }
       : { background: "var(--bg-elevated)", color: "var(--accent-upcoming)" };
   return (
-    <span className="cca-av" style={{ width: AV, height: AV, ...style }} aria-hidden="true">
-      {prompt.bed ? <Moon size={64} /> : <Icon name="bell" size={64} />}
+    <span className="cca-av" style={{ width: size, height: size, ...style }} aria-hidden="true">
+      {prompt.bed ? <Moon size={56} /> : <Icon name="bell" size={56} />}
     </span>
   );
 }
@@ -385,6 +390,8 @@ function callFirst(dock: TabletPayload["accessibility_prefs"]["one_handed_dock"]
 }
 
 const AV = "clamp(76px, 13vh, 160px)";
+/** Smaller, when a reminder shares its card with the next visit. */
+const AV_SMALL = "clamp(64px, 10vh, 120px)";
 
 /** A small heading in the top corner of a card: what the card is about, in words as well as an icon. */
 function CardLabel({ icon, tone, children }: { icon: React.ReactNode; tone?: "upcoming"; children: React.ReactNode }) {
@@ -399,7 +406,7 @@ function CardLabel({ icon, tone, children }: { icon: React.ReactNode; tone?: "up
   );
 }
 
-function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "plain" | "tough"; photo?: string | null }) {
+function BigAvatar({ name, tone, photo, size = AV }: { name: string; tone: "on-brand" | "plain" | "tough"; photo?: string | null; size?: string }) {
   const style: React.CSSProperties =
     tone === "on-brand"
       ? { background: "var(--brand-tint)", color: "var(--brand-primary)" }
@@ -407,7 +414,7 @@ function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "pl
         ? { background: "var(--bg-canvas)", color: "var(--brand-primary)", boxShadow: "0 0 0 5px var(--brand-primary)" }
         : { background: "var(--bg-elevated)", color: "var(--brand-primary)" };
   return (
-    <span className="cca-av" style={{ width: AV, height: AV, fontSize: `calc(${AV} * 0.42)`, ...style }} aria-hidden="true">
+    <span className="cca-av" style={{ width: size, height: size, fontSize: `calc(${size} * 0.42)`, ...style }} aria-hidden="true">
       {photo ? <img src={photo} alt="" draggable={false} /> : name.slice(0, 1)}
     </span>
   );
@@ -468,13 +475,25 @@ function GoodDay({ data, now, onCall, onHelp, extra, prompt }: { data: TabletPay
           role={prompt ? "status" : undefined}
         >
           <CardLabel icon={prompt?.bed && !prompt.who ? <Moon size={26} /> : <Icon name={prompt ? "bell" : "clock"} size={26} />} tone="upcoming">
-            {prompt ? (prompt.who ? `Message from ${prompt.who}` : "Bedtime") : "Next"}
+            {prompt ? (prompt.who ? `Message from ${prompt.who} · ${prompt.at}` : "Bedtime") : "Next"}
           </CardLabel>
           {prompt ? (
             <>
-              <PromptAvatar prompt={prompt} tone="plain" />
-              <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight text-brand">{prompt.title}</p>
-              <p className="m-0 text-[clamp(22px,3.4vh,30px)] leading-snug text-ink-2">{prompt.sub}</p>
+              <PromptAvatar prompt={prompt} tone="plain" size={AV_SMALL} />
+              <p className="m-0 font-display text-[clamp(28px,4.6vh,44px)] font-bold leading-tight text-brand">{prompt.title}</p>
+              {/* A reminder's sender and time are in the label above; bedtime has its own line. */}
+              {prompt.who ? null : <p className="m-0 text-[clamp(20px,3vh,28px)] leading-snug text-ink-2">{prompt.sub}</p>}
+              {/* The next visit stays on screen underneath, so a new family message is never hidden. */}
+              <p className="m-0 line-clamp-2 w-full border-t-2 border-upcoming pt-[1.6vh] text-[clamp(20px,3vh,28px)] font-semibold leading-snug">
+                {next && nextName ? (
+                  <>
+                    Next: {nextName}, {dayWords(now, next.time!) ? `${dayWords(now, next.time!)} ` : ""}<span className="whitespace-nowrap">{time12(next.time!)}</span>
+                    {next.note ? <span className="font-normal text-ink-2"> · {next.note}</span> : null}
+                  </>
+                ) : (
+                  "Nothing else planned today"
+                )}
+              </p>
             </>
           ) : next && nextName ? (
             <>
@@ -550,6 +569,11 @@ function ToughDay({
             <div className="flex flex-col items-start gap-3 text-left">
               <p className="m-0 text-[clamp(32px,5.4vh,50px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>{prompt.title}</p>
               <p className="m-0 text-[clamp(22px,3.2vh,28px)] leading-snug" style={{ color: "#FFFFFF" }}>{prompt.sub}</p>
+              {name && future ? (
+                <p className="m-0 text-[clamp(22px,3.2vh,28px)] font-bold leading-snug text-brand">
+                  {name} is coming {dayWords(now, next!.time!) ? `${dayWords(now, next!.time!)} ` : ""}at {time12(next!.time!)}
+                </p>
+              ) : null}
             </div>
           </div>
         ) : name ? (
