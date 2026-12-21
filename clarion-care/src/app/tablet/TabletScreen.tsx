@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
+import { TabletRoomTag } from "@/components/DemoRoom";
 import { Avatar, ReleaseButton } from "@/components/ui";
 import { DEMO_SLUG, isSupabaseConfigured } from "@/lib/config";
 import { getRepo } from "@/lib/repo";
@@ -148,6 +149,7 @@ export function TabletScreen() {
       ) : (
         <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} />
       )}
+      {isSupabaseConfigured ? null : <TabletRoomTag />}
     </main>
   );
 }

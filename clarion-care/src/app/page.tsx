@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { DemoBadge, Notice } from "@/components/ui";
+import { LinkDevicesCard, useDemoRoom } from "@/components/DemoRoom";
 import { DEMO_COOKIES, DEMO_SITE_URL, DEMO_SLUG, DEMO_TABLET_TOKEN, isSupabaseConfigured } from "@/lib/config";
 import { getRepo } from "@/lib/repo";
 
@@ -24,6 +25,8 @@ export default function DemoHub() {
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
+  const room = useDemoRoom();
+  const tabletLink = origin + TABLET_HREF + (!isSupabaseConfigured && room ? `?room=${room.code}` : "");
 
   function prepare(l: Launch) {
     // One-click demo: skip the login screens when Supabase isn't connected yet.
@@ -67,6 +70,8 @@ export default function DemoHub() {
           </div>
         ) : null}
       </section>
+
+      {isSupabaseConfigured ? null : <LinkDevicesCard origin={origin} />}
 
       <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {LAUNCHES.map((l) => (
@@ -113,7 +118,7 @@ export default function DemoHub() {
       <section className="flex flex-wrap items-center gap-6 rounded-[20px] border-[1.5px] border-line bg-elevated p-6" aria-labelledby="ipad-h">
         <div className="flex-none rounded-[12px] bg-white p-3">
           {origin ? (
-            <QRCodeSVG value={origin + TABLET_HREF} size={148} marginSize={0} fgColor="#1E1926" title="QR code to open the living-room screen on an iPad" />
+            <QRCodeSVG value={tabletLink} size={148} marginSize={0} fgColor="#1E1926" title="QR code to open the living-room screen on an iPad" />
           ) : (
             <span className="block h-[148px] w-[148px]" />
           )}
@@ -121,7 +126,10 @@ export default function DemoHub() {
         <div className="min-w-[260px] flex-1">
           <h2 id="ipad-h" className="m-0 font-display text-[24px] font-semibold">Set up a living-room iPad</h2>
           <ol className="cca-howto mt-3 list-decimal text-[17px]">
-            <li>Point the iPad&rsquo;s camera at this code and tap the link. It opens the living-room screen in Safari.</li>
+            <li>
+              Point the iPad&rsquo;s camera at this code and tap the link. It opens the living-room screen in Safari
+              {!isSupabaseConfigured && room ? `, already in room ${room.code}` : ""}.
+            </li>
             <li>Tap the Share button, then <span className="font-bold">Add to Home Screen</span>. Open Clarion Care from the home screen and it fills the whole screen.</li>
             <li>Turn the iPad sideways and stand it up. To keep it on this screen, turn on <span className="font-bold">Guided Access</span> in Settings, under Accessibility.</li>
             <li>So the screen never goes dark, set <span className="font-bold">Auto-Lock</span> to <span className="font-bold">Never</span> in Settings, under Display &amp; Brightness, and keep the iPad plugged in.</li>

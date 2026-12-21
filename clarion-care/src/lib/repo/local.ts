@@ -1,6 +1,6 @@
 "use client";
 
-import { DEMO_COOKIES, DEMO_SLUG } from "../config";
+import { DEMO_COOKIES, DEMO_ROOM_API, DEMO_SLUG } from "../config";
 import { buildDemoDb, DEMO_FAMILY_MEMBER_ID, DEMO_ORG_ID, type DemoDb } from "../demo-seed";
 import { randomSuffix, slugify, tabletSummary } from "../summary";
 import { isSameLondonDay } from "../time";
@@ -25,8 +25,14 @@ function load(): DemoDb {
   }
   const db = buildDemoDb();
   localStorage.setItem(KEY, JSON.stringify(db));
+  // In a room, share the new day's story too (unless another device already has).
+  push(freshDay);
   return db;
 }
+
+const freshDay = (d: DemoDb) => {
+  if (d.version !== 6 || !isSameLondonDay(d.seeded_at, new Date())) Object.assign(d, buildDemoDb());
+};
 
 let channel: BroadcastChannel | null = null;
 function send() {
@@ -42,6 +48,141 @@ function save(mutate: (db: DemoDb) => void) {
   mutate(db);
   localStorage.setItem(KEY, JSON.stringify(db));
   send();
+  push(mutate);
+}
+
+/* ---------- Demo rooms: link a phone and an iPad so they see each other's changes ----------
+ * Each device keeps its own copy in localStorage, as before. In a room, every change is also
+ * saved to a shared copy online, and each device checks for newer copies every 2 seconds.
+ * If two devices save at once, the later one takes the newer copy and applies its change again. */
+
+const ROOM_KEY = "clarion-demo-room";
+const ROOM_EVENT = "clarion-demo-room";
+export type DemoRoom = { code: string; rev: number };
+
+export function getRoom(): DemoRoom | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(ROOM_KEY) ?? "null") as DemoRoom | null;
+    return r && /^[0-9]{4}$/.test(r.code) ? r : null;
+  } catch {
+    return null;
+  }
+}
+function setRoom(r: DemoRoom | null) {
+  if (r) localStorage.setItem(ROOM_KEY, JSON.stringify(r));
+  else localStorage.removeItem(ROOM_KEY);
+  window.dispatchEvent(new Event(ROOM_EVENT));
+}
+export function onRoomChange(cb: () => void): () => void {
+  const onStorage = (e: StorageEvent) => e.key === ROOM_KEY && cb();
+  window.addEventListener(ROOM_EVENT, cb);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(ROOM_EVENT, cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${DEMO_ROOM_API.url}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: { apikey: DEMO_ROOM_API.key, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new Error(`Couldn't reach the demo room (${res.status}).`);
+  return (await res.json()) as T;
+}
+
+function adopt(code: string, rev: number, data: DemoDb) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  setRoom({ code, rev });
+  send();
+}
+
+let pushing: Promise<void> = Promise.resolve();
+let inFlight = 0;
+function push(mutate: (db: DemoDb) => void) {
+  if (!getRoom()) return;
+  inFlight++;
+  pushing = pushing
+    .then(async () => {
+      for (let i = 0; i < 5; i++) {
+        const room = getRoom();
+        if (!room) return;
+        const res = await rpc<{ ok: boolean; rev?: number; missing?: boolean }>("demo_room_put", {
+          p_code: room.code,
+          p_data: JSON.parse(localStorage.getItem(KEY) ?? "null"),
+          p_base_rev: room.rev,
+        });
+        if (res.ok && res.rev) return setRoom({ code: room.code, rev: res.rev });
+        if (res.missing) return setRoom(null);
+        // Someone else saved first: take their copy, apply this change to it, and try again.
+        const latest = await rpc<{ rev: number; data: DemoDb } | null>("demo_room_get", { p_code: room.code });
+        if (!latest) return setRoom(null);
+        mutate(latest.data);
+        adopt(room.code, latest.rev, latest.data);
+      }
+    })
+    .catch(() => {})
+    .finally(() => void inFlight--);
+}
+
+/** Opens a room holding this device's demo, and returns its 4-digit code. */
+export async function startRoom(): Promise<string> {
+  const data = load();
+  const code = await rpc<string>("demo_room_create", { p_data: data });
+  setRoom({ code, rev: 1 });
+  return code;
+}
+
+/** Joins a room: this device switches to the room's copy of the demo. */
+export async function joinRoom(code: string): Promise<boolean> {
+  const clean = code.replace(/\D/g, "");
+  if (!/^[0-9]{4}$/.test(clean)) return false;
+  const room = await rpc<{ rev: number; data: DemoDb } | null>("demo_room_get", { p_code: clean });
+  if (!room) return false;
+  adopt(clean, room.rev, room.data);
+  load(); // starts the day's story if the room's is from yesterday
+  return true;
+}
+
+/** Leaves the room. This device keeps its current copy of the demo. */
+export function leaveRoom() {
+  setRoom(null);
+}
+
+let polling = false;
+function startPolling() {
+  if (polling || typeof window === "undefined") return;
+  polling = true;
+  // ?room=1234 in a link (from the QR codes on the home page) joins that room.
+  const fromUrl = new URLSearchParams(window.location.search).get("room");
+  if (fromUrl) {
+    // The living-room screen keeps it in its address, so an iPad's "Add to Home Screen" saves it:
+    // the home-screen app has its own storage and joins the room again on first open.
+    if (!window.location.pathname.startsWith("/tablet")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("room");
+      window.history.replaceState(null, "", url.toString());
+    }
+    if (getRoom()?.code !== fromUrl) void joinRoom(fromUrl).catch(() => {});
+  }
+  const tick = async () => {
+    const room = getRoom();
+    if (!room || inFlight > 0 || document.visibilityState !== "visible") return;
+    try {
+      const rev = await rpc<number | null>("demo_room_rev", { p_code: room.code });
+      if (rev === null) return setRoom(null);
+      if (rev > room.rev && inFlight === 0) {
+        const latest = await rpc<{ rev: number; data: DemoDb } | null>("demo_room_get", { p_code: room.code });
+        if (latest && inFlight === 0 && getRoom()?.code === room.code) adopt(room.code, latest.rev, latest.data);
+      }
+    } catch {
+      /* offline for a moment: try again next tick */
+    }
+  };
+  window.setInterval(() => void tick(), 2000);
+  document.addEventListener("visibilitychange", () => void tick());
 }
 
 /** Listens for changes from this tab, other tabs (BroadcastChannel) and other windows (storage). */
@@ -87,6 +228,7 @@ export function demoClockOffset(): number {
 
 export function createLocalRepo(): Repo {
   const later = <T,>(v: T) => Promise.resolve(v);
+  startPolling();
 
   return {
     mode: "demo",
@@ -322,8 +464,7 @@ export function createLocalRepo(): Repo {
     },
 
     async resetDemo() {
-      localStorage.setItem(KEY, JSON.stringify(buildDemoDb()));
-      send();
+      save((d) => Object.assign(d, buildDemoDb()));
     },
 
     async signOut(area) {
