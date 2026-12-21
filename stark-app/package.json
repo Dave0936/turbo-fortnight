@@ -1,0 +1,13 @@
+{
+  "name": "stark-app",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --keep-vars",
+    "db:link": "supabase link",
+    "db:push": "supabase db push"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

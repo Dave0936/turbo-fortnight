@@ -1,0 +1,4 @@
+# Copy to .dev.vars to try Supabase while running `npm run dev`.
+# Leave empty (or don't create .dev.vars) to keep data in the browser.
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx

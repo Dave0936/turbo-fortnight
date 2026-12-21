@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stark-app",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+  // Supabase settings (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) are set in the
+  // Cloudflare dashboard, not here, so a deploy never overwrites them.
+  // `npm run deploy` uses --keep-vars for the same reason. See README.md.
+}
