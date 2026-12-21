@@ -132,8 +132,8 @@ export function TabletScreen() {
   return (
     <main
       className="cc-tablet"
-      data-mode={(tough || showBed || showRem) && !showHelp ? "tough-day" : undefined}
-      data-theme={!tough && !showBed && !showRem && prefs.high_contrast ? "high-contrast" : undefined}
+      data-mode={tough && !showHelp && !showBed && !showRem ? "tough-day" : undefined}
+      data-theme={(!tough || showBed || showRem) && prefs.high_contrast ? "high-contrast" : undefined}
     >
       {showRem && reminder ? (
         <PromptScreen
@@ -345,16 +345,16 @@ function PromptScreen({ data, now, title, sub, bed, button, onDone, extra }: { d
   return (
     <div className="cca-lr cc-fade items-center">
       <div className="flex w-full items-center justify-between gap-6">
-        <span className="cca-lr__clock whitespace-nowrap text-brand">{time12(now)}</span>
+        <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
         {extra}
-        <span className="text-brand">{bed ? <Moon size={72} /> : <Icon name="bell" size={72} />}</span>
+        <span className="text-upcoming">{bed ? <Moon size={72} /> : <Icon name="bell" size={72} />}</span>
       </div>
       <section
-        className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[4vh] rounded-[28px] border-[4px] border-brand bg-elevated px-[5%] py-[4vh] text-center"
+        className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[4vh] rounded-[28px] border-[4px] border-upcoming bg-accent-tint px-[5%] py-[4vh] text-center"
         role="status"
       >
         <p className="m-0 font-display text-[clamp(48px,9vh,80px)] font-bold leading-[1.1] text-brand">{title}</p>
-        <p className="m-0 text-[clamp(30px,5vh,46px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>{sub}</p>
+        <p className="m-0 text-[clamp(28px,4.6vh,42px)] font-semibold leading-snug text-ink-2">{sub}</p>
         <ReleaseButton
           className="flex w-full items-center justify-center rounded-[20px] bg-brand font-bold text-on-brand"
           tremor={data.accessibility_prefs.tremor_debounce}

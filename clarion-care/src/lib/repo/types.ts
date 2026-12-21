@@ -16,7 +16,7 @@ import type {
 export type HouseholdPatch = Partial<
   Pick<
     Household,
-    "display_mode" | "accessibility_prefs" | "qr_active" | "next_visit_label" | "next_visit_time" | "next_visit_note" | "next_visit_member_id"
+    "display_mode" | "accessibility_prefs" | "qr_active" | "next_visit_label" | "next_visit_time" | "next_visit_note" | "next_visit_member_id" | "custom_updates"
   >
 >;
 

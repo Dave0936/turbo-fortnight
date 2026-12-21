@@ -12,7 +12,7 @@ import type {
 } from "./types";
 
 export interface DemoDb {
-  version: 7;
+  version: 8;
   /** When this story was built. A new story is built each UK day. */
   seeded_at: string;
   /** Always 0: the demo runs on real UK time. Kept so older code paths still read a number. */
@@ -79,7 +79,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
   const H3 = "0f0a0000-0000-4000-8000-0000000000a3";
 
   return {
-    version: 7,
+    version: 8,
     seeded_at: now.toISOString(),
     help_alerts: [],
     reminders: [],
@@ -104,6 +104,10 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_time: iso(next),
         next_visit_note: nextNote,
         next_visit_member_id: DEMO_FAMILY_MEMBER_ID,
+        custom_updates: [
+          { label: "Bins Out", tablet_line: "The bins are out for collection.", shopping: false },
+          { label: "Low on Bread", tablet_line: null, shopping: true },
+        ],
         updated_at: last,
       },
       {
@@ -120,6 +124,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_time: iso(roundDown(t + 3 * 60 * MIN, 15)),
         next_visit_note: "Next care visit",
         next_visit_member_id: "0f0a0000-0000-4000-8000-0000000000c4",
+        custom_updates: [],
         updated_at: iso(roundDown(t - 3 * 60 * MIN, 5)),
       },
       {
@@ -136,6 +141,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         next_visit_time: iso(roundDown(t + 5 * 60 * MIN + 30 * MIN, 15)),
         next_visit_note: "Popping in for a chat",
         next_visit_member_id: "0f0a0000-0000-4000-8000-0000000000c6",
+        custom_updates: [],
         updated_at: created,
       },
     ],

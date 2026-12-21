@@ -111,7 +111,7 @@ export function Handover({ slug }: { slug: string }) {
         <legend className="sr-only">Quick updates (tap all that apply)</legend>
         <p className="m-0 text-[19px] font-bold" aria-hidden="true">Quick updates (tap all that apply)</p>
         <div className="grid grid-cols-2 gap-3">
-          {QUICK_UPDATES.map((c) => {
+          {[...QUICK_UPDATES, ...(ctx.updates ?? []).map((u) => u.label).filter((l) => !(QUICK_UPDATES as readonly string[]).includes(l))].map((c) => {
             const on = chips.includes(c);
             return (
               <button key={c} type="button" className="cca-chip" style={{ ...PILL, paddingInline: 14, gap: 6, fontSize: 16, lineHeight: 1.2, textAlign: "left", justifyContent: "flex-start" }} aria-pressed={on} onClick={() => toggle(c)}>

@@ -125,6 +125,11 @@ export default function DemoHub() {
         </div>
         <div className="min-w-[260px] flex-1">
           <h2 id="ipad-h" className="m-0 font-display text-[24px] font-semibold">Set up a living-room iPad</h2>
+          {!isSupabaseConfigured && !room ? (
+            <p className="m-0 mt-2 rounded-[12px] bg-accent-tint px-4 py-3 text-[16px] font-semibold text-accent-ink">
+              Start a room above first, so the iPad shows what you do on your phone. (It can also be linked later from the iPad.)
+            </p>
+          ) : null}
           <ol className="cca-howto mt-3 list-decimal text-[17px]">
             <li>
               Point the iPad&rsquo;s camera at this code and tap the link. It opens the living-room screen in Safari

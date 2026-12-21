@@ -18,7 +18,7 @@ function load(): DemoDb {
     if (raw) {
       const db = JSON.parse(raw) as DemoDb;
       // A fresh story each UK day, so nobody opens the demo to an empty day.
-      if (db.version === 7 && isSameLondonDay(db.seeded_at, new Date())) return db;
+      if (db.version === 8 && isSameLondonDay(db.seeded_at, new Date())) return db;
     }
   } catch {
     /* fall through to a fresh seed */
@@ -31,7 +31,7 @@ function load(): DemoDb {
 }
 
 const freshDay = (d: DemoDb) => {
-  if (d.version !== 7 || !isSameLondonDay(d.seeded_at, new Date())) Object.assign(d, buildDemoDb());
+  if (d.version !== 8 || !isSameLondonDay(d.seeded_at, new Date())) Object.assign(d, buildDemoDb());
 };
 
 let channel: BroadcastChannel | null = null;
@@ -71,7 +71,23 @@ export function getRoom(): DemoRoom | null {
 function setRoom(r: DemoRoom | null) {
   if (r) localStorage.setItem(ROOM_KEY, JSON.stringify(r));
   else localStorage.removeItem(ROOM_KEY);
+  keepRoomInTabletAddress();
   window.dispatchEvent(new Event(ROOM_EVENT));
+}
+
+/**
+ * On an iPad, an app added to the Home Screen gets its own storage, separate from Safari.
+ * So the living-room screen always carries its room in its address (?room=1234): whenever
+ * it's saved to the Home Screen, the saved app joins the same room on first open.
+ */
+function keepRoomInTabletAddress() {
+  if (typeof window === "undefined" || !window.location.pathname.startsWith("/tablet")) return;
+  const url = new URL(window.location.href);
+  const code = getRoom()?.code ?? null;
+  if ((url.searchParams.get("room") ?? null) === code) return;
+  if (code) url.searchParams.set("room", code);
+  else url.searchParams.delete("room");
+  window.history.replaceState(null, "", url.toString());
 }
 export function onRoomChange(cb: () => void): () => void {
   const onStorage = (e: StorageEvent) => e.key === ROOM_KEY && cb();
@@ -166,7 +182,7 @@ function startPolling() {
       window.history.replaceState(null, "", url.toString());
     }
     if (getRoom()?.code !== fromUrl) void joinRoom(fromUrl).catch(() => {});
-  }
+  } else keepRoomInTabletAddress();
   const tick = async () => {
     const room = getRoom();
     if (!room || inFlight > 0 || document.visibilityState !== "visible") return;
@@ -251,7 +267,7 @@ export function createLocalRepo(): Repo {
         display_mode: h.display_mode,
         accessibility_prefs: h.accessibility_prefs,
         latest_visit: latest
-          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips, latest.logged_at), photo: photoOf(latest.visitor_member_id) }
+          ? { visitor_name: latest.visitor_name, logged_at: latest.logged_at, summary: tabletSummary(latest.status_chips, latest.logged_at, h.custom_updates ?? []), photo: photoOf(latest.visitor_member_id) }
           : null,
         next_visit: h.next_visit_label
           ? { label: h.next_visit_label, time: h.next_visit_time, note: h.next_visit_note, photo: photoOf(h.next_visit_member_id) }
@@ -280,7 +296,8 @@ export function createLocalRepo(): Repo {
       const roster = db.circle_members
         .filter((m) => m.household_id === h.id && m.is_active && (m.role === "carer_qr" || m.role === "family"))
         .map((m) => ({ id: m.id, name: m.name, role_label: m.role === "carer_qr" ? "Care Team" : "Family" }));
-      return later({ display_name: h.display_name, roster });
+      const updates = (h.custom_updates ?? []).map((u) => ({ label: u.label, shopping: u.shopping }));
+      return later({ display_name: h.display_name, roster, updates });
     },
 
     submitQrVisit(input) {
@@ -468,6 +485,7 @@ export function createLocalRepo(): Repo {
         next_visit_time: input.next_visit_time,
         next_visit_note: input.next_visit_note || null,
         next_visit_member_id: null,
+        custom_updates: [],
         updated_at: now,
       };
       save((db) => {

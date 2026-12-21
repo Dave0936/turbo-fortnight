@@ -1,11 +1,21 @@
 import { londonHour } from "./time";
-import { SHOPPING_CHIPS, type VisitLog } from "./types";
+import { SHOPPING_CHIPS, type CustomUpdate, type VisitLog } from "./types";
 
 /**
  * Turns a carer's chips into one gentle line for the living-room screen.
  * Never mentions confusion or anything that could make the person feel watched.
  */
-export function tabletSummary(chips: string[], loggedAt: string | Date): string {
+export function tabletSummary(chips: string[], loggedAt: string | Date, custom: CustomUpdate[] = []): string {
+  const extra = custom.filter((u) => u.tablet_line && chips.includes(u.label)).map((u) => sentence(u.tablet_line!));
+  return [builtInSummary(chips, loggedAt), ...extra].join(" ");
+}
+
+function sentence(t: string): string {
+  const s = t.trim();
+  return /[.!?]$/.test(s) ? s : `${s}.`;
+}
+
+function builtInSummary(chips: string[], loggedAt: string | Date): string {
   const has = (c: string) => chips.includes(c);
   const parts: string[] = [];
   if (has("Ate Lunch")) parts.push("lunch");
@@ -27,12 +37,17 @@ export function initials(name: string): string {
   return firstName(name).slice(0, 1).toUpperCase();
 }
 
-export function shoppingFlags(v: VisitLog): string[] {
-  return v.status_chips.filter((c) => SHOPPING_CHIPS.has(c));
+/** Built-in shopping chips plus any custom updates marked as something to buy. */
+function isShopping(c: string, custom: CustomUpdate[]): boolean {
+  return SHOPPING_CHIPS.has(c) || custom.some((u) => u.shopping && u.label === c);
 }
 
-export function statusChips(v: VisitLog): string[] {
-  return v.status_chips.filter((c) => !SHOPPING_CHIPS.has(c));
+export function shoppingFlags(v: VisitLog, custom: CustomUpdate[] = []): string[] {
+  return v.status_chips.filter((c) => isShopping(c, custom));
+}
+
+export function statusChips(v: VisitLog, custom: CustomUpdate[] = []): string[] {
+  return v.status_chips.filter((c) => !isShopping(c, custom));
 }
 
 export function slugify(s: string): string {

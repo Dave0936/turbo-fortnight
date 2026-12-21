@@ -10,7 +10,7 @@ import { PersonAvatar } from "@/components/Photo";
 import { firstName, shoppingFlags, statusChips } from "@/lib/summary";
 import { isSameLondonDay, partOfDay, shortDate, time12 } from "@/lib/time";
 import { reminderStatus } from "@/lib/reminders";
-import type { HelpAlert, Reminder, VisitLog } from "@/lib/types";
+import type { CustomUpdate, HelpAlert, Reminder, VisitLog } from "@/lib/types";
 import { useFamily } from "./FamilyContext";
 
 const DAY = 86_400_000;
@@ -121,7 +121,7 @@ export default function TimelinePage() {
             {items.map((it, i) => (
               <Row key={it.kind + it.at} dot="done" last={i === items.length - 1 && !upcoming}>
                 {it.kind === "visit" ? (
-                  <VisitCard v={it.v} photo={memberPhoto(it.v.visitor_member_id)} />
+                  <VisitCard v={it.v} photo={memberPhoto(it.v.visitor_member_id)} custom={h.custom_updates ?? []} />
                 ) : it.kind === "help" ? (
                   <HelpCard a={it.a} />
                 ) : (
@@ -159,9 +159,9 @@ function Row({ dot, last, children }: { dot: "done" | "next"; last?: boolean; ch
   );
 }
 
-function VisitCard({ v, photo }: { v: VisitLog; photo: string | null }) {
-  const status = statusChips(v);
-  const shopping = shoppingFlags(v);
+function VisitCard({ v, photo, custom }: { v: VisitLog; photo: string | null; custom: CustomUpdate[] }) {
+  const status = statusChips(v, custom);
+  const shopping = shoppingFlags(v, custom);
   return (
     <article className="cc-fade rounded-[20px] border-[1.5px] border-line bg-brand-tint p-5">
       <div className="flex items-start justify-between gap-3">

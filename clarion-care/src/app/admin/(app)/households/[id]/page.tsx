@@ -12,7 +12,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { lastVisitText } from "@/lib/format";
 import { useLive, useNow } from "@/lib/hooks";
 import { getRepo } from "@/lib/repo";
-import type { CircleMember, CircleRole, DisplayMode, HouseholdBundle } from "@/lib/types";
+import { QUICK_UPDATES, SHOPPING_CHIPS, type CircleMember, type CircleRole, type CustomUpdate, type DisplayMode, type HouseholdBundle } from "@/lib/types";
 
 export default function HouseholdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -40,6 +40,7 @@ export default function HouseholdPage({ params }: { params: Promise<{ id: string
         <div className="no-print flex min-w-0 flex-col gap-6">
           <Circle b={data} />
           <Roster b={data} />
+          <QuickUpdates b={data} />
           <GrabSheet b={data} />
         </div>
         <QrManagement b={data} origin={origin} />
@@ -247,6 +248,102 @@ function Roster({ b }: { b: HouseholdBundle }) {
         <input className="cc-input min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Carer's first name" aria-label="Carer's first name" maxLength={30} />
         <button type="submit" className="cca-btn cca-btn--secondary"><Icon name="plus" /> Add</button>
       </form>
+    </section>
+  );
+}
+
+const MAX_CUSTOM = 8;
+
+/** Extra quick updates for this household's carer page, on top of the built-in four. */
+function QuickUpdates({ b }: { b: HouseholdBundle }) {
+  const h = b.household;
+  const list = h.custom_updates ?? [];
+  const [label, setLabel] = useState("");
+  const [line, setLine] = useState("");
+  const [shopping, setShopping] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const save = async (next: CustomUpdate[]) => {
+    setErr(null);
+    try {
+      await getRepo().updateHousehold(h.id, { custom_updates: next });
+      return true;
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't save.");
+      return false;
+    }
+  };
+  const taken = (l: string) => [...QUICK_UPDATES, ...list.map((u) => u.label)].some((x) => x.toLowerCase() === l.toLowerCase());
+
+  return (
+    <section className="cca-card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="qu-h">
+      <div>
+        <h2 id="qu-h" className="m-0 font-display text-[22px] font-semibold">Carer quick updates</h2>
+        <p className="m-0 mt-1 text-[15px] text-ink-2">
+          What carers can tick at a visit. The first four are always there; add any this home needs.
+        </p>
+      </div>
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Always included">
+        {QUICK_UPDATES.map((c) => (
+          <li key={c} className="inline-flex min-h-10 items-center rounded-full bg-surface px-4 text-[15px] font-semibold text-ink-2">
+            {c}
+            {SHOPPING_CHIPS.has(c) ? <span className="ml-2 text-[13px] text-accent-ink">To buy</span> : null}
+          </li>
+        ))}
+      </ul>
+      {list.length ? (
+        <div>
+          {list.map((u) => (
+            <SettingRow
+              key={u.label}
+              title={u.label}
+              sub={[u.shopping ? "Family see it as something to buy." : null, u.tablet_line ? `${h.display_name}\u2019s screen says: \u201c${u.tablet_line}\u201d` : `Not shown on ${h.display_name}\u2019s screen.`].filter(Boolean).join(" ")}
+            >
+              <button
+                type="button"
+                className="cca-btn cca-btn--quiet"
+                aria-label={`Remove ${u.label}`}
+                onClick={() => confirm(`Remove \u201c${u.label}\u201d from the carer page?`) && void save(list.filter((x) => x.label !== u.label))}
+              >
+                <Icon name="x" />
+              </button>
+            </SettingRow>
+          ))}
+        </div>
+      ) : null}
+      {list.length < MAX_CUSTOM ? (
+        <form
+          className="flex flex-col gap-3 border-t border-line pt-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const l = label.trim().replace(/\s+/g, " ");
+            if (!l) return;
+            if (taken(l)) return setErr(`\u201c${l}\u201d is already on the list.`);
+            const ok = await save([...list, { label: l, tablet_line: line.trim() || null, shopping }]);
+            if (ok) {
+              setLabel("");
+              setLine("");
+              setShopping(false);
+            }
+          }}
+        >
+          <p className="m-0 text-[16px] font-bold">Add a quick update</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label="What the carer taps" hint="Short, like the others.">
+              <input className="cc-input" value={label} onChange={(e) => { setLabel(e.target.value); setErr(null); }} placeholder="e.g. Bed Changed" maxLength={30} required />
+            </Field>
+            <Field label={`What ${h.display_name}\u2019s screen says (optional)`} hint="Leave empty to keep it off the screen.">
+              <input className="cc-input" value={line} onChange={(e) => setLine(e.target.value)} placeholder="e.g. Fresh sheets on your bed." maxLength={80} />
+            </Field>
+          </div>
+          <SettingRow title="Something to buy" sub="Shows to the family as a reminder to pick some up, like Low on Milk.">
+            <Switch label="Something to buy" checked={shopping} onChange={setShopping} />
+          </SettingRow>
+          {err ? <Notice tone="flag">{err}</Notice> : null}
+          <button type="submit" className="cca-btn cca-btn--secondary w-fit"><Icon name="plus" /> Add update</button>
+        </form>
+      ) : (
+        <p className="m-0 text-[15px] text-ink-2">That&rsquo;s the most a carer page can hold. Remove one to add another.</p>
+      )}
     </section>
   );
 }

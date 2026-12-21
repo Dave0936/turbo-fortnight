@@ -16,14 +16,75 @@ export function useDemoRoom(): DemoRoom | null {
   return room;
 }
 
-/** Small and out of the way on the living-room screen, so a visitor can join from their phone. */
+/**
+ * Small and out of the way on the living-room screen. In a room it shows the number, so a phone
+ * can join. Not in a room, it offers to link up: a Home Screen app can't get back to the demo page.
+ */
 export function TabletRoomTag() {
   const room = useDemoRoom();
-  if (!room) return null;
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (room) {
+    return (
+      <span className="pointer-events-none absolute bottom-2 right-4 font-mono text-[15px] text-ink-2 opacity-80" aria-hidden="true">
+        Demo room {room.code}
+      </span>
+    );
+  }
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="absolute bottom-1 right-3 min-h-11 rounded-full px-4 text-[16px] font-semibold text-ink-2 underline underline-offset-4"
+      >
+        Not linked to a phone. Link it
+      </button>
+    );
+  }
   return (
-    <span className="pointer-events-none absolute bottom-2 right-4 font-mono text-[15px] text-ink-2 opacity-80" aria-hidden="true">
-      Demo room {room.code}
-    </span>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/40 p-6" role="dialog" aria-label="Link this screen to a demo room">
+      <form
+        className="flex w-full max-w-[560px] flex-col gap-4 rounded-[24px] bg-elevated p-8 text-ink shadow-xl"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!/^[0-9]{4}$/.test(code)) return setMsg("Enter the 4-digit room number from the phone.");
+          setBusy(true);
+          setMsg(null);
+          try {
+            await joinRoom(code);
+            setOpen(false);
+          } catch (err) {
+            setMsg(err instanceof Error ? err.message : "Couldn't join that room.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p className="m-0 font-display text-[30px] font-bold leading-tight">Link to a phone</p>
+        <p className="m-0 text-[19px] leading-snug text-ink-2">
+          On the phone, open the demo page and tap <b>Start a room</b>. Then enter its 4-digit number here.
+        </p>
+        <input
+          className="cc-input text-center font-mono text-[32px] tracking-[0.3em]"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+          aria-label="Room number"
+          placeholder="1234"
+          autoFocus
+        />
+        {msg ? <p className="m-0 text-[17px] font-bold text-accent-ink" role="alert">{msg}</p> : null}
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" className="cca-btn cca-btn--secondary" onClick={() => setOpen(false)}>Cancel</button>
+          <button type="submit" className="cca-btn cca-btn--primary" disabled={busy}>{busy ? "Joining…" : "Join"}</button>
+        </div>
+      </form>
+    </div>
   );
 }
 

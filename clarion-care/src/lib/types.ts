@@ -18,6 +18,16 @@ export interface AccessibilityPrefs {
   bedtime_note?: string | null;
 }
 
+/** An extra quick update the provider adds for one household, on top of the built-in four. */
+export interface CustomUpdate {
+  /** What the carer taps, e.g. "Bins Out". */
+  label: string;
+  /** What the living-room screen says, e.g. "The bins are out." Null keeps it off the screen. */
+  tablet_line: string | null;
+  /** Something to buy: shown to the family as a marigold "worth picking some up" flag. */
+  shopping: boolean;
+}
+
 export interface Organisation {
   id: string;
   name: string;
@@ -49,6 +59,8 @@ export interface Household {
   next_visit_note: string | null;
   /** The circle member who is coming next, so their photo can show. */
   next_visit_member_id: string | null;
+  /** Extra quick updates for carers. Only the provider can change these. */
+  custom_updates: CustomUpdate[];
   updated_at: string;
 }
 
@@ -146,6 +158,8 @@ export interface TabletPayload {
 export interface QrContext {
   display_name: string;
   roster: { id: string; name: string; role_label: string }[];
+  /** This household's extra quick updates (labels only). */
+  updates: { label: string; shopping: boolean }[];
 }
 
 export interface HouseholdSummary {

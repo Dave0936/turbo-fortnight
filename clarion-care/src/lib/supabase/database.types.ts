@@ -5,6 +5,7 @@ import type {
   AccessibilityPrefs,
   CircleRole,
   CriticalMed,
+  CustomUpdate,
   DisplayMode,
   OrgRole,
   OrgType,
@@ -48,6 +49,7 @@ export interface Database {
           next_visit_time: string | null;
           next_visit_note: string | null;
           next_visit_member_id: string | null;
+          custom_updates: CustomUpdate[];
           updated_at: string;
         },
         "org_id" | "slug" | "display_name"
