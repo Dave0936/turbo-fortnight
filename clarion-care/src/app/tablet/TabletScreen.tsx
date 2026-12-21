@@ -488,7 +488,8 @@ function GoodDay({ data, now, onCall, onHelp, extra, prompt }: { data: TabletPay
                 {next && nextName ? (
                   <>
                     Next: {nextName}, {dayWords(now, next.time!) ? `${dayWords(now, next.time!)} ` : ""}<span className="whitespace-nowrap">{time12(next.time!)}</span>
-                    {next.note ? <span className="font-normal text-ink-2"> · {next.note}</span> : null}
+                    {/* Bedtime already has its own line, so keep this to one line there. */}
+                    {next.note && prompt.who ? <span className="font-normal text-ink-2"> · {next.note}</span> : null}
                   </>
                 ) : (
                   "Nothing else planned today"

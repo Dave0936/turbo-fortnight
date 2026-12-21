@@ -88,7 +88,7 @@ function ScreenSettings() {
         <SettingRow title="Spoken updates" sub="A soft chime, then the screen says what's new: a carer has just been, who's coming next, or that someone has seen a help message.">
           <Switch label="Spoken updates" checked={prefs.voice_on} onChange={(v) => void setPref("voice_on", v)} />
         </SettingRow>
-        <SettingRow title="Bedtime reminder" sub="At this time the screen goes dark, chimes and says it's time for bed. It asks again after 15 and 30 minutes until it's tapped.">
+        <SettingRow title="Bedtime reminder" sub="At this time a gentle bedtime message shows on the screen with a chime and is said out loud, then once more after 15 minutes. Nothing to tap: it goes by itself after 30 minutes.">
           <Switch label="Bedtime reminder" checked={!!prefs.bedtime} onChange={(v) => void setPref("bedtime", v ? "21:30" : null)} />
         </SettingRow>
         {prefs.bedtime ? <BedtimeFields prefs={prefs} onTime={(t) => void setPref("bedtime", t)} onNote={(n) => void setPref("bedtime_note", n || null)} /> : null}

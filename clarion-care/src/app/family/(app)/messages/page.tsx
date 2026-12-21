@@ -174,7 +174,7 @@ function SendReminder() {
     >
       <h2 className="cca-group-h flex items-center gap-2"><Icon name="bell" /> Send a reminder</h2>
       <p className="m-0 text-[16px] leading-snug text-ink-2">
-        It shows on {h.display_name}&rsquo;s screen for 30 minutes with a soft chime, is read out loud, and is said once more after 10 minutes. {calls} doesn&rsquo;t need to tap anything: it shows in place of the next-visit card, then the screen goes back to normal by itself.
+        It shows on {h.display_name}&rsquo;s screen for 30 minutes with a soft chime, is read out loud, and is said once more after 10 minutes. {calls} doesn&rsquo;t need to tap anything: the next visit stays on the screen underneath it, and the screen goes back to normal by itself.
       </p>
       <fieldset className="m-0 border-0 p-0">
         <legend className="cca-label">Choose one</legend>

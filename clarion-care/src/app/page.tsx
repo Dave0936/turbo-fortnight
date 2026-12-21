@@ -137,7 +137,7 @@ export default function DemoHub() {
             </li>
             <li>Tap the Share button, then <span className="font-bold">Add to Home Screen</span>. Open Clarion Care from the home screen and it fills the whole screen.</li>
             <li>Turn the iPad sideways and stand it up. To keep it on this screen, turn on <span className="font-bold">Guided Access</span> in Settings, under Accessibility.</li>
-            <li>So the screen never goes dark, set <span className="font-bold">Auto-Lock</span> to <span className="font-bold">Never</span> in Settings, under Display &amp; Brightness, and keep the iPad plugged in.</li>
+            <li>So the screen never goes dark, set <span className="font-bold">Auto-Lock</span> to <span className="font-bold">Never</span> in Settings, under Display &amp; Brightness, and keep the iPad plugged in. If Never isn&rsquo;t offered, turn off Low Power Mode in Settings, under Battery.</li>
           </ol>
         </div>
       </section>
