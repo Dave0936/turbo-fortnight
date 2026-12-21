@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@/components/Icon";
+import { isSupabaseConfigured } from "@/lib/config";
 import { getRoom, joinRoom, leaveRoom, onRoomChange, startRoom, type DemoRoom } from "@/lib/repo/local";
 
 /** The demo room this device is in, kept up to date. Demo mode only. */
@@ -14,6 +15,16 @@ export function useDemoRoom(): DemoRoom | null {
     return onRoomChange(read);
   }, []);
   return room;
+}
+
+/**
+ * In the demo, a link to the carer check-in or the living-room screen carries this device's room,
+ * so whoever opens it (a carer's phone, the iPad) joins the same room and sees the same story.
+ */
+export function useRoomLink(url: string): string {
+  const room = useDemoRoom();
+  if (isSupabaseConfigured || !room || !url) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}room=${room.code}`;
 }
 
 /**

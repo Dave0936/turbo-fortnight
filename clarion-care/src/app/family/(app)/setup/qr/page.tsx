@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRoomLink } from "@/components/DemoRoom";
 import { Icon } from "@/components/Icon";
 import { QrCard } from "@/components/QrCard";
 import { FlowHeader } from "../../FlowHeader";
@@ -12,7 +13,7 @@ export default function QrCardPage() {
   const [origin, setOrigin] = useState("");
   const [shared, setShared] = useState<string | null>(null);
   useEffect(() => setOrigin(location.origin), []);
-  const url = `${origin}/v/${h.slug}`;
+  const url = useRoomLink(`${origin}/v/${h.slug}`);
 
   async function share() {
     const data = { title: `${h.display_name}'s visit check-in`, text: `Quick visit check-in for ${h.display_name}`, url };

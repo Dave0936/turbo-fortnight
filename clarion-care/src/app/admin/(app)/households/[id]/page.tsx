@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@/components/Icon";
+import { useRoomLink } from "@/components/DemoRoom";
 import { GrabSheetForm } from "@/components/GrabSheetForm";
 import { PhotoPicker } from "@/components/Photo";
 import { QrCard } from "@/components/QrCard";
@@ -52,7 +53,7 @@ export default function HouseholdPage({ params }: { params: Promise<{ id: string
 function Summary({ b, origin }: { b: HouseholdBundle; origin: string }) {
   const h = b.household;
   const now = useNow(30_000);
-  const tabletUrl = `${origin}/tablet?t=${h.tablet_token}`;
+  const tabletUrl = useRoomLink(`${origin}/tablet?t=${h.tablet_token}`);
   return (
     <section className="cca-card no-print flex flex-wrap items-center justify-between gap-5 p-5 sm:p-6">
       <div className="flex min-w-0 items-center gap-4">
@@ -382,8 +383,8 @@ function GrabSheet({ b }: { b: HouseholdBundle }) {
 function QrManagement({ b, origin }: { b: HouseholdBundle; origin: string }) {
   const h = b.household;
   const [rotated, setRotated] = useState(false);
-  const url = `${origin}/v/${h.slug}`;
-  const tabletUrl = `${origin}/tablet?t=${h.tablet_token}`;
+  const url = useRoomLink(`${origin}/v/${h.slug}`);
+  const tabletUrl = useRoomLink(`${origin}/tablet?t=${h.tablet_token}`);
 
   return (
     <aside className="flex min-w-0 flex-col gap-6">
