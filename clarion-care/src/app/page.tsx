@@ -73,10 +73,10 @@ export default function DemoHub() {
 
       {isSupabaseConfigured ? null : <LinkDevicesCard origin={origin} />}
 
-      <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-3">
         {LAUNCHES.map((l) => (
-          <li key={l.href} className="flex">
-            <div className="flex flex-1 flex-col gap-4 rounded-[20px] border-[1.5px] border-line bg-elevated p-5">
+          <li key={l.href} className="flex min-w-0">
+            <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-[20px] border-[1.5px] border-line bg-elevated p-5">
               <div className="flex items-start justify-between gap-3">
                 <span className="cca-tile__ico"><Icon name={l.icon} /></span>
               </div>
@@ -85,8 +85,8 @@ export default function DemoHub() {
                 <p className="m-0 mt-1 text-[14px] font-bold text-brand">{l.who}</p>
                 <p className="m-0 mt-2 text-[16px] leading-normal text-ink-2">{l.body}</p>
               </div>
-              <div className="grid grid-cols-[1fr_auto] gap-3">
-                <a className="cca-btn cca-btn--primary" href={l.href} target="_blank" rel="noopener" onClick={() => prepare(l)}>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                <a className="cca-btn cca-btn--primary min-w-0" style={{ whiteSpace: "normal" }} href={l.href} target="_blank" rel="noopener" onClick={() => prepare(l)}>
                   <Icon name="external" /> Open in new tab
                 </a>
                 <a className="cca-btn cca-btn--secondary" href={l.href} onClick={() => prepare(l)} aria-label={`Open ${l.title} here`}>
@@ -96,8 +96,8 @@ export default function DemoHub() {
             </div>
           </li>
         ))}
-        <li className="flex">
-          <div className="flex flex-1 flex-col justify-between gap-4 rounded-[20px] bg-surface p-5">
+        <li className="flex min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 rounded-[20px] bg-surface p-5">
             <div>
               <h2 className="m-0 font-display text-[21px] font-semibold">Try the live sync</h2>
               <ol className="cca-howto mt-3 list-decimal">
