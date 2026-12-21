@@ -28,6 +28,17 @@ export function londonHour(d: Date): number {
   return Number(fmt({ hour: "2-digit", hour12: false }).format(d)) % 24;
 }
 
+/** Minutes since midnight, UK time. */
+export function londonMinutes(d: Date): number {
+  const [h, m] = fmt({ hour: "2-digit", minute: "2-digit", hour12: false }).format(d).split(":").map(Number);
+  return (h % 24) * 60 + m;
+}
+
+/** "YYYY-MM-DD" for the UK day. */
+export function londonDateKey(d: Date): string {
+  return fmt({ year: "numeric", month: "2-digit", day: "2-digit" }).format(d).split("/").reverse().join("-");
+}
+
 export function partOfDay(d: Date): string {
   const h = londonHour(d);
   if (h < 5) return "Night";

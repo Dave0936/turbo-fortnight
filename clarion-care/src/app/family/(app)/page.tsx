@@ -9,7 +9,8 @@ import { getRepo } from "@/lib/repo";
 import { PersonAvatar } from "@/components/Photo";
 import { firstName, shoppingFlags, statusChips } from "@/lib/summary";
 import { isSameLondonDay, partOfDay, shortDate, time12 } from "@/lib/time";
-import type { HelpAlert, VisitLog } from "@/lib/types";
+import { reminderStatus } from "@/lib/reminders";
+import type { HelpAlert, Reminder, VisitLog } from "@/lib/types";
 import { useFamily } from "./FamilyContext";
 
 const DAY = 86_400_000;
@@ -17,7 +18,7 @@ const TOAST_MS = 8000;
 
 export default function TimelinePage() {
   const { bundle, me } = useFamily();
-  const { household: h, visits, alerts } = bundle;
+  const { household: h, visits, alerts, reminders } = bundle;
   const now = useNow(30_000);
   const [dayOffset, setDayOffset] = useState(0);
   const day = new Date(now.getTime() + dayOffset * DAY);
@@ -51,9 +52,10 @@ export default function TimelinePage() {
   const upcoming = isToday && h.next_visit_time && new Date(h.next_visit_time) > now ? h : null;
 
   // Oldest first, so the day reads top to bottom and "Upcoming" comes last.
-  const items: ({ kind: "visit"; at: string; v: VisitLog } | { kind: "help"; at: string; a: HelpAlert })[] = [
+  const items: ({ kind: "visit"; at: string; v: VisitLog } | { kind: "help"; at: string; a: HelpAlert } | { kind: "reminder"; at: string; r: Reminder })[] = [
     ...dayVisits.map((v) => ({ kind: "visit" as const, at: v.logged_at, v })),
     ...dayAlerts.map((a) => ({ kind: "help" as const, at: a.raised_at, a })),
+    ...reminders.filter((r) => isSameLondonDay(r.sent_at, day)).map((r) => ({ kind: "reminder" as const, at: r.sent_at, r })),
   ].sort((x, y) => x.at.localeCompare(y.at));
 
   return (
@@ -99,6 +101,11 @@ export default function TimelinePage() {
       </header>
       <main className="px-4 pt-5">
         <div className="-mt-3 mb-4 flex justify-center"><DemoBadge /></div>
+        {isToday ? (
+          <Link href="/family/messages#remind" className="cca-btn cca-btn--secondary cca-btn--block mb-5 no-underline">
+            <Icon name="bell" /> Send {calls} a reminder
+          </Link>
+        ) : null}
         {items.length === 0 && !upcoming ? (
           <p className="m-0 rounded-[18px] border-[1.5px] border-line bg-elevated px-5 py-6 text-center text-[17px] text-ink-2">
             {isToday ? "No visits logged yet today." : "No visits were logged this day."}
@@ -113,7 +120,13 @@ export default function TimelinePage() {
           <ol className="relative m-0 flex list-none flex-col gap-5 p-0">
             {items.map((it, i) => (
               <Row key={it.kind + it.at} dot="done" last={i === items.length - 1 && !upcoming}>
-                {it.kind === "visit" ? <VisitCard v={it.v} photo={memberPhoto(it.v.visitor_member_id)} /> : <HelpCard a={it.a} />}
+                {it.kind === "visit" ? (
+                  <VisitCard v={it.v} photo={memberPhoto(it.v.visitor_member_id)} />
+                ) : it.kind === "help" ? (
+                  <HelpCard a={it.a} />
+                ) : (
+                  <ReminderCard r={it.r} now={now} calls={calls} />
+                )}
               </Row>
             ))}
             {upcoming ? (
@@ -172,6 +185,24 @@ function VisitCard({ v, photo }: { v: VisitLog; photo: string | null }) {
         </p>
       ))}
       {v.note ? <p className="m-0 mt-4 text-[17px] italic leading-relaxed">&ldquo;{v.note}&rdquo;</p> : null}
+    </article>
+  );
+}
+
+function ReminderCard({ r, now, calls }: { r: Reminder; now: Date; calls: string }) {
+  const st = reminderStatus(r, now, calls);
+  return (
+    <article className="rounded-[20px] border-[1.5px] border-line bg-elevated p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-mono text-[22px] font-medium text-brand">{time12(r.sent_at)}</span>
+        <span className="text-brand" aria-hidden="true"><Icon name="bell" /></span>
+      </div>
+      <h2 className="m-0 mt-2 font-display text-[21px] font-bold leading-tight">Reminder from {r.sent_by}</h2>
+      <p className="m-0 mt-1 text-[17px] leading-snug">&ldquo;{r.message}&rdquo;</p>
+      <p className={`m-0 mt-3 flex items-center gap-1 text-[16px] font-semibold ${st.done ? "text-brand" : "text-ink-2"}`}>
+        {st.done ? <Icon name="check" size={20} /> : null}
+        {st.text}
+      </p>
     </article>
   );
 }

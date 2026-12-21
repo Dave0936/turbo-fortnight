@@ -85,9 +85,13 @@ function ScreenSettings() {
         <SettingRow title="High contrast" sub="Bright yellow on dark with bolder outlines. Tough Day is always high contrast.">
           <Switch label="High contrast living-room screen" checked={!!prefs.high_contrast} onChange={(v) => void setPref("high_contrast", v)} />
         </SettingRow>
-        <SettingRow title="Voice announcements" sub="Reads new updates aloud on the screen.">
-          <Switch label="Voice announcements" checked={prefs.voice_on} onChange={(v) => void setPref("voice_on", v)} />
+        <SettingRow title="Spoken updates" sub="A soft chime, then the screen says what's new: a carer has just been, who's coming next, or that someone has seen a help message.">
+          <Switch label="Spoken updates" checked={prefs.voice_on} onChange={(v) => void setPref("voice_on", v)} />
         </SettingRow>
+        <SettingRow title="Bedtime reminder" sub="At this time the screen goes dark, chimes and says it's time for bed. It asks again after 15 and 30 minutes until it's tapped.">
+          <Switch label="Bedtime reminder" checked={!!prefs.bedtime} onChange={(v) => void setPref("bedtime", v ? "21:30" : null)} />
+        </SettingRow>
+        {prefs.bedtime ? <BedtimeFields prefs={prefs} onTime={(t) => void setPref("bedtime", t)} onNote={(n) => void setPref("bedtime_note", n || null)} /> : null}
         <div className="cca-setting flex-col items-stretch">
           <div className="cca-setting__txt">
             <p className="cca-setting__t">One-handed buttons</p>
@@ -107,6 +111,36 @@ function ScreenSettings() {
       </div>
       {err ? <p role="alert" className="m-0 text-[15px] font-bold text-accent-ink">{err}</p> : null}
     </section>
+  );
+}
+
+function BedtimeFields({ prefs, onTime, onNote }: { prefs: AccessibilityPrefs; onTime: (t: string) => void; onNote: (n: string) => void }) {
+  const [note, setNote] = useState(prefs.bedtime_note ?? "");
+  useEffect(() => setNote(prefs.bedtime_note ?? ""), [prefs.bedtime_note]);
+  return (
+    <div className="flex flex-col gap-3 border-b border-line pb-4">
+      <label className="flex flex-col gap-1">
+        <span className="text-[16px] font-bold">Time</span>
+        <input
+          type="time"
+          className="cc-input w-40"
+          value={prefs.bedtime ?? "21:30"}
+          onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && onTime(e.target.value)}
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[16px] font-bold">Something to add (optional)</span>
+        <input
+          className="cc-input"
+          value={note}
+          maxLength={140}
+          placeholder="Lock the back door and take a glass of water up."
+          onChange={(e) => setNote(e.target.value)}
+          onBlur={() => note !== (prefs.bedtime_note ?? "") && onNote(note.trim())}
+        />
+        <span className="text-[15px] text-ink-2">Said after &ldquo;Time to start getting ready for bed.&rdquo;</span>
+      </label>
+    </div>
   );
 }
 

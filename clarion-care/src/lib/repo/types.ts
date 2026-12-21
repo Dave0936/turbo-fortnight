@@ -52,6 +52,8 @@ export interface Repo {
   submitQrVisit(input: SubmitVisitInput): Promise<SubmitResult>;
   /** "I Need Help" from the tablet. Tells the Care Circle and the provider. */
   raiseHelp(key: string): Promise<boolean>;
+  /** The person tapped "Okay" on a reminder. */
+  reminderSeen(key: string, reminderId: string): Promise<void>;
 
   /** Family Care Circle: the household the signed-in person belongs to. */
   getMyHousehold(): Promise<{ bundle: HouseholdBundle; me: CircleMember | null } | null>;
@@ -60,6 +62,8 @@ export interface Repo {
   subscribeHousehold(householdId: string, onChange: () => void): () => void;
   updateHousehold(id: string, patch: HouseholdPatch): Promise<void>;
   acknowledgeHelp(alertId: string): Promise<void>;
+  /** Puts a reminder on the living-room screen, with a chime and the words read aloud. */
+  sendReminder(householdId: string, message: string): Promise<void>;
   /** Creates or updates the Emergency Grab-Sheet. The provider and the Welfare PoA admin can do this. */
   saveSheet(householdId: string, patch: SheetPatch): Promise<void>;
   rotateQr(householdId: string): Promise<string>;

@@ -18,7 +18,7 @@ function load(): DemoDb {
     if (raw) {
       const db = JSON.parse(raw) as DemoDb;
       // A fresh story each UK day, so nobody opens the demo to an empty day.
-      if (db.version === 6 && isSameLondonDay(db.seeded_at, new Date())) return db;
+      if (db.version === 7 && isSameLondonDay(db.seeded_at, new Date())) return db;
     }
   } catch {
     /* fall through to a fresh seed */
@@ -31,7 +31,7 @@ function load(): DemoDb {
 }
 
 const freshDay = (d: DemoDb) => {
-  if (d.version !== 6 || !isSameLondonDay(d.seeded_at, new Date())) Object.assign(d, buildDemoDb());
+  if (d.version !== 7 || !isSameLondonDay(d.seeded_at, new Date())) Object.assign(d, buildDemoDb());
 };
 
 let channel: BroadcastChannel | null = null;
@@ -214,6 +214,9 @@ function bundleFor(db: DemoDb, householdId: string): HouseholdBundle | null {
     alerts: db.help_alerts
       .filter((a) => a.household_id === householdId && Date.parse(a.raised_at) > demoNow(db) - 86_400_000)
       .sort((a, b) => b.raised_at.localeCompare(a.raised_at)),
+    reminders: (db.reminders ?? [])
+      .filter((r) => r.household_id === householdId && Date.parse(r.sent_at) > demoNow(db) - 86_400_000)
+      .sort((a, b) => b.sent_at.localeCompare(a.sent_at)),
   };
 }
 
@@ -258,6 +261,12 @@ export function createLocalRepo(): Repo {
             .filter((x) => x.household_id === h.id && Date.parse(x.raised_at) > demoNow(db) - 30 * 60_000)
             .sort((x, y) => y.raised_at.localeCompare(x.raised_at))[0];
           return a ? { raised_at: a.raised_at, acknowledged_by: a.acknowledged_by } : null;
+        })(),
+        reminder: (() => {
+          const r = db.reminders
+            .filter((x) => x.household_id === h.id && !x.seen_at && Date.parse(x.sent_at) > demoNow(db) - 2 * 60 * 60_000)
+            .sort((x, y) => y.sent_at.localeCompare(x.sent_at))[0];
+          return r ? { id: r.id, message: r.message, sent_by: r.sent_by, sent_at: r.sent_at } : null;
         })(),
       };
       return later(payload);
@@ -344,6 +353,22 @@ export function createLocalRepo(): Repo {
             ...patch,
             updated_at: now,
           });
+      });
+    },
+
+    async sendReminder(householdId, message) {
+      const text = message.trim().slice(0, 140);
+      if (!text) return;
+      save((db) => {
+        const me = db.circle_members.find((m) => m.id === DEMO_FAMILY_MEMBER_ID);
+        db.reminders.push({ id: uuid(), household_id: householdId, message: text, sent_by: me?.name ?? "The care team", sent_at: new Date(demoNow(db)).toISOString(), seen_at: null });
+      });
+    },
+
+    async reminderSeen(_key, id) {
+      save((db) => {
+        const r = db.reminders.find((x) => x.id === id);
+        if (r && !r.seen_at) r.seen_at = new Date(demoNow(db)).toISOString();
       });
     },
 

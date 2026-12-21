@@ -9,9 +9,9 @@ import { Avatar, ReleaseButton } from "@/components/ui";
 import { DEMO_SLUG, isSupabaseConfigured } from "@/lib/config";
 import { getRepo } from "@/lib/repo";
 import { useLive, useMounted, useNow } from "@/lib/hooks";
-import { speak } from "@/lib/speech";
+import { announce, soundUnlocked, speak, unlockSound } from "@/lib/speech";
 import { firstName } from "@/lib/summary";
-import { dayAnchor, isSameLondonDay, time12, untilText, dayWords } from "@/lib/time";
+import { dayAnchor, isSameLondonDay, londonDateKey, londonMinutes, time12, untilText, dayWords } from "@/lib/time";
 import type { TabletPayload } from "@/lib/types";
 
 const TOKEN_KEY = "clarion-tablet-token";
@@ -85,17 +85,22 @@ export function TabletScreen() {
   const remoteVoice = data?.accessibility_prefs.voice_on;
   useEffect(() => setVoiceOverride(null), [remoteVoice]);
 
-  // Announce changes out loud when Voice On is set.
   const lastSpoken = useRef<string>("");
-  useEffect(() => {
-    if (!data || !voiceOn) return;
-    const line = announcement(data, now);
-    if (line && line !== lastSpoken.current) {
-      lastSpoken.current = line;
-      speak(line);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data?.display_mode, data?.latest_visit?.logged_at, data?.next_visit?.time, voiceOn]);
+  const sound = useSoundUnlock();
+  useSpokenUpdates(key ?? null, data ?? null, now, voiceOn && sound);
+  const reminder = data?.reminder ?? null;
+  const [reminderDone, setReminderDone] = useState<string | null>(null);
+  const showReminder = !!reminder && reminder.id !== reminderDone;
+  // A reminder someone has just sent comes first; the bedtime prompt waits behind it.
+  const bedtime = useBedtime(key ?? null, data ?? null, now, sound && !showReminder);
+  useRepeatAnnounce(
+    showReminder && reminder ? `reminder:${reminder.id}` : null,
+    reminder ? Date.parse(reminder.sent_at) : 0,
+    now,
+    sound,
+    () => (data && reminder ? `${data.display_name}, here's a message from ${reminder.sent_by}. ${sentence(reminder.message)}` : ""),
+    [0, 10, 20],
+  );
 
   if (!mounted || key === undefined || (data === undefined && !error)) {
     return <div className="cc-tablet bg-canvas" aria-busy="true" />;
@@ -116,12 +121,47 @@ export function TabletScreen() {
     setHelpDismissed(null);
     setHelpShownFor(new Date().toISOString());
     if (key) await getRepo().raiseHelp(key).catch(() => false);
-    if (voiceOn) speak("Your message has been sent to your family's app. If it's an emergency, ring 999.");
+    if (voiceOn && sound) speak("Your message has gone to your family's app. If it's an emergency, ring 999.");
   }
 
+  const soundBtn = sound ? null : <SoundPrompt />;
+  const soundBtnShort = sound ? null : <SoundPrompt short />;
+  const showRem = showReminder && !showHelp && !calling;
+  const showBed = bedtime.show && !showRem && !showHelp && !calling;
+
   return (
-    <main className="cc-tablet" data-mode={tough && !showHelp ? "tough-day" : undefined} data-theme={!tough && prefs.high_contrast ? "high-contrast" : undefined}>
-      {showHelp ? (
+    <main
+      className="cc-tablet"
+      data-mode={(tough || showBed || showRem) && !showHelp ? "tough-day" : undefined}
+      data-theme={!tough && !showBed && !showRem && prefs.high_contrast ? "high-contrast" : undefined}
+    >
+      {showRem && reminder ? (
+        <PromptScreen
+          data={data}
+          now={now}
+          title={sentence(reminder.message)}
+          sub={`From ${reminder.sent_by} at ${time12(reminder.sent_at)}`}
+          bed={/\bbed/i.test(reminder.message)}
+          button="Okay"
+          extra={soundBtnShort}
+          onDone={() => {
+            setReminderDone(reminder.id);
+            if (key) void getRepo().reminderSeen(key, reminder.id).catch(() => {});
+            if (sound) speak(`Thank you. I've let ${reminder.sent_by} know.`);
+          }}
+        />
+      ) : showBed ? (
+        <PromptScreen
+          data={data}
+          now={now}
+          title={`Time for bed, ${data.display_name}`}
+          sub={data.accessibility_prefs.bedtime_note?.trim() || "Time to start getting ready for bed."}
+          bed
+          button="Okay, goodnight"
+          extra={soundBtnShort}
+          onDone={bedtime.done}
+        />
+      ) : showHelp ? (
         <HelpScreen
           data={data}
           now={now}
@@ -140,17 +180,205 @@ export function TabletScreen() {
           onVoice={(v) => {
             setVoiceOverride(v);
             if (v) {
+              unlockSound();
               lastSpoken.current = announcement(data, now);
               speak(lastSpoken.current);
             } else window.speechSynthesis?.cancel();
           }}
           onCall={() => setCalling(true)}
+          extra={soundBtnShort}
         />
       ) : (
-        <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} />
+        <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} extra={soundBtn} />
       )}
       {isSupabaseConfigured ? null : <TabletRoomTag />}
     </main>
+  );
+}
+
+/** Sound is only allowed after the screen has been touched, so listen for the first touch. */
+function useSoundUnlock(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (soundUnlocked()) return setOn(true);
+    const go = (e: Event) => {
+      if (!unlockSound()) return;
+      // Confirm out loud only when the "turn on sound" button itself was pressed.
+      if ((e.target as Element | null)?.closest?.("[data-sound-prompt]")) speak("Sound is on. New updates will be read out.");
+      setOn(true);
+    };
+    const evs = ["pointerup", "touchend", "click", "keydown"] as const;
+    evs.forEach((e) => window.addEventListener(e, go, { capture: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, go, { capture: true }));
+  }, []);
+  return on;
+}
+
+type Said = { visit?: string; next?: string; soon?: string; help?: string };
+
+/**
+ * A gentle chime and a spoken line when something new happens: a carer has just been,
+ * the next visit has changed or is 15 minutes away, or someone has seen a help message.
+ * What has been said is remembered on the tablet, so a reload never repeats old news.
+ */
+function useSpokenUpdates(key: string | null, data: TabletPayload | null, now: Date, canSpeak: boolean) {
+  const minute = Math.floor(now.getTime() / 60_000);
+  useEffect(() => {
+    if (!key || !data || now.getTime() === 0) return;
+    const store = `clarion-said:${key}`;
+    let said: Said | null = null;
+    try {
+      said = JSON.parse(localStorage.getItem(store) ?? "null") as Said | null;
+    } catch {
+      /* start afresh */
+    }
+    const fresh: Said = {
+      visit: data.latest_visit?.logged_at,
+      next: data.next_visit?.time ?? undefined,
+      help: data.help?.acknowledged_by ? data.help.raised_at : undefined,
+    };
+    if (!said) {
+      // First time on this tablet: start from what is already on screen.
+      localStorage.setItem(store, JSON.stringify(fresh));
+      return;
+    }
+    const lines: string[] = [];
+    const v = data.latest_visit;
+    if (v && v.logged_at !== said.visit) {
+      if (now.getTime() - Date.parse(v.logged_at) < 60 * 60_000) lines.push(`${v.visitor_name} has just visited. ${v.summary}`);
+    }
+    const n = data.next_visit;
+    const who = n ? firstName(n.label) : null;
+    const nextAt = n?.time ? Date.parse(n.time) : null;
+    if (who && n?.time && nextAt && nextAt > now.getTime()) {
+      const mins = Math.round((nextAt - now.getTime()) / 60_000);
+      if (n.time !== said.next && mins > 15) {
+        const day = dayWords(now, n.time);
+        lines.push(`${who} is visiting ${day ? `${day} ` : ""}at ${time12(n.time)}.`);
+      } else if (mins <= 15 && said.soon !== n.time) {
+        lines.push(`${who} will be here in about ${mins <= 2 ? "a minute or two" : `${mins} minutes`}.`);
+      }
+    }
+    if (data.help?.acknowledged_by && fresh.help !== said.help) {
+      lines.push(`${data.help.acknowledged_by} has seen your message and is sorting it out.`);
+    }
+    const soon = nextAt && nextAt > now.getTime() && nextAt - now.getTime() <= 15 * 60_000 ? n!.time! : said.soon;
+    localStorage.setItem(store, JSON.stringify({ ...fresh, soon }));
+    if (lines.length && canSpeak) announce(lines.join(" "));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, data?.latest_visit?.logged_at, data?.next_visit?.time, data?.help?.acknowledged_by, minute]);
+}
+
+const BED_WINDOW_MIN = 120;
+const BED_REPEATS = [0, 15, 30];
+
+/**
+ * The bedtime reminder. From the set time, the screen turns calm and dark with a big
+ * "Time for bed" message, chimes and says it aloud, and asks again after 15 and 30 minutes
+ * until it is tapped. It goes away by itself after two hours.
+ */
+function useBedtime(key: string | null, data: TabletPayload | null, now: Date, canSpeak: boolean) {
+  const bedtime = data?.accessibility_prefs.bedtime;
+  const m = bedtime ? /^(\d{1,2}):(\d{2})$/.exec(bedtime) : null;
+  const start = m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  const since = start === null || now.getTime() === 0 ? null : (londonMinutes(now) - start + 1440) % 1440;
+  const active = since !== null && since < BED_WINDOW_MIN;
+  const day = active ? londonDateKey(new Date(now.getTime() - since! * 60_000)) : null;
+  const ackKey = `clarion-bedtime:${key}`;
+  const [acked, setAcked] = useState<string | null>(null);
+  useEffect(() => setAcked(localStorage.getItem(ackKey)), [ackKey]);
+  const show = active && acked !== day;
+
+  useRepeatAnnounce(show && day ? `bedtime:${day}` : null, now.getTime() - (since ?? 0) * 60_000, now, canSpeak, () => (data ? bedtimeLine(data, now) : ""), BED_REPEATS);
+
+  return {
+    show,
+    done: () => {
+      if (!day) return;
+      localStorage.setItem(ackKey, day);
+      setAcked(day);
+      if (canSpeak && data) speak(`Goodnight, ${data.display_name}. Sleep well.`);
+    },
+  };
+}
+
+/**
+ * Says a prompt with the chime when it appears, then again at each repeat (minutes after `startMs`)
+ * while it's still on screen. Remembered on the tablet, so a reload doesn't say it twice.
+ */
+function useRepeatAnnounce(tag: string | null, startMs: number, now: Date, canSpeak: boolean, line: () => string, repeats: number[]) {
+  const since = (now.getTime() - startMs) / 60_000;
+  // Each repeat has ten minutes to be said, so a screen that wakes late still asks once.
+  const slot = tag ? repeats.findIndex((r) => since >= r - 1 && since < r + 10) : -1;
+  useEffect(() => {
+    if (!tag || !canSpeak || slot < 0 || now.getTime() === 0) return;
+    const store = `clarion-prompt-said:${tag}`;
+    const mark = String(slot);
+    if (localStorage.getItem(store) === mark) return;
+    const text = line();
+    if (!text) return;
+    localStorage.setItem(store, mark);
+    announce(text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tag, canSpeak, slot]);
+}
+
+function sentence(t: string): string {
+  const s = t.trim();
+  return /[.!?]$/.test(s) ? s : `${s}.`;
+}
+
+function bedtimeLine(d: TabletPayload, now: Date): string {
+  const note = d.accessibility_prefs.bedtime_note?.trim();
+  return `It's ${time12(now)}, ${d.display_name}. Time to start getting ready for bed.` + (note ? ` ${note.replace(/([^.!?])$/, "$1.")}` : "");
+}
+
+function Moon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" />
+    </svg>
+  );
+}
+
+function PromptScreen({ data, now, title, sub, bed, button, onDone, extra }: { data: TabletPayload; now: Date; title: string; sub: string; bed?: boolean; button: string; onDone: () => void; extra?: React.ReactNode }) {
+  return (
+    <div className="cca-lr cc-fade items-center">
+      <div className="flex w-full items-center justify-between gap-6">
+        <span className="cca-lr__clock whitespace-nowrap text-brand">{time12(now)}</span>
+        {extra}
+        <span className="text-brand">{bed ? <Moon size={72} /> : <Icon name="bell" size={72} />}</span>
+      </div>
+      <section
+        className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[4vh] rounded-[28px] border-[4px] border-brand bg-elevated px-[5%] py-[4vh] text-center"
+        role="status"
+      >
+        <p className="m-0 font-display text-[clamp(48px,9vh,80px)] font-bold leading-[1.1] text-brand">{title}</p>
+        <p className="m-0 text-[clamp(30px,5vh,46px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>{sub}</p>
+        <ReleaseButton
+          className="flex w-full items-center justify-center rounded-[20px] bg-brand font-bold text-on-brand"
+          tremor={data.accessibility_prefs.tremor_debounce}
+          onActivate={onDone}
+          style={{ minHeight: "clamp(96px, 14vh, 128px)", fontSize: "clamp(32px, 5vh, 46px)" }}
+        >
+          {button}
+        </ReleaseButton>
+      </section>
+    </div>
+  );
+}
+
+/** Shown in the header until the screen is first touched, because tablets keep sound off until then. */
+function SoundPrompt({ short }: { short?: boolean }) {
+  return (
+    <button
+      type="button"
+      data-sound-prompt=""
+      className="flex min-h-14 flex-none items-center gap-3 whitespace-nowrap rounded-full px-6 text-[22px] font-bold"
+      style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", boxShadow: "inset 0 0 0 3px var(--border-strong)" }}
+    >
+      <Icon name="speaker" size={32} /> {short ? "Turn on sound" : "Tap here to turn on sound"}
+    </button>
   );
 }
 
@@ -198,7 +426,7 @@ function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "pl
   );
 }
 
-function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date; onCall: () => void; onHelp: () => void }) {
+function GoodDay({ data, now, onCall, onHelp, extra }: { data: TabletPayload; now: Date; onCall: () => void; onHelp: () => void; extra?: React.ReactNode }) {
   const prefs = data.accessibility_prefs;
   const visit = data.latest_visit && isSameLondonDay(data.latest_visit.logged_at, now) ? data.latest_visit : null;
   const next = data.next_visit?.time && new Date(data.next_visit.time) > now ? data.next_visit : null;
@@ -225,7 +453,10 @@ function GoodDay({ data, now, onCall, onHelp }: { data: TabletPayload; now: Date
           <h1 className="cca-lr__day">{dayAnchor(now)}</h1>
           <span className="block"><Logo height={40} variant={prefs.high_contrast ? "tough" : "default"} /></span>
         </div>
-        <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
+        <div className="flex flex-col items-end gap-3">
+          <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
+          {extra}
+        </div>
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-2" style={{ gap }}>
@@ -279,12 +510,14 @@ function ToughDay({
   voiceOn,
   onVoice,
   onCall,
+  extra,
 }: {
   data: TabletPayload;
   now: Date;
   voiceOn: boolean;
   onVoice: (v: boolean) => void;
   onCall: () => void;
+  extra?: React.ReactNode;
 }) {
   const prefs = data.accessibility_prefs;
   const next = data.next_visit;
@@ -297,6 +530,7 @@ function ToughDay({
       <div className="flex w-full items-center justify-between gap-6">
         {/* Same size as Good Day, in bright yellow: the time is the first thing to read from across the room. */}
         <span className="cca-lr__clock whitespace-nowrap text-brand">{time12(now)}</span>
+        {extra}
         <button
           type="button"
           aria-pressed={voiceOn}

@@ -7,11 +7,12 @@ import type {
   Household,
   OrgMember,
   Organisation,
+  Reminder,
   VisitLog,
 } from "./types";
 
 export interface DemoDb {
-  version: 6;
+  version: 7;
   /** When this story was built. A new story is built each UK day. */
   seeded_at: string;
   /** Always 0: the demo runs on real UK time. Kept so older code paths still read a number. */
@@ -23,6 +24,7 @@ export interface DemoDb {
   visit_logs: VisitLog[];
   emergency_sheets: EmergencySheet[];
   help_alerts: HelpAlert[];
+  reminders: Reminder[];
 }
 
 export const DEMO_ORG_ID = "0f0a0000-0000-4000-8000-000000000001";
@@ -77,9 +79,10 @@ export function buildDemoDb(now = new Date()): DemoDb {
   const H3 = "0f0a0000-0000-4000-8000-0000000000a3";
 
   return {
-    version: 6,
+    version: 7,
     seeded_at: now.toISOString(),
     help_alerts: [],
+    reminders: [],
     clock_offset_ms: 0,
     organisations: [{ id: DEMO_ORG_ID, name: "Forth Valley Care", type: "provider", created_at: created }],
     org_members: [
@@ -96,7 +99,7 @@ export function buildDemoDb(now = new Date()): DemoDb {
         age: 82,
         display_mode: "good_day",
         qr_active: true,
-        accessibility_prefs: { tremor_debounce: true, one_handed_dock: "none", voice_on: false },
+        accessibility_prefs: { tremor_debounce: true, one_handed_dock: "none", voice_on: true, bedtime: "21:30", bedtime_note: "Lock the back door and take a glass of water up with you." },
         next_visit_label: "David",
         next_visit_time: iso(next),
         next_visit_note: nextNote,

@@ -100,6 +100,10 @@ export interface Database {
         { id: string; household_id: string; raised_at: string; acknowledged_at: string | null; acknowledged_by: string | null },
         "household_id"
       >;
+      reminders: Table<
+        { id: string; household_id: string; message: string; sent_by: string; sent_at: string; seen_at: string | null },
+        "household_id" | "message"
+      >;
     };
     Views: Record<never, never>;
     Functions: {
@@ -111,6 +115,8 @@ export interface Database {
       get_tablet_display: { Args: { p_token: string }; Returns: TabletPayloadRow | null };
       raise_help_alert: { Args: { p_token: string }; Returns: { ok: boolean } };
       acknowledge_help_alert: { Args: { p_id: string }; Returns: undefined };
+      send_reminder: { Args: { p_household: string; p_message: string }; Returns: string };
+      reminder_seen: { Args: { p_token: string; p_id: string }; Returns: undefined };
       claim_my_memberships: { Args: Record<string, never>; Returns: number };
       rotate_qr_slug: { Args: { p_household_id: string }; Returns: string };
       create_household: { Args: { p_org_id: string; p: Record<string, unknown> }; Returns: string };

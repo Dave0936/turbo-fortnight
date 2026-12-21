@@ -6,12 +6,15 @@ import { PersonAvatar } from "@/components/Photo";
 import { Field, Notice } from "@/components/ui";
 import { getRepo } from "@/lib/repo";
 import { firstName } from "@/lib/summary";
-import { fromLocalInputValue, time12, toLocalInputValue } from "@/lib/time";
+import { useNow } from "@/lib/hooks";
+import { fromLocalInputValue, isSameLondonDay, time12, toLocalInputValue } from "@/lib/time";
+import { reminderStatus } from "@/lib/reminders";
+import type { Reminder } from "@/lib/types";
 import { useFamily } from "../FamilyContext";
 
 /** A message to the living-room screen: who is coming next, when, and a friendly line. */
 export default function MessagesPage() {
-  const { bundle, isPoa } = useFamily();
+  const { bundle, isPoa, me } = useFamily();
   const h = bundle.household;
   const [label, setLabel] = useState(h.next_visit_label ?? "");
   const [memberId, setMemberId] = useState<string | null>(h.next_visit_member_id);
@@ -36,10 +39,12 @@ export default function MessagesPage() {
     <>
       <header className="px-5 pb-2 pt-8">
         <h1 className="m-0 font-display text-[30px] font-bold leading-tight">Messages</h1>
-        <p className="m-0 mt-1 text-[16px] text-ink-2">Tell {h.display_name} who is coming next. It shows on the living-room screen straight away.</p>
+        <p className="m-0 mt-1 text-[16px] text-ink-2">Send {me?.calls_them || h.display_name} a reminder, or say who is coming next. Both show on the living-room screen straight away.</p>
       </header>
 
       <main className="flex flex-col gap-6 px-5 pt-4">
+        <SendReminder />
+
         <section aria-label="How it looks on the screen" className="relative flex flex-col items-center gap-2 rounded-[20px] border-[3px] border-upcoming bg-accent-tint px-5 py-6 text-center">
           <span className="absolute left-4 top-4 text-upcoming" aria-hidden="true"><Icon name="clock" size={28} /></span>
           <PersonAvatar name={name ?? "?"} avatarUrl={chosen?.avatar_url} size={72} style={{ background: "var(--bg-elevated)" }} />
@@ -124,5 +129,91 @@ export default function MessagesPage() {
         </form>
       </main>
     </>
+  );
+}
+
+const PRESETS = [
+  "Time to start getting ready for bed.",
+  "Time for a drink of water.",
+  "Time for something to eat.",
+  "Remember to lock the back door.",
+];
+
+/** A reminder that pops up on the living-room screen with a soft chime and is read aloud. */
+function SendReminder() {
+  const { bundle, me } = useFamily();
+  const h = bundle.household;
+  const calls = me?.calls_them || h.display_name;
+  const now = useNow(30_000);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [justSent, setJustSent] = useState(false);
+  const today = bundle.reminders.filter((r) => now.getTime() > 0 && isSameLondonDay(r.sent_at, now)).slice(0, 5);
+
+  return (
+    <form
+      id="remind"
+      className="cca-card flex flex-col gap-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        setBusy(true);
+        setErr(null);
+        try {
+          await getRepo().sendReminder(h.id, text.trim());
+          setText("");
+          setJustSent(true);
+          setTimeout(() => setJustSent(false), 3000);
+        } catch (e2) {
+          setErr(e2 instanceof Error ? e2.message : "Couldn't send the reminder.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2 className="cca-group-h flex items-center gap-2"><Icon name="bell" /> Send a reminder</h2>
+      <p className="m-0 text-[16px] leading-snug text-ink-2">
+        It pops up on {h.display_name}&rsquo;s screen with a soft chime and is read out loud. If it isn&rsquo;t tapped, the screen asks again after 10 and 20 minutes. You&rsquo;ll see here when {calls} taps Okay.
+      </p>
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="cca-label">Choose one</legend>
+        <div className="flex flex-wrap gap-2">
+          {PRESETS.map((p) => (
+            <button key={p} type="button" className="cca-chip text-left" style={{ whiteSpace: "normal" }} aria-pressed={text === p} onClick={() => setText(text === p ? "" : p)}>
+              {p}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <Field label="Or write your own">
+        <input className="cc-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={140} placeholder={`Night night ${calls}, speak tomorrow.`} />
+      </Field>
+      {err ? <Notice tone="flag">{err}</Notice> : null}
+      <button type="submit" className="cca-btn cca-btn--primary cca-btn--block" disabled={busy || !text.trim()}>
+        {justSent ? <><Icon name="check" /> Sent to the screen</> : busy ? "Sending…" : "Send to the screen"}
+      </button>
+      {today.length ? (
+        <div>
+          <p className="cca-label m-0">Today</p>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {today.map((r) => <ReminderLine key={r.id} r={r} now={now} calls={calls} />)}
+          </ul>
+        </div>
+      ) : null}
+    </form>
+  );
+}
+
+function ReminderLine({ r, now, calls }: { r: Reminder; now: Date; calls: string }) {
+  const st = reminderStatus(r, now, calls);
+  return (
+    <li className="rounded-[14px] border-[1.5px] border-line bg-elevated px-4 py-3">
+      <p className="m-0 text-[16px] font-bold leading-snug">&ldquo;{r.message}&rdquo;</p>
+      <p className="m-0 mt-1 flex items-center gap-1 text-[15px] text-ink-2">
+        {st.done ? <span className="text-brand"><Icon name="check" size={18} /></span> : null}
+        Sent {time12(r.sent_at)} by {r.sent_by}. {st.text}.
+      </p>
+    </li>
   );
 }

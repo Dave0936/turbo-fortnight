@@ -26,16 +26,17 @@ export function createSupabaseRepo(): Repo {
 
   async function bundle(id: string): Promise<HouseholdBundle | null> {
     const since = new Date(Date.now() - 86_400_000).toISOString();
-    const [h, m, v, s, a] = await Promise.all([
+    const [h, m, v, s, a, r] = await Promise.all([
       sb.from("households").select("*").eq("id", id).maybeSingle(),
       sb.from("circle_members").select("*").eq("household_id", id).order("role"),
       sb.from("visit_logs").select("*").eq("household_id", id).order("logged_at", { ascending: false }).limit(50),
       sb.from("emergency_sheets").select("*").eq("household_id", id).maybeSingle(),
       sb.from("help_alerts").select("*").eq("household_id", id).gt("raised_at", since).order("raised_at", { ascending: false }),
+      sb.from("reminders").select("*").eq("household_id", id).gt("sent_at", since).order("sent_at", { ascending: false }),
     ]);
     const household = check(h);
     if (!household) return null;
-    return { household, members: check(m) ?? [], visits: check(v) ?? [], sheet: check(s), alerts: check(a) ?? [] };
+    return { household, members: check(m) ?? [], visits: check(v) ?? [], sheet: check(s), alerts: check(a) ?? [], reminders: check(r) ?? [] };
   }
 
   /** One channel per subscription; Realtime postgres_changes respects RLS for the signed-in user. */
@@ -105,6 +106,10 @@ export function createSupabaseRepo(): Repo {
       return !!res?.ok;
     },
 
+    async reminderSeen(token, id) {
+      check(await sb.rpc("reminder_seen", { p_token: token, p_id: id }));
+    },
+
     async getMyHousehold() {
       const uid = await userId();
       if (!uid) return null;
@@ -131,6 +136,7 @@ export function createSupabaseRepo(): Repo {
           { table: "circle_members", filter: `household_id=eq.${id}` },
           { table: "emergency_sheets", filter: `household_id=eq.${id}` },
           { table: "help_alerts", filter: `household_id=eq.${id}` },
+          { table: "reminders", filter: `household_id=eq.${id}` },
         ],
         onChange,
       );
@@ -142,6 +148,10 @@ export function createSupabaseRepo(): Repo {
 
     async saveSheet(householdId, patch) {
       check(await sb.from("emergency_sheets").upsert({ household_id: householdId, ...patch }, { onConflict: "household_id" }));
+    },
+
+    async sendReminder(householdId, message) {
+      check(await sb.rpc("send_reminder", { p_household: householdId, p_message: message }));
     },
 
     async acknowledgeHelp(alertId) {

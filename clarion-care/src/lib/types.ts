@@ -12,6 +12,10 @@ export interface AccessibilityPrefs {
   voice_on: boolean;
   /** Good Day screen in the high-contrast theme. Tough Day is always high contrast. */
   high_contrast?: boolean;
+  /** Bedtime reminder, "HH:MM" in UK time. Missing or null means off. */
+  bedtime?: string | null;
+  /** An optional line said after the bedtime reminder, e.g. "Lock the back door." */
+  bedtime_note?: string | null;
 }
 
 export interface Organisation {
@@ -102,6 +106,17 @@ export interface HelpAlert {
   acknowledged_by: string | null;
 }
 
+/** A reminder the Care Circle sends to the living-room screen, e.g. "Time to get ready for bed." */
+export interface Reminder {
+  id: string;
+  household_id: string;
+  message: string;
+  sent_by: string;
+  sent_at: string;
+  /** When the person tapped "Okay" on the screen. */
+  seen_at: string | null;
+}
+
 /** Everything a signed-in circle member or org admin sees about one household. */
 export interface HouseholdBundle {
   household: Household;
@@ -110,6 +125,8 @@ export interface HouseholdBundle {
   sheet: EmergencySheet | null;
   /** Help alerts from the last day, newest first. */
   alerts: HelpAlert[];
+  /** Reminders sent in the last day, newest first. */
+  reminders: Reminder[];
 }
 
 /** The minimal, non-sensitive payload the living-room tablet may read. */
@@ -121,6 +138,8 @@ export interface TabletPayload {
   next_visit: { label: string; time: string | null; note: string | null; photo: string | null } | null;
   /** The latest help press in the last 30 minutes, and who has picked it up. */
   help: { raised_at: string; acknowledged_by: string | null } | null;
+  /** A reminder from the Care Circle that hasn't been tapped yet (sent in the last 2 hours). */
+  reminder: { id: string; message: string; sent_by: string; sent_at: string } | null;
 }
 
 /** What an anonymous carer on /v/[slug] may see: a first name and a roster of first names. */
