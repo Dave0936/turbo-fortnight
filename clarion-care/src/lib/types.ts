@@ -125,7 +125,9 @@ export interface Reminder {
   message: string;
   sent_by: string;
   sent_at: string;
-  /** When the person tapped "Okay" on the screen. */
+  /** The circle member who sent it, for their photo on the screen. Null for the provider's staff. */
+  sender_member_id?: string | null;
+  /** When the person tapped "Got it" on the screen. No tap is needed: it goes by itself after 30 minutes. */
   seen_at: string | null;
 }
 
@@ -150,8 +152,8 @@ export interface TabletPayload {
   next_visit: { label: string; time: string | null; note: string | null; photo: string | null } | null;
   /** The latest help press in the last 30 minutes, and who has picked it up. */
   help: { raised_at: string; acknowledged_by: string | null } | null;
-  /** A reminder from the Care Circle that hasn't been tapped yet (sent in the last 2 hours). */
-  reminder: { id: string; message: string; sent_by: string; sent_at: string } | null;
+  /** A reminder from the Care Circle, shown for 30 minutes unless "Got it" is tapped first. */
+  reminder: { id: string; message: string; sent_by: string; sent_at: string; photo: string | null } | null;
 }
 
 /** What an anonymous carer on /v/[slug] may see: a first name and a roster of first names. */

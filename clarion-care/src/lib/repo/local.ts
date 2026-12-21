@@ -7,6 +7,7 @@ import { isSameLondonDay } from "../time";
 import type { HouseholdBundle, HouseholdSummary, TabletPayload } from "../types";
 import { blobToDataUrl } from "../photo";
 import type { Repo } from "./types";
+import { REMINDER_SHOW_MS } from "../reminders";
 
 const KEY = "clarion-demo-db-v1";
 const CHANNEL = "clarion-demo-sync";
@@ -280,9 +281,9 @@ export function createLocalRepo(): Repo {
         })(),
         reminder: (() => {
           const r = db.reminders
-            .filter((x) => x.household_id === h.id && !x.seen_at && Date.parse(x.sent_at) > demoNow(db) - 2 * 60 * 60_000)
+            .filter((x) => x.household_id === h.id && !x.seen_at && Date.parse(x.sent_at) > demoNow(db) - REMINDER_SHOW_MS)
             .sort((x, y) => y.sent_at.localeCompare(x.sent_at))[0];
-          return r ? { id: r.id, message: r.message, sent_by: r.sent_by, sent_at: r.sent_at } : null;
+          return r ? { id: r.id, message: r.message, sent_by: r.sent_by.split(" ")[0], sent_at: r.sent_at, photo: photoOf(r.sender_member_id ?? null) } : null;
         })(),
       };
       return later(payload);
@@ -378,7 +379,7 @@ export function createLocalRepo(): Repo {
       if (!text) return;
       save((db) => {
         const me = db.circle_members.find((m) => m.id === DEMO_FAMILY_MEMBER_ID);
-        db.reminders.push({ id: uuid(), household_id: householdId, message: text, sent_by: me?.name ?? "The care team", sent_at: new Date(demoNow(db)).toISOString(), seen_at: null });
+        db.reminders.push({ id: uuid(), household_id: householdId, message: text, sent_by: me?.name ?? "The care team", sent_at: new Date(demoNow(db)).toISOString(), seen_at: null, sender_member_id: me?.id ?? null });
       });
     },
 

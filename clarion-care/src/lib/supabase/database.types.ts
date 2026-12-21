@@ -14,7 +14,8 @@ import type {
 } from "../types";
 
 /** get_tablet_display returns member ids for photos; the repo turns them into URLs. */
-type TabletPayloadRow = Omit<TabletPayload, "latest_visit" | "next_visit"> & {
+type TabletPayloadRow = Omit<TabletPayload, "latest_visit" | "next_visit" | "reminder"> & {
+  reminder: (Omit<NonNullable<TabletPayload["reminder"]>, "photo"> & { photo_member: string | null }) | null;
   latest_visit: (Omit<NonNullable<TabletPayload["latest_visit"]>, "photo"> & { photo_member: string | null }) | null;
   next_visit: (Omit<NonNullable<TabletPayload["next_visit"]>, "photo"> & { photo_member: string | null }) | null;
 };
@@ -103,7 +104,7 @@ export interface Database {
         "household_id"
       >;
       reminders: Table<
-        { id: string; household_id: string; message: string; sent_by: string; sent_at: string; seen_at: string | null },
+        { id: string; household_id: string; message: string; sent_by: string; sent_at: string; seen_at: string | null; sender_member_id: string | null },
         "household_id" | "message"
       >;
     };

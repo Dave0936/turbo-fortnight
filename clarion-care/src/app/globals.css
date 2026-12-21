@@ -115,6 +115,8 @@ textarea.cc-input { min-height: 120px; resize: vertical; }
 @media (max-width: 1100px), (max-height: 720px) {
   .cc-tablet .cca-lr { padding: var(--space-8); gap: var(--space-5); }
 }
+/* The demo's room tag sits in its own strip under the buttons, not on top of them. */
+.cc-tablet[data-demo] .cca-lr { padding-bottom: 52px; }
 /* Readable from across the room: the day is big, the time bigger still. Scales with the screen. */
 .cc-tablet .cca-lr__day { font-size: clamp(48px, min(7vw, 10.5vh), 104px); line-height: 1.02; letter-spacing: -0.01em; }
 .cc-tablet .cca-lr__clock { font-size: clamp(72px, min(11vw, 16vh), 168px); line-height: 0.95; letter-spacing: -0.02em; }

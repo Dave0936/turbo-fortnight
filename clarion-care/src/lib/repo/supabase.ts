@@ -62,11 +62,12 @@ export function createSupabaseRepo(): Repo {
         const [m, v] = key.split(".");
         return `/api/tablet-photo?t=${encodeURIComponent(token)}&m=${encodeURIComponent(m)}&v=${encodeURIComponent(v ?? "")}`;
       };
-      const { latest_visit: lv, next_visit: nv, ...rest } = row;
+      const { latest_visit: lv, next_visit: nv, reminder: rm, ...rest } = row;
       return {
         ...rest,
         latest_visit: lv ? { visitor_name: lv.visitor_name, logged_at: lv.logged_at, summary: lv.summary, photo: url(lv.photo_member) } : null,
         next_visit: nv ? { label: nv.label, time: nv.time, note: nv.note, photo: url(nv.photo_member) } : null,
+        reminder: rm ? { id: rm.id, message: rm.message, sent_by: rm.sent_by, sent_at: rm.sent_at, photo: url(rm.photo_member) } : null,
       };
     },
 

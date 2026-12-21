@@ -12,6 +12,7 @@ import { useLive, useMounted, useNow } from "@/lib/hooks";
 import { announce, soundUnlocked, speak, unlockSound } from "@/lib/speech";
 import { firstName } from "@/lib/summary";
 import { dayAnchor, isSameLondonDay, londonDateKey, londonMinutes, time12, untilText, dayWords } from "@/lib/time";
+import { REMINDER_SHOW_MS } from "@/lib/reminders";
 import type { TabletPayload } from "@/lib/types";
 
 const TOKEN_KEY = "clarion-tablet-token";
@@ -89,8 +90,8 @@ export function TabletScreen() {
   const sound = useSoundUnlock();
   useSpokenUpdates(key ?? null, data ?? null, now, voiceOn && sound);
   const reminder = data?.reminder ?? null;
-  const [reminderDone, setReminderDone] = useState<string | null>(null);
-  const showReminder = !!reminder && reminder.id !== reminderDone;
+  // It stays for 30 minutes, then goes by itself: she may not be able to reach the screen to tap it.
+  const showReminder = !!reminder && now.getTime() - Date.parse(reminder.sent_at) < REMINDER_SHOW_MS;
   // A reminder someone has just sent comes first; the bedtime prompt waits behind it.
   const bedtime = useBedtime(key ?? null, data ?? null, now, sound && !showReminder);
   useRepeatAnnounce(
@@ -99,7 +100,7 @@ export function TabletScreen() {
     now,
     sound,
     () => (data && reminder ? `${data.display_name}, here's a message from ${reminder.sent_by}. ${sentence(reminder.message)}` : ""),
-    [0, 10, 20],
+    REMINDER_REPEATS,
   );
 
   if (!mounted || key === undefined || (data === undefined && !error)) {
@@ -126,42 +127,34 @@ export function TabletScreen() {
 
   const soundBtn = sound ? null : <SoundPrompt />;
   const soundBtnShort = sound ? null : <SoundPrompt short />;
-  const showRem = showReminder && !showHelp && !calling;
-  const showBed = bedtime.show && !showRem && !showHelp && !calling;
+  // Reminders and bedtime show inside the normal screen, like a message from family, and never change its look.
+  const prompt: Prompt | null =
+    showReminder && reminder
+      ? {
+          title: sentence(reminder.message),
+          sub: `From ${reminder.sent_by} at ${time12(reminder.sent_at)}`,
+          who: reminder.sent_by,
+          photo: reminder.photo,
+          bed: /\bbed/i.test(reminder.message),
+        }
+      : bedtime.show
+        ? {
+            title: `Time for bed, ${data.display_name}`,
+            sub: data.accessibility_prefs.bedtime_note?.trim() || "Time to start getting ready for bed.",
+            who: null,
+            photo: null,
+            bed: true,
+          }
+        : null;
 
   return (
     <main
       className="cc-tablet"
-      data-mode={tough && !showHelp && !showBed && !showRem ? "tough-day" : undefined}
-      data-theme={(!tough || showBed || showRem) && prefs.high_contrast ? "high-contrast" : undefined}
+      data-demo={isSupabaseConfigured ? undefined : ""}
+      data-mode={tough && !showHelp ? "tough-day" : undefined}
+      data-theme={!tough && prefs.high_contrast ? "high-contrast" : undefined}
     >
-      {showRem && reminder ? (
-        <PromptScreen
-          data={data}
-          now={now}
-          title={sentence(reminder.message)}
-          sub={`From ${reminder.sent_by} at ${time12(reminder.sent_at)}`}
-          bed={/\bbed/i.test(reminder.message)}
-          button="Okay"
-          extra={soundBtnShort}
-          onDone={() => {
-            setReminderDone(reminder.id);
-            if (key) void getRepo().reminderSeen(key, reminder.id).catch(() => {});
-            if (sound) speak(`Thank you. I've let ${reminder.sent_by} know.`);
-          }}
-        />
-      ) : showBed ? (
-        <PromptScreen
-          data={data}
-          now={now}
-          title={`Time for bed, ${data.display_name}`}
-          sub={data.accessibility_prefs.bedtime_note?.trim() || "Time to start getting ready for bed."}
-          bed
-          button="Okay, goodnight"
-          extra={soundBtnShort}
-          onDone={bedtime.done}
-        />
-      ) : showHelp ? (
+      {showHelp ? (
         <HelpScreen
           data={data}
           now={now}
@@ -187,9 +180,10 @@ export function TabletScreen() {
           }}
           onCall={() => setCalling(true)}
           extra={soundBtnShort}
+          prompt={prompt}
         />
       ) : (
-        <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} extra={soundBtn} />
+        <GoodDay data={data} now={now} onCall={() => setCalling(true)} onHelp={askForHelp} extra={soundBtn} prompt={prompt} />
       )}
       {isSupabaseConfigured ? null : <TabletRoomTag />}
     </main>
@@ -269,13 +263,14 @@ function useSpokenUpdates(key: string | null, data: TabletPayload | null, now: D
   }, [key, data?.latest_visit?.logged_at, data?.next_visit?.time, data?.help?.acknowledged_by, minute]);
 }
 
-const BED_WINDOW_MIN = 120;
-const BED_REPEATS = [0, 15, 30];
+const BED_WINDOW_MIN = 30;
+const BED_REPEATS = [0, 15];
+/** A reminder is said when it arrives and once more after 10 minutes. */
+const REMINDER_REPEATS = [0, 10];
 
 /**
- * The bedtime reminder. From the set time, the screen turns calm and dark with a big
- * "Time for bed" message, chimes and says it aloud, and asks again after 15 and 30 minutes
- * until it is tapped. It goes away by itself after two hours.
+ * The bedtime reminder. From the set time it shows in the "Next" card, chimes and says it aloud,
+ * and asks once more after 15 minutes. No tap is needed: it goes by itself after 30 minutes.
  */
 function useBedtime(key: string | null, data: TabletPayload | null, now: Date, canSpeak: boolean) {
   const bedtime = data?.accessibility_prefs.bedtime;
@@ -284,22 +279,11 @@ function useBedtime(key: string | null, data: TabletPayload | null, now: Date, c
   const since = start === null || now.getTime() === 0 ? null : (londonMinutes(now) - start + 1440) % 1440;
   const active = since !== null && since < BED_WINDOW_MIN;
   const day = active ? londonDateKey(new Date(now.getTime() - since! * 60_000)) : null;
-  const ackKey = `clarion-bedtime:${key}`;
-  const [acked, setAcked] = useState<string | null>(null);
-  useEffect(() => setAcked(localStorage.getItem(ackKey)), [ackKey]);
-  const show = active && acked !== day;
+  const show = active;
 
-  useRepeatAnnounce(show && day ? `bedtime:${day}` : null, now.getTime() - (since ?? 0) * 60_000, now, canSpeak, () => (data ? bedtimeLine(data, now) : ""), BED_REPEATS);
+  useRepeatAnnounce(show && day ? `bedtime:${key}:${day}` : null, now.getTime() - (since ?? 0) * 60_000, now, canSpeak, () => (data ? bedtimeLine(data, now) : ""), BED_REPEATS);
 
-  return {
-    show,
-    done: () => {
-      if (!day) return;
-      localStorage.setItem(ackKey, day);
-      setAcked(day);
-      if (canSpeak && data) speak(`Goodnight, ${data.display_name}. Sleep well.`);
-    },
-  };
+  return { show };
 }
 
 /**
@@ -341,30 +325,20 @@ function Moon({ size }: { size: number }) {
   );
 }
 
-function PromptScreen({ data, now, title, sub, bed, button, onDone, extra }: { data: TabletPayload; now: Date; title: string; sub: string; bed?: boolean; button: string; onDone: () => void; extra?: React.ReactNode }) {
+/** A reminder from family, or the bedtime reminder, shown inside the normal screen. */
+type Prompt = { title: string; sub: string; who: string | null; photo: string | null; bed: boolean };
+
+/** The round picture for a prompt: the sender's photo, their initial, or a moon or bell. */
+function PromptAvatar({ prompt, tone }: { prompt: Prompt; tone: "plain" | "tough" }) {
+  if (prompt.photo || (prompt.who && !prompt.bed)) return <BigAvatar name={prompt.who ?? "?"} tone={tone} photo={prompt.photo} />;
+  const style: React.CSSProperties =
+    tone === "tough"
+      ? { background: "var(--bg-canvas)", color: "var(--brand-primary)", boxShadow: "0 0 0 5px var(--brand-primary)" }
+      : { background: "var(--bg-elevated)", color: "var(--accent-upcoming)" };
   return (
-    <div className="cca-lr cc-fade items-center">
-      <div className="flex w-full items-center justify-between gap-6">
-        <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
-        {extra}
-        <span className="text-upcoming">{bed ? <Moon size={72} /> : <Icon name="bell" size={72} />}</span>
-      </div>
-      <section
-        className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[4vh] rounded-[28px] border-[4px] border-upcoming bg-accent-tint px-[5%] py-[4vh] text-center"
-        role="status"
-      >
-        <p className="m-0 font-display text-[clamp(48px,9vh,80px)] font-bold leading-[1.1] text-brand">{title}</p>
-        <p className="m-0 text-[clamp(28px,4.6vh,42px)] font-semibold leading-snug text-ink-2">{sub}</p>
-        <ReleaseButton
-          className="flex w-full items-center justify-center rounded-[20px] bg-brand font-bold text-on-brand"
-          tremor={data.accessibility_prefs.tremor_debounce}
-          onActivate={onDone}
-          style={{ minHeight: "clamp(96px, 14vh, 128px)", fontSize: "clamp(32px, 5vh, 46px)" }}
-        >
-          {button}
-        </ReleaseButton>
-      </section>
-    </div>
+    <span className="cca-av" style={{ width: AV, height: AV, ...style }} aria-hidden="true">
+      {prompt.bed ? <Moon size={64} /> : <Icon name="bell" size={64} />}
+    </span>
   );
 }
 
@@ -410,7 +384,20 @@ function callFirst(dock: TabletPayload["accessibility_prefs"]["one_handed_dock"]
   return dock !== "right";
 }
 
-const AV = "clamp(84px, 15vh, 176px)";
+const AV = "clamp(76px, 13vh, 160px)";
+
+/** A small heading in the top corner of a card: what the card is about, in words as well as an icon. */
+function CardLabel({ icon, tone, children }: { icon: React.ReactNode; tone?: "upcoming"; children: React.ReactNode }) {
+  return (
+    <span
+      className={`absolute left-6 top-[2.2vh] flex items-center gap-2 text-[clamp(18px,2.6vh,24px)] font-bold ${tone ? "text-ink-2" : ""}`}
+      style={tone ? undefined : { color: "var(--on-brand-muted)" }}
+    >
+      <span className={tone ? "text-upcoming" : ""} aria-hidden="true">{icon}</span>
+      {children}
+    </span>
+  );
+}
 
 function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "plain" | "tough"; photo?: string | null }) {
   const style: React.CSSProperties =
@@ -426,7 +413,7 @@ function BigAvatar({ name, tone, photo }: { name: string; tone: "on-brand" | "pl
   );
 }
 
-function GoodDay({ data, now, onCall, onHelp, extra }: { data: TabletPayload; now: Date; onCall: () => void; onHelp: () => void; extra?: React.ReactNode }) {
+function GoodDay({ data, now, onCall, onHelp, extra, prompt }: { data: TabletPayload; now: Date; onCall: () => void; onHelp: () => void; extra?: React.ReactNode; prompt?: Prompt | null }) {
   const prefs = data.accessibility_prefs;
   const visit = data.latest_visit && isSameLondonDay(data.latest_visit.logged_at, now) ? data.latest_visit : null;
   const next = data.next_visit?.time && new Date(data.next_visit.time) > now ? data.next_visit : null;
@@ -449,10 +436,8 @@ function GoodDay({ data, now, onCall, onHelp, extra }: { data: TabletPayload; no
   return (
     <div className="cca-lr cc-fade">
       <div className="flex items-start justify-between gap-8">
-        <div className="flex flex-col items-start gap-3">
-          <h1 className="cca-lr__day">{dayAnchor(now)}</h1>
-          <span className="block"><Logo height={40} variant={prefs.high_contrast ? "tough" : "default"} /></span>
-        </div>
+        {/* Her own screen: the day and time say it all, so no logo competing with them. */}
+        <h1 className="cca-lr__day">{dayAnchor(now)}</h1>
         <div className="flex flex-col items-end gap-3">
           <span className="cca-lr__clock whitespace-nowrap">{time12(now)}</span>
           {extra}
@@ -461,10 +446,8 @@ function GoodDay({ data, now, onCall, onHelp, extra }: { data: TabletPayload; no
 
       <div className="grid min-h-0 flex-1 grid-cols-2" style={{ gap }}>
         {/* Earlier: filled heather */}
-        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2vh] rounded-[20px] bg-brand px-8 py-[2.5vh] text-center text-on-brand" aria-label="Earlier">
-          <span className="absolute left-7 top-7 flex h-12 w-12 items-center justify-center rounded-full bg-on-brand text-brand" aria-hidden="true">
-            <Icon name="check" size={28} />
-          </span>
+        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[1.8vh] rounded-[20px] bg-brand px-8 pb-[2.5vh] pt-[7vh] text-center text-on-brand" aria-label="Earlier">
+          <CardLabel icon={<Icon name="check" size={26} />}>Earlier</CardLabel>
           {visit ? (
             <>
               <BigAvatar name={visit.visitor_name} tone="on-brand" photo={visit.photo} />
@@ -478,12 +461,22 @@ function GoodDay({ data, now, onCall, onHelp, extra }: { data: TabletPayload; no
           )}
         </section>
 
-        {/* Next: marigold */}
-        <section className="relative flex min-h-0 flex-col items-center justify-center gap-[2vh] rounded-[20px] border-[3px] border-upcoming bg-accent-tint px-8 py-[2.5vh] text-center" aria-label="Next">
-          <span className="absolute left-7 top-7 text-upcoming" aria-hidden="true">
-            <Icon name="clock" size={48} />
-          </span>
-          {next && nextName ? (
+        {/* Next: marigold. A reminder from family takes its place for a while, then it comes back. */}
+        <section
+          className="relative flex min-h-0 flex-col items-center justify-center gap-[1.8vh] rounded-[20px] border-[3px] border-upcoming bg-accent-tint px-8 pb-[2.5vh] pt-[7vh] text-center"
+          aria-label={prompt ? "Message" : "Next"}
+          role={prompt ? "status" : undefined}
+        >
+          <CardLabel icon={prompt?.bed && !prompt.who ? <Moon size={26} /> : <Icon name={prompt ? "bell" : "clock"} size={26} />} tone="upcoming">
+            {prompt ? (prompt.who ? `Message from ${prompt.who}` : "Bedtime") : "Next"}
+          </CardLabel>
+          {prompt ? (
+            <>
+              <PromptAvatar prompt={prompt} tone="plain" />
+              <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight text-brand">{prompt.title}</p>
+              <p className="m-0 text-[clamp(22px,3.4vh,30px)] leading-snug text-ink-2">{prompt.sub}</p>
+            </>
+          ) : next && nextName ? (
             <>
               <BigAvatar name={nextName} tone="plain" photo={next.photo} />
               <p className="m-0 font-display text-[clamp(30px,5vh,46px)] font-bold leading-tight">
@@ -511,6 +504,7 @@ function ToughDay({
   onVoice,
   onCall,
   extra,
+  prompt,
 }: {
   data: TabletPayload;
   now: Date;
@@ -518,6 +512,7 @@ function ToughDay({
   onVoice: (v: boolean) => void;
   onCall: () => void;
   extra?: React.ReactNode;
+  prompt?: Prompt | null;
 }) {
   const prefs = data.accessibility_prefs;
   const next = data.next_visit;
@@ -530,7 +525,8 @@ function ToughDay({
       <div className="flex w-full items-center justify-between gap-6">
         {/* Same size as Good Day, in bright yellow: the time is the first thing to read from across the room. */}
         <span className="cca-lr__clock whitespace-nowrap text-brand">{time12(now)}</span>
-        {extra}
+        {/* Until the screen is first touched, the sound button stands in for the voice switch. */}
+        {extra ?? (
         <button
           type="button"
           aria-pressed={voiceOn}
@@ -541,13 +537,22 @@ function ToughDay({
           <span className="text-brand"><Icon name="wave" size={36} /></span>
           {voiceOn ? "Voice On" : "Voice Off"}
         </button>
+        )}
       </div>
 
-      <section className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[4vh] rounded-[28px] border-[4px] border-brand bg-elevated px-[5%] py-[4vh] text-center">
-        <p className="m-0 font-display text-[clamp(44px,8vh,72px)] font-bold leading-[1.1] text-brand">
+      <section className="flex min-h-0 w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-[3vh] rounded-[28px] border-[4px] border-brand bg-elevated px-[5%] py-[3vh] text-center">
+        <p className="m-0 font-display text-[clamp(40px,7vh,72px)] font-bold leading-[1.1] text-brand">
           You are safe at home, {data.display_name}.
         </p>
-        {name ? (
+        {prompt ? (
+          <div className="flex items-center gap-10" role="status">
+            <PromptAvatar prompt={prompt} tone="tough" />
+            <div className="flex flex-col items-start gap-3 text-left">
+              <p className="m-0 text-[clamp(32px,5.4vh,50px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>{prompt.title}</p>
+              <p className="m-0 text-[clamp(22px,3.2vh,28px)] leading-snug" style={{ color: "#FFFFFF" }}>{prompt.sub}</p>
+            </div>
+          </div>
+        ) : name ? (
           <div className="flex items-center gap-10">
             <BigAvatar name={name} tone="tough" photo={next?.photo} />
             <p className="m-0 text-left text-[clamp(34px,6vh,54px)] font-bold leading-snug" style={{ color: "#FFFFFF" }}>

@@ -52,7 +52,7 @@ export interface Repo {
   submitQrVisit(input: SubmitVisitInput): Promise<SubmitResult>;
   /** "I Need Help" from the tablet. Tells the Care Circle and the provider. */
   raiseHelp(key: string): Promise<boolean>;
-  /** The person tapped "Okay" on a reminder. */
+  /** The person tapped "Got it" on a reminder (optional: it goes by itself after 30 minutes). */
   reminderSeen(key: string, reminderId: string): Promise<void>;
 
   /** Family Care Circle: the household the signed-in person belongs to. */
