@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/cca.css";
+
+/*
+ * Tough Day mode: the living-room screen's single-focus, yellow-on-black layout.
+ * Set data-mode="tough-day" on any ancestor. It overrides the colour tokens, so every
+ * cca- component underneath follows automatically.
+ */
+[data-mode="tough-day"] {
+  --bg-canvas: #120F17;
+  --bg-surface: #1C1823;
+  --bg-elevated: #1C1823;
+  --text-primary: #FFE600;
+  --text-secondary: #FFFFFF;
+  --brand-primary: #FFE600;
+  --on-brand-primary: #120F17;
+  --brand-deep: #120F17;
+  --brand-tint: #1C1823;
+  --on-brand-muted: #120F17;
+  --accent-upcoming: #FFE600;
+  --accent-ink: #FFE600;
+  --accent-tint: #1C1823;
+  --accent-light: #FFE600;
+  --border-subtle: #FFE600;
+  --border-strong: #FFE600;
+  --focus-ring: #FFFFFF;
+  --shadow-card: none;
+  --shadow-sheet: none;
+}
+
+/* Tailwind utilities read the design system tokens, so `bg-canvas`, `text-secondary` etc. follow the theme. */
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-brand: var(--brand-primary);
+  --color-on-brand: var(--on-brand-primary);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-tint: var(--brand-tint);
+  --color-on-brand-muted: var(--on-brand-muted);
+  --color-upcoming: var(--accent-upcoming);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-light: var(--accent-light);
+  --color-emergency: var(--alert-emergency);
+  --color-on-emergency: var(--on-alert-emergency);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --font-display: Bitter, Georgia, serif;
+  --font-ui: "Nunito Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
+
+html, body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); }
+body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+:where(button, a, input, textarea, select, [role="button"], [role="switch"]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Inputs that follow the TextField look but take real text. */
+.cc-input {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 var(--border-control) var(--border-strong);
+  color: var(--text-primary);
+  font: 400 17px/1.45 var(--font-ui);
+}
+.cc-input::placeholder { color: var(--text-secondary); opacity: 1; }
+textarea.cc-input { min-height: 120px; resize: vertical; }
+
+/* Family app: three tabs rather than the design system's four. */
+.cca-tabs.cc-tabs-3 { grid-template-columns: repeat(3, 1fr); }
+/* A decorative switch inside a larger switch button (the Tough Day pill). */
+.cca-switch[data-on="true"] { background: var(--brand-primary); box-shadow: none; }
+.cca-switch[data-on="true"]::after { left: 29px; background: var(--on-brand-primary); }
+.cca-tab { position: relative; }
+.cca-switch.cc-switch-sm { width: 46px; height: 28px; }
+/* Footer tabs: four equal columns, labels never wrap. */
+.cc-tab { min-width: 0; min-height: 60px; padding: 6px 0 0; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.cc-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cc-tab .cca-switch.cc-switch-sm { width: 40px; height: 24px; margin: 0; }
+.cc-tab .cca-switch.cc-switch-sm::after { top: 3px; left: 3px; width: 18px; height: 18px; }
+.cc-tab .cca-switch.cc-switch-sm[data-on="true"]::after { left: 19px; }
+/* Long email addresses wrap instead of pushing the card wider than the phone. */
+.cca-person__r, .cca-person__n { overflow-wrap: anywhere; }
+.cca-switch.cc-switch-sm::after { top: 4px; left: 4px; width: 20px; height: 20px; }
+.cca-switch.cc-switch-sm[data-on="true"]::after { left: 22px; }
+
+/* ---------- Living-room tablet: fill the device instead of a fixed 1280×800 board ---------- */
+.cc-tablet {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+.cc-tablet .cca-lr { width: 100%; height: 100%; }
+@media (max-width: 1100px), (max-height: 720px) {
+  .cc-tablet .cca-lr { padding: var(--space-8); gap: var(--space-5); }
+}
+/* The demo's room tag sits in its own strip under the buttons, not on top of them. */
+.cc-tablet[data-demo] .cca-lr { padding-bottom: 52px; }
+/* Readable from across the room: the day is big, the time bigger still. Scales with the screen. */
+.cc-tablet .cca-lr__day { font-size: clamp(48px, min(7vw, 10.5vh), 104px); line-height: 1.02; letter-spacing: -0.01em; }
+.cc-tablet .cca-lr__clock { font-size: clamp(72px, min(11vw, 16vh), 168px); line-height: 0.95; letter-spacing: -0.02em; }
+.cc-tablet .cca-help-bar .cca-lr__clock { font-size: 32px; line-height: 1.1; letter-spacing: 0; }
+
+/* Toast countdown under the Care Circle banner. */
+.cc-toast-bar { width: 100%; background: var(--brand-primary) !important; opacity: 0.35; animation: cc-toast-bar linear forwards; }
+@keyframes cc-toast-bar { from { width: 100%; } to { width: 0%; } }
+
+/* Calm, short motion; nothing moves with reduced motion. */
+.cc-fade { animation: cc-fade 240ms ease-out both; }
+@keyframes cc-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Print: only the marked area prints (QR card, Grab-Sheet) ---------- */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #FFFFFF !important; }
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area { position: absolute !important; left: 0; top: 0; width: 100%; box-shadow: none !important; }
+  .no-print { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Tab bar links mark the current page with aria-current. */
+.cca-tab[aria-current="page"] { color: var(--brand-primary); }
+.cca-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent-upcoming); }
+
+/* Tough Day: controls that are dark in Good Day become yellow outlines on black. */
+[data-mode="tough-day"] .cca-lr-btn--end,
+[data-mode="tough-day"] .cca-lr-btn--cancel {
+  background: transparent;
+  color: var(--brand-primary);
+  box-shadow: inset 0 0 0 4px var(--brand-primary);
+}
+[data-mode="tough-day"] .cca-call { border-width: 3px; }
