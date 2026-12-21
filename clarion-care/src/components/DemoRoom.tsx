@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Icon } from "@/components/Icon";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getRoom, joinRoom, leaveRoom, onRoomChange, startRoom, type DemoRoom } from "@/lib/repo/local";
+import { getRoom, joinRoom, lastRoomSync, leaveRoom, onRoomChange, startRoom, type DemoRoom } from "@/lib/repo/local";
+import { useNow } from "@/lib/hooks";
 
 /** The demo room this device is in, kept up to date. Demo mode only. */
 export function useDemoRoom(): DemoRoom | null {
@@ -37,10 +38,17 @@ export function TabletRoomTag() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const now = useNow(5_000);
   if (room) {
+    // Says so when updates have stopped arriving, so it's clear the screen isn't up to date.
+    const stale = now.getTime() - lastRoomSync() > 20_000;
     return (
-      <span className="pointer-events-none absolute bottom-2 right-4 font-mono text-[15px] text-ink-2 opacity-80" aria-hidden="true">
+      <span
+        className={`pointer-events-none absolute bottom-2 right-4 font-mono text-[15px] ${stale ? "font-bold text-accent-ink" : "text-ink-2 opacity-80"}`}
+        aria-hidden="true"
+      >
         Demo room {room.code}
+        {stale ? " · not getting updates: check the Wi-Fi" : ""}
       </span>
     );
   }

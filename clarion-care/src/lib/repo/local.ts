@@ -101,11 +101,17 @@ export function onRoomChange(cb: () => void): () => void {
 }
 
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  // A request lost while an iPad sleeps or changes Wi-Fi can hang for ever and stall syncing,
+  // so give up after 10 seconds and let the next check try again.
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), 10_000);
   const res = await fetch(`${DEMO_ROOM_API.url}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: DEMO_ROOM_API.key, "Content-Type": "application/json" },
     body: JSON.stringify(args),
-  });
+    signal: ctl.signal,
+    cache: "no-store",
+  }).finally(() => window.clearTimeout(timer));
   if (!res.ok) throw new Error(`Couldn't reach the demo room (${res.status}).`);
   return (await res.json()) as T;
 }
@@ -169,9 +175,15 @@ export function leaveRoom() {
 }
 
 let polling = false;
+let lastSync = 0;
+/** When this device last heard from its room, for the "not getting updates" hint on the tablet. */
+export function lastRoomSync(): number {
+  return lastSync;
+}
 function startPolling() {
   if (polling || typeof window === "undefined") return;
   polling = true;
+  lastSync = Date.now();
   // ?room=1234 in a link (from the QR codes on the home page) joins that room.
   const fromUrl = new URLSearchParams(window.location.search).get("room");
   if (fromUrl) {
@@ -184,11 +196,14 @@ function startPolling() {
     }
     if (getRoom()?.code !== fromUrl) void joinRoom(fromUrl).catch(() => {});
   } else keepRoomInTabletAddress();
+  let ticking = false;
   const tick = async () => {
     const room = getRoom();
-    if (!room || inFlight > 0 || document.visibilityState !== "visible") return;
+    if (!room || ticking || inFlight > 0 || document.visibilityState !== "visible") return;
+    ticking = true;
     try {
       const rev = await rpc<number | null>("demo_room_rev", { p_code: room.code });
+      lastSync = Date.now();
       if (rev === null) return setRoom(null);
       if (rev > room.rev && inFlight === 0) {
         const latest = await rpc<{ rev: number; data: DemoDb } | null>("demo_room_get", { p_code: room.code });
@@ -196,10 +211,15 @@ function startPolling() {
       }
     } catch {
       /* offline for a moment: try again next tick */
+    } finally {
+      ticking = false;
     }
   };
   window.setInterval(() => void tick(), 2000);
+  // Check straight away when the screen wakes, comes back from the background, or gets its Wi-Fi back.
   document.addEventListener("visibilitychange", () => void tick());
+  window.addEventListener("pageshow", () => void tick());
+  window.addEventListener("online", () => void tick());
 }
 
 /** Listens for changes from this tab, other tabs (BroadcastChannel) and other windows (storage). */
