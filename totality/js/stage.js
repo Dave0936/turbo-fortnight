@@ -169,7 +169,7 @@ export function createStage(canvas) {
   let texIn = 0, texWanted = false, tries = 0;
   function loadEarth() {
     if (texWanted || tries > 1) return; texWanted = true; tries++;
-    const get = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const get = src => new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.onload = () => i.decode().then(() => ok(i), no); i.src = src; });
     Promise.all([get('assets/earth-day.jpg'), get('assets/earth-night.jpg')]).then(([a, b]) => {
       gl.deleteTexture(dayTex); gl.deleteTexture(nightTex);
       texture(gl, 3, 0, 0, { source: a, mip: true }); texture(gl, 4, 0, 0, { source: b, mip: true });
@@ -240,6 +240,8 @@ export function createStage(canvas) {
     gl, size, loadEarth, skyView, globeView,
     sky(s) { gl.viewport(0, 0, canvas.width, canvas.height); return drawSky(s, canvas.width, canvas.height); },
     globe(g) { gl.viewport(0, 0, canvas.width, canvas.height); return drawGlobe(g, canvas.width, canvas.height); },
+    // Draw the scenes that are not on screen yet into one pixel, so the first scroll to them does not stall.
+    warm(s, g) { gl.viewport(0, 0, 1, 1); drawSky({ ...s, ground: .5 }, 1, 1); drawGlobe(g, 1, 1); },
     // Render one still at any size and hand it back as a 2D canvas (for the poster).
     still(s, w, h) {
       const ow = canvas.width, oh = canvas.height; size(w, h); drawSky(s, w, h);

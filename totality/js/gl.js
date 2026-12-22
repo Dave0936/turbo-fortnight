@@ -1,22 +1,28 @@
 // The few lines of WebGL2 plumbing this page needs.
 
+// Starts the compiler and returns at once, so the browser can build every program side by side.
+// The result is checked the first time the program is used.
 export function compile(gl, vs, fs) {
-  const p = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+  const p = gl.createProgram(), shaders = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => {
     const s = gl.createShader(type);
     gl.shaderSource(s, '#version 300 es\nprecision highp float;\nprecision highp int;\n' + src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    gl.attachShader(p, s);
-  }
+    gl.compileShader(s); gl.attachShader(p, s);
+    return s;
+  });
   gl.bindAttribLocation(p, 0, 'a');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  const loc = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-  for (let i = 0; i < n; i++) {
-    const u = gl.getActiveUniform(p, i), name = u.name.replace('[0]', '');
-    loc[name] = { at: gl.getUniformLocation(p, u.name), type: u.type };
-  }
+  let loc = null;
+  const use = () => {
+    if (!loc) {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(shaders.map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p));
+      loc = {};
+      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+        const u = gl.getActiveUniform(p, i);
+        loc[u.name.replace('[0]', '')] = { at: gl.getUniformLocation(p, u.name), type: u.type };
+      }
+    }
+    gl.useProgram(p);
+  };
   // set({name: number | array}) picks the right uniform call from the declared type
   const set = o => {
     for (const k in o) {
@@ -32,7 +38,7 @@ export function compile(gl, vs, fs) {
       }
     }
   };
-  return { use: () => gl.useProgram(p), set };
+  return { use, set };
 }
 
 export function quad(gl) {

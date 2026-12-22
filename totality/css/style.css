@@ -177,7 +177,7 @@ footer h3 { font-size: 20px; font-weight: 600; margin-top: 30px; } .notes h3:fir
 #elements { margin-top: 28px; font-size: 16px; } #elements td, #elements th { border-color: #2b2e4a; font-weight: 400; text-align: right; padding-right: 22px; white-space: nowrap; } #elements th:first-child { text-align: left; color: #fff; font-weight: 600; } #elements thead th { color: #9aa1c0; }
 .noscript { position: relative; z-index: 5; padding: 90px 20px 0; }
 
-@media (max-width: 1180px) { header nav { display: none; } }
+@media (max-width: 1240px) { header nav { display: none; } }
 @media (max-aspect-ratio: 21/20) {
   .beat .copy { top: auto; bottom: 138px; position: sticky; align-self: flex-end; margin-top: 56svh; margin-bottom: 0; }
   .beat.tall .copy, .beat.taller .copy { margin-bottom: 34svh; }

@@ -22,7 +22,7 @@ LUXOR.max = C.max;
 let stage = null;
 try { stage = createStage($('stage')); } catch (e) { console.error(e); }
 if (!stage) root.classList.add('no-gl');
-$('stage').addEventListener('webglcontextlost', () => { stage = null; root.classList.add('no-gl'); hideAll([...skyTags, ...cityTags, youTag, { e: shadowTag }]); });
+$('stage').addEventListener('webglcontextlost', () => dropStage('The graphics context was lost.'));
 
 // ---------------------------------------------------------------- the director
 // Each key pins a moment and a camera to a point in the scroll.
@@ -321,8 +321,15 @@ $('poster').onclick = async () => {
 let pos = null, last = 0, wNow = 0, hold = 0; const head = document.querySelector('header'), navs = [...document.querySelectorAll('header nav a')];
 let faded = -1;
 function setWeight(day) { const w = Math.round(mix(230, 700, clamp(day * 1.1)) / 5) * 5; if (w !== wNow) { wNow = w; root.style.setProperty('--w', w); } }
+let warmAt = performance.now() + 1500;
 function frame(now) {
   requestAnimationFrame(frame);
+  try {
+    if (stage && now > warmAt) { warmAt = Infinity; stage.warm({ T: C.max, R: .4, wide: 1, cx: 0, cy: 0, time: 0, still: true }, { ...G, time: 0 }); }
+    tick(now);
+  } catch (e) { if (!stage) throw e; dropStage(e); }
+}
+function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000 || .016), raw = now - last; last = now;
   const target = scrollY + H / 2; pos = pos === null || calm || Math.abs(target - pos) > H * 3 ? target : pos + (target - pos) * (1 - Math.exp(-dt * 8));
   if (stay.on) {
@@ -353,6 +360,7 @@ function frame(now) {
   } else { hideAll(skyTags); globeFrame(pos, dt, now); audio.update({ day: .45, cor: .28, wide: 1 }); }
   pace(raw);
 }
+function dropStage(e) { console.error(e); stage = null; root.classList.add('no-gl'); hideAll([...skyTags, ...cityTags, youTag, { e: shadowTag }]); }
 
 {
   let saved = null; try { saved = JSON.parse(localStorage.getItem('totality-place')); } catch {}
@@ -361,6 +369,5 @@ function frame(now) {
 const ro = new ResizeObserver(() => { measure(); }); ro.observe(body);
 addEventListener('resize', measure); document.fonts?.ready.then(measure);
 measure(); requestAnimationFrame(frame);
-setTimeout(() => stage?.loadEarth(), 2500);
 setInterval(coda, 60000);
 window.totality = { ready: true, stay, KEYS, marks: () => marks, get keys() { return keys; }, get gkeys() { return gkeys; } };
