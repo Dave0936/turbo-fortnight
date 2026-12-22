@@ -1,0 +1,16 @@
+{
+  "name": "lighthouse-flythrough",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dem": "python3 tools/build_dem.py",
+    "world": "node --max-old-space-size=12000 tools/build_world.mjs",
+    "stills": "node render.mjs --stills 2,6,10 --out out/keyframes",
+    "render": "node render.mjs --range 0:360 --jobs 3 --out out/frames",
+    "encode": "bash tools/encode.sh"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

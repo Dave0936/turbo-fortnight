@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+# regenerate with `npm run dem && npm run world`
+assets/*.bin
+# scratch renders and frames; finished files live in final/
+out/
+# library sounds are licensed for use in the finished video, not for redistribution
+sfx/
