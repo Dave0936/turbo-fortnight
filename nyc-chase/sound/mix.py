@@ -137,7 +137,8 @@ add('siren', *place(sir * (1 - .25 * m), 'B', ref=20, send=.42), gain=.36)
 sc = norm(filt(load(S + 'scrape.mp3'), 'high', 500), .1); pl = load(S + 'plate.mp3'); wr = load(S + 'wreck.mp3')
 for name, a, b, sh in [e for e in EV if e[0].startswith('spark')]:
     n = int((b - a + .12) * SR); o = int(r.uniform(.2, 2.) * SR); e = np.exp(-np.linspace(0, 2.6, n)) if sh == 4 else np.hanning(n) ** .6
-    fizz = np.zeros(n); h = r.integers(0, n, int(n / 130)); fizz[h] = r.normal(size=len(h)) * r.exponential(1, len(h)); fizz = filt(fizz, 'high', 3500)
+    fizz = np.zeros(n); h = r.integers(0, n, int(n / 130)); fizz[h] = r.normal(size=len(h)) * r.exponential(1, len(h)).clip(0, 2.5)
+    fizz = sg.fftconvolve(fizz, r.normal(size=72) * np.exp(-np.arange(72) / 16))[:n]; fizz = filt(fizz, 'bandpass', [2800, 11000]); fizz = np.tanh(fizz / rms(fizz) / 2.5) * .25   # crackles, not clicks
     add('sparks', *place(at((sc[o:o + n] * .75 + fizz * .55) * e, a, 1.), name[-1], ref=14, send=.25), gain={1: .34, 2: .55, 3: .42, 4: .85}[sh])
 
 
