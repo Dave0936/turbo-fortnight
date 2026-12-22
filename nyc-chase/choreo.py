@@ -186,6 +186,9 @@ def car_matrices(sp, g):
     return (Rb, tb), W
 
 
+REST = dict(zf=0., zr=0., hF=0., hR=0., roll=0., pit=0., steer=0., spinF=0., spinR=0.)
+
+
 # ------------------------------------------------------------------ traffic
 class Mover:
     """Traffic vehicle on a gentle path x(y) at a given speed; dirn +1 north, -1 south."""
@@ -249,11 +252,13 @@ def build(cfg, specs):
         Mover('suv', 2, 3.5, 74, 7, -1.7, -1), Mover('taxi', 2, 3.5, 46, 6, 1.6),
         Mover('taxi', 3, 7., 174, 7.5, [(7, -1.7), (7.9, -1.7), (8.7, -3.6), (9.6, -4.3)], -1),
         Mover('taxi', 3, 7., 164.5, 6.2, [(7, 1.4), (8.6, 1.4), (9.3, .75), (10.3, -.6), (11, -1.5)]),
-        Mover('taxi', 3, 7., 141.2, .02, 4.2), Mover('sedan', 3, 7., 196, 6, -4.6, -1, color=(.05, .08, .16, 1)),
+        Mover('taxi', 3, 7., 141.2, .02, 4.2), Mover('sedan', 3, 7., 184, 6, -4.6, -1, color=(.05, .08, .16, 1)),
         Mover('taxi', 3, 7., 262, 6, -4.4, -1), Mover('taxi', 3, 7., 286, 8, -1.6, -1),
         Mover('taxi', 4, 11., 262, 1.4, -4.6, -1), Mover('suv', 4, 11., 330, 9, -2.2, -1), Mover('taxi', 4, 11., 158, 5, 4.7),
         Mover('taxi', 4, 11., 150, 6, -4.6, -1),
     ]
+    for m in T:
+        m.sp = specs[m.kind]
     return A, B, T
 
 
@@ -283,10 +288,38 @@ def parked(rng=None):
 
 
 # ------------------------------------------------------------------ cones
+CONE_PTS = np.array([(x, y, 0.) for x in (-.19, 0, .19) for y in (-.19, 0, .19)] + [(.10 * a, .10 * b, .28) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))] +
+                    [(.05 * a, .05 * b, .50) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))] + [(0, 0, .71)])
+
+
+def cone_depth(sp, Rb, tb, P):
+    """Deepest cone point inside a car body (profile = width, hood and greenhouse curves) -> depth, outward normal, point."""
+    q = (P - tb) @ Rb
+    e0, e1 = sp['ends']
+    k = (q[:, 1] > e0) & (q[:, 1] < e1)
+    if not k.any():
+        return 0., None, None
+    x, y, z = q.T
+    w = np.interp(y, *zip(*sp['W']))
+    if 'H' in sp:
+        top = np.interp(y, *zip(*sp['H']))
+        top = np.where(np.abs(x) < sp['xb'] - .08, np.maximum(top, np.interp(y, *zip(*sp['G']), left=0., right=0.)), top)
+    else:
+        top = np.full(len(y), 2.3 if sp['ends'][0] > -3 else 3.2)
+    D = np.stack([top - z, w - np.abs(x), e1 - y, y - e0], 1)
+    d = np.where(k & (D[:, 1] > 0) & (z > -.1), D.min(1), 0.)
+    i = int(np.argmax(d))
+    if d[i] <= 0:
+        return 0., None, None
+    n = [np.array([0, 0, 1.]), np.array([1. if x[i] > 0 else -1., 0, 0]), np.array([0, 1., 0]), np.array([0, -1., 0])][int(np.argmin(D[i]))]
+    return float(d[i]), Rb @ n, P[i]
+
+
 class Cone:
     """Struck cone: rests until a hero car's box reaches it, then tumbles (ballistic + bounces + rolling friction)."""
 
-    def __init__(self, x, y, shot, movers, specs, rng, scale=1.):
+    def __init__(self, x, y, shot, movers, specs, rng, fixed=()):
+        self.fixed = fixed
         self.shot, self.p0 = shot, np.array([x, y, 0.])
         self.t_hit, self.track = None, None
         for car in movers:
@@ -306,9 +339,9 @@ class Cone:
                         np.array([-s[i], c[i], 0]) * side * rng.uniform(1.5, 5.5) + np.array([0, 0, rng.uniform(2.5, 6.5)])
                     self.w = rng.normal(size=3) * 9
         if self.t_hit is not None:
-            self.run(rng)
+            self.run([m for m in movers if shot in m.tr])
 
-    def run(self, rng):
+    def run(self, movers):
         dt = 1 / 120
         p, v, w = self.p0.copy() + [0, 0, .02], self.v.copy(), self.w.copy()
         R = np.eye(3)
@@ -334,6 +367,26 @@ class Cone:
                     if abs(axis[2]) > .30:
                         q = np.cross(axis, [0, 0, -1.]) if axis[2] > 0 else np.cross(axis, [0, 0, 1.])
                         w += q * 1.2
+            t = self.t_hit + (i + 1) * dt
+            near = [(sp, Rb, tb, None) for sp, (Rb, tb) in self.fixed if abs(tb[0] - p[0]) + abs(tb[1] - p[1]) < 6]
+            for car in movers:
+                g = car.pose(self.shot, t)
+                if t <= car.tr[self.shot]['T'][-1] and abs(g['x'] - p[0]) + abs(g['y'] - p[1]) < 5:
+                    near.append((car.sp, *car_matrices(car.sp, g)[0], car))
+            for sp, Rb, tb, car in near:                                      # glance off the bodywork
+                for _ in range(3):
+                    dep, n, at = cone_depth(sp, Rb, tb, CONE_PTS @ R.T + p)
+                    if dep <= 0:
+                        break
+                    vc = np.zeros(3)
+                    if car:
+                        (R1, t1), _ = car_matrices(sp, car.pose(self.shot, t - .02))
+                        vc = (at - (t1 + R1 @ (Rb.T @ (at - tb)))) / .02
+                    p = p + n * (dep + .004)
+                    rel = v - vc; vn = float(rel @ n)
+                    if vn < 0:
+                        v = v - 1.35 * vn * n - .10 * (rel - vn * n)
+                        w = w * .8 + np.cross(at - p, n) * min(-vn, 6.) * 3.
             out.append((p.copy(), R.copy()))
         self.track = out
 
@@ -347,17 +400,21 @@ class Cone:
         return self.track[i + 1 if a > .5 else i][1], p
 
 
+# construction furniture around the plate: barricades (x, y, heading) and drums
+BARRICADES = ((-6.4, 193.6, .12), (-4.2, 194.6, .15), (-2.0, 196.2, .3), (-1.4, 199.6, 1.45), (-1.7, 203.6, 1.52), (-1.9, 207.8, 1.6), (5.9, 214.2, 1.5), (5.9, 219.4, 1.62), (6.4, 209.6, 1.2), (-6.9, 222.6, .9))
+BARRELS = ((-1.45, 201.6), (-1.7, 205.7), (-1.95, 210.4), (5.6, 211.8), (5.7, 216.8), (5.7, 222.4))
 CONES = {1: [], 2: [(-6.6, 104.9), (-6.0, 106.3), (-5.9, 107.9), (-6.3, 109.4), (-6.7, 110.9), (1.6, 113.2), (2.6, 110.9), (3.9, 109.6), (5.3, 109.2), (6.6, 109.3)],
-         3: [(-6.4, 188.6), (-4.7, 189.8), (-3.0, 191.0), (-1.4, 192.2), (0., 193.4), (1.15, 194.6), (1.75, 196.0), (1.72, 197.4), (1.60, 198.9), (1.45, 200.6), (1.2, 202.6), (1.0, 205.), (.9, 208.)],
+         3: [(-4.7, 189.8), (-3.0, 191.0), (-1.4, 192.2), (0., 193.4), (1.15, 194.6), (1.75, 196.0), (1.72, 197.4), (1.60, 198.9), (1.45, 200.6), (1.2, 202.6), (1.0, 205.), (.9, 208.)],
          4: [(.55, 199.), (.45, 202.), (.40, 205), (.35, 208), (.30, 211), (.25, 214.), (4.9, 211.), (5.0, 214.), (5.0, 217.4)]}
 
 
 def cones(A, B, specs):
     r = np.random.default_rng(5)
-    return [Cone(x, y, s, (A, B), specs, r) for s, L in CONES.items() for x, y in L]
+    fixed = [(specs[k], car_matrices(specs[k], REST | dict(x=x, y=y, yaw=h))[0]) for k, x, y, h, _ in parked()]
+    return [Cone(x, y, s, (A, B), specs, r, fixed) for s, L in CONES.items() for x, y in L]
 
 
-def cone_hidden(c, A, B, cfg):
+def cone_hidden(c, A, B, cfg, traffic=()):
     """Shots in which a cone is struck from the set: left over from another shot and on that shot's racing line or
     lens path, or (its own shot) tumbling right into the lens."""
     out = set()
@@ -368,8 +425,7 @@ def cone_hidden(c, A, B, cfg):
             if np.linalg.norm(q - p) < (2.4 if s == c.shot else 5.5):
                 out.add(s)
             if s != c.shot:
-                for car in (A, B):
-                    g, sp = car.pose(s, t), car.sp
+                for g, sp in [(A.pose(s, t), A.sp), (B.pose(s, t), B.sp)] + [(m.pose(t), m.sp) for m in traffic if m.shot == s]:
                     dx, dy = q[0] - g['x'], q[1] - g['y']
                     ca, sa = math.cos(g['yaw']), math.sin(g['yaw'])
                     f, l = dx * ca + dy * sa, -dx * sa + dy * ca

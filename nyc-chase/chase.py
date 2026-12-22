@@ -181,7 +181,7 @@ def build():
     cm = city.cone_mesh()
     for i, c in enumerate(C.cones(A, B, SPECS)):
         o = link(f'cone{i}', cm, c.p0, coll=coll)
-        hid = C.cone_hidden(c, A, B, CONFIG)
+        hid = C.cone_hidden(c, A, B, CONFIG, traffic)
         if c.t_hit is None and not hid:
             continue
         P = [c.pose(t) for t in T]

@@ -836,9 +836,9 @@ def construction(coll):
     link('works', b.mesh('works'), coll=coll)
     bc, br = barricade_mesh(), barrel_mesh()
     # taper + zone edge along x = -1.5 .. and around the plate
-    for x, y, a in ((-6.4, 193.6, .12), (-4.2, 194.6, .15), (-2.0, 196.2, .3), (-1.4, 199.6, 1.45), (-1.7, 203.6, 1.52), (-1.9, 207.8, 1.6), (5.9, 214.2, 1.5), (5.9, 219.4, 1.62), (6.4, 209.6, 1.2), (-6.9, 222.6, .9)):
+    for x, y, a in C.BARRICADES:
         link('barricade', bc, (x, y, 0), a, coll)
-    for x, y in ((-1.45, 201.6), (-1.7, 205.7), (-1.95, 210.4), (5.6, 211.8), (5.7, 216.8), (5.7, 222.4)):
+    for x, y in C.BARRELS:
         link('barrel', br, (x, y, 0), 0, coll)
     b = MB()                                                                           # diamond warning sign
     from PIL import Image, ImageDraw, ImageFont

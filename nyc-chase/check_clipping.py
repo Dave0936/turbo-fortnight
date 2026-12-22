@@ -46,6 +46,12 @@ def run(verbose=True):
                 k = (s, n, n2)
                 if d < near.get(k, (9, 0))[0]:
                     near[k] = (d, t)
+            for (x, y, h), (hw, hd) in [(b, (1.0, .30)) for b in C.BARRICADES] + [((x, y, 0.), (.30, .30)) for x, y in C.BARRELS]:
+                if abs(x - g['x']) + abs(y - g['y']) < 8 and not (n in 'AB' and s == 4 and g['zf'] > .5):
+                    e = np.array([np.cos(h), np.sin(h)]); o = np.array([-e[1], e[0]])
+                    d = gap(q, np.array([x, y]) + np.array([e * hw + o * hd, e * hw - o * hd, -e * hw - o * hd, -e * hw + o * hd]))
+                    if d < near.get((s, n, f'works@{x:.0f},{y:.0f}'), (9, 0))[0]:
+                        near[(s, n, f'works@{x:.0f},{y:.0f}')] = (d, t)
             if n in 'AB' and s != 4 or (n in 'AB' and g['y'] < 200):
                 if np.abs(q[:, 0]).max() > C.HALF and abs(g['y'] - C.ELIZ) > 9 and s != 2:
                     bad.append((t, n, 'over curb'))
@@ -57,18 +63,23 @@ def run(verbose=True):
                 k = (s, 'CAM', n)
                 if d < near.get(k, (9, 0))[0]:
                     near[k] = (d, t)
-    for i, c in enumerate(C.cones(A, B, SPECS)):                                       # leftovers from another shot
-        hid = C.cone_hidden(c, A, B, CONFIG)
+    boxes = [(n, SPECS[k], C.car_matrices(SPECS[k], C.REST | g)[0]) for (n, _, g), (k, _) in zip(P, park)]
+    for i, c in enumerate(C.cones(A, B, SPECS)):                                       # cones against every body, every frame
+        hid = C.cone_hidden(c, A, B, CONFIG, T)
         for f in range(CONFIG['FRAMES']):
             t = f / CONFIG['FPS']; s = C.shot_at(CONFIG, t)
-            if s == c.shot or s in hid:
+            if s in hid:
                 continue
-            q = c.pose(t)[1]
-            for n, car in (('A', A), ('B', B)):
-                d = gap(np.array([[q[0] - .19, q[1] - .19], [q[0] + .19, q[1] - .19], [q[0] + .19, q[1] + .19], [q[0] - .19, q[1] + .19]]), obb(car.sp, car.pose(s, t)))
-                if d < near.get((s, n, f'cone{i}'), (9, 0))[0]:
-                    near[(s, n, f'cone{i}')] = (d, t)
-    hits = {k: v for k, v in near.items() if v[0] < (.25 if k[1] == 'CAM' else .04)}
+            R, q = c.pose(t)
+            Q = C.CONE_PTS @ R.T + q
+            V = [('A', A.sp, C.car_matrices(A.sp, A.pose(s, t))[0]), ('B', B.sp, C.car_matrices(B.sp, B.pose(s, t))[0])]
+            V += [(f'{m.kind}#{j}', SPECS[m.kind], C.car_matrices(SPECS[m.kind], m.pose(t))[0]) for j, m in enumerate(T) if m.shot == s] + boxes
+            for n, sp, (Rb, tb) in V:
+                if abs(tb[0] - q[0]) + abs(tb[1] - q[1]) < 7:
+                    d = -C.cone_depth(sp, Rb, tb, Q)[0]
+                    if d < near.get((s, n, f'cone{i}'), (9, 0))[0]:
+                        near[(s, n, f'cone{i}')] = (d, t)
+    hits = {k: v for k, v in near.items() if v[0] < (.25 if k[1] == 'CAM' else -.05 if k[2][:4] == 'cone' else .04)}
     if verbose:
         for k, v in sorted(near.items(), key=lambda kv: kv[1][0])[:14]:
             print(f'shot {k[0]}  {k[1]:>10} vs {k[2]:<18} min gap {v[0]:+.2f} m at t={v[1]:.2f}s')
