@@ -1,3 +1,5 @@
 .cache/
 __pycache__/
 *.mp4.part
+sound/src/
+sound/work/

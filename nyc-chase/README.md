@@ -5,6 +5,8 @@ Everything is procedural: a Blender (`bpy`) scene path-traced with Cycles on the
 volumetric pass for tire smoke, steam, sparks and haze. No downloaded models or textures.
 
 - `nyc_chase_scene14B.mp4`: the finished film (H.264, `yuv420p`, 450 frames, no audio)
+- `nyc_chase_scene14B_sound.mp4`: the same picture with stereo sound effects (AAC)
+- `sound/`: builds the sound from the animation's own motion and event times; the licensed recordings it needs are listed in `sound/mix.py` and are not in the repo
 - `keyframes/`: check frames at t = 2.0, 5.5, 9.0 and 13.5 s
 
 ## Re-rendering
