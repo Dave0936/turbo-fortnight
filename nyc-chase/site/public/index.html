@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene 14B: a 15-second car chase and the prompt behind it</title>
+<meta name="description" content="A 15-second New York car chase, shown with the written prompt and the four pictures it was made from.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Scene 14B: a 15-second car chase">
+<meta property="og:description" content="The film, the prompt and the four pictures it was made from.">
+<meta property="og:image" content="https://nycchase.david-e1a.workers.dev/img/poster.jpg">
+<meta property="og:type" content="video.other">
+<meta name="theme-color" content="#15171b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#shots">Skip the film</a>
+
+<header class="film" id="film">
+  <div class="wrap">
+    <div class="top">
+      <h1>A 15-second car chase, made from one written prompt and four pictures</h1>
+      <nav aria-label="On this page">
+        <a href="#shots">Shots</a><a href="#pictures">Pictures</a><a href="#prompt">Prompt</a><a href="#making">Making</a>
+      </nav>
+    </div>
+
+    <div class="stage">
+      <video id="v" controls playsinline preload="metadata" poster="/img/poster.jpg" width="1920" height="1080" aria-label="The finished chase film, 15 seconds, with sound effects and no speech">
+        <source src="/media/chase-720.mp4" type="video/mp4" media="(max-width: 820px)">
+        <source src="/media/chase-1080.mp4" type="video/mp4">
+      </video>
+      <div class="map" role="img" aria-label="The hand-drawn route map from the brief. Markers on it follow both cars and the camera while the film plays.">
+        <svg id="map" viewBox="225 42 441 945" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <image href="/img/source-route.jpg" x="0" y="0" width="864" height="1152"/>
+          <path id="trail" class="trail"/><path id="cone" class="cone"/><circle id="mC" class="mC" r="7.5"/>
+          <g id="mB" class="m mB"><circle r="13"/><text y="5.5">B</text></g>
+          <g id="mA" class="m mA"><circle r="13"/><text y="5.5">A</text></g>
+        </svg>
+      </div>
+      <div class="cues" role="group" aria-label="Jump to a shot">
+        <button type="button" data-t="0" data-e="3.5"><i></i><b>Broome St</b><span>Low pursuit</span></button>
+        <button type="button" data-t="3.5" data-e="7"><i></i><b>Elizabeth St</b><span>Corner drift</span></button>
+        <button type="button" data-t="7" data-e="11"><i></i><b>Elizabeth to Canal</b><span>Slalom</span></button>
+        <button type="button" data-t="11" data-e="15"><i></i><b>Canal St</b><span>The jump</span></button>
+      </div>
+      <ul class="key">
+        <li><em class="kA">A</em>Black car</li><li><em class="kB">B</em>Silver car</li><li><em class="kC"></em>Camera</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap shots" id="shots">
+  <div class="head">
+    <h2>Four drawings became four shots</h2>
+    <p>Drag across a frame to wipe between the storyboard and the film. The words underneath are the ones the prompt used.</p>
+  </div>
+  <div class="grid">
+    <article class="shot">
+      <div class="wipe" data-wipe style="--p:38%">
+        <img src="/img/shot1-film.jpg" width="1280" height="730" loading="lazy" alt="Film: Low view of the black car and the silver car charging toward the camera between taxis">
+        <img class="over" src="/img/shot1-drawing.jpg" width="1280" height="730" loading="lazy" alt="Storyboard: Low view of the black car and the silver car charging toward the camera between taxis">
+        <span class="tag l">Storyboard</span><span class="tag r">Film</span><s></s>
+        <input type="range" min="0" max="100" value="38" aria-label="Wipe between storyboard and film, the first shot">
+      </div>
+      <div class="row"><h3 class="blade">Broome St</h3><button type="button" class="btn" data-play="0">Play the first shot</button></div>
+      <blockquote>“Camera tracks low behind the vehicles as Car B aggressively pursues Car A northbound on Broome St. Both weave past slow-moving yellow cabs.”</blockquote>
+    </article>
+    <article class="shot">
+      <div class="wipe" data-wipe style="--p:45%">
+        <img src="/img/shot2-film.jpg" width="1280" height="730" loading="lazy" alt="Film: High view past a fire escape of the black car sliding through an intersection with the silver car behind it">
+        <img class="over" src="/img/shot2-drawing.jpg" width="1280" height="730" loading="lazy" alt="Storyboard: High view past a fire escape of the black car sliding through an intersection with the silver car behind it">
+        <span class="tag l">Storyboard</span><span class="tag r">Film</span><s></s>
+        <input type="range" min="0" max="100" value="45" aria-label="Wipe between storyboard and film, the drift">
+      </div>
+      <div class="row"><h3 class="blade">Elizabeth St</h3><button type="button" class="btn" data-play="3.5">Play the drift</button></div>
+      <blockquote>“Car A initiates a hard, smoky 90-degree left-to-north drift, clipping the corner apex and throwing up sparks.”</blockquote>
+    </article>
+    <article class="shot">
+      <div class="wipe" data-wipe style="--p:48%">
+        <img src="/img/shot3-film.jpg" width="1280" height="730" loading="lazy" alt="Film: Rear view of both cars swerving between yellow cabs, throwing sparks">
+        <img class="over" src="/img/shot3-drawing.jpg" width="1280" height="730" loading="lazy" alt="Storyboard: Rear view of both cars swerving between yellow cabs, throwing sparks">
+        <span class="tag l">Storyboard</span><span class="tag r">Film</span><s></s>
+        <input type="range" min="0" max="100" value="48" aria-label="Wipe between storyboard and film, the slalom">
+      </div>
+      <div class="row"><h3 class="blade">Elizabeth to Canal</h3><button type="button" class="btn" data-play="7">Play the slalom</button></div>
+      <blockquote>“Cars slalom dynamically around a stalled delivery truck and swerving yellow cabs.”</blockquote>
+    </article>
+    <article class="shot">
+      <div class="wipe" data-wipe style="--p:42%">
+        <img src="/img/shot4-film.jpg" width="1280" height="730" loading="lazy" alt="Film: The black car in the air above the roadworks">
+        <img class="over" src="/img/shot4-drawing.jpg" width="1280" height="730" loading="lazy" alt="Storyboard: The black car in the air above the roadworks">
+        <span class="tag l">Storyboard</span><span class="tag r">Film</span><s></s>
+        <input type="range" min="0" max="100" value="42" aria-label="Wipe between storyboard and film, the jump">
+      </div>
+      <div class="row"><h3 class="blade">Canal St</h3><button type="button" class="btn" data-play="11">Play the jump</button></div>
+      <blockquote>“Car A hits an uneven steel road construction plate at high speed, getting airborne with front-wheels-up pitch, generating a shower of undercarriage sparks.”</blockquote>
+    </article>
+  </div>
+</section>
+
+<section class="wrap pictures" id="pictures">
+  <div class="head">
+    <h2>The four pictures</h2>
+    <p>Each one settled something different. Select any picture to see it full size.</p>
+  </div>
+  <div class="board tall">
+    <figure><button type="button" data-full="/img/source-route.jpg"><img src="/img/source-route.jpg" width="864" height="1152" loading="lazy" alt="Pencil map of Broome, Elizabeth and Canal Streets with the chase route in red and four numbered cameras"></button>
+      <figcaption><b>The route</b> gave the streets: the order of the blocks, the drift corner, the roadworks before Canal and the ramp to the bridge.</figcaption></figure>
+    <figure><button type="button" data-full="/img/source-storyboard.jpg"><img src="/img/source-storyboard.jpg" width="1152" height="864" loading="lazy" alt="Four-panel storyboard: low pursuit, corner drift from above, slalom through cabs, and the jump over a road plate"></button>
+      <figcaption><b>The storyboard</b> gave the framing: one panel for each shot, in this order.</figcaption></figure>
+  </div>
+  <div class="board">
+    <figure><button type="button" data-full="/img/source-golden-hour.jpg"><img src="/img/source-golden-hour.jpg" width="1344" height="756" loading="lazy" alt="Black 1970s muscle car sliding past yellow cabs on a brick tenement street in low golden light"></button>
+      <figcaption><b>Golden hour</b> gave the light, the brick tenements and the black car.</figcaption></figure>
+    <figure><button type="button" data-full="/img/source-dusk.jpg"><img src="/img/source-dusk.jpg" width="1344" height="756" loading="lazy" alt="Silver sports sedan throwing sparks on a steel road plate beside a black muscle car at dusk"></button>
+      <figcaption><b>Dusk</b> gave the silver car, the steel plate, the sparks and the street steam.</figcaption></figure>
+  </div>
+</section>
+
+<section class="prompt" id="prompt">
+  <div class="wrap">
+    <div class="head">
+      <h2>The prompt, in full</h2>
+      <p>This is everything that was asked for. Sound effects were a later request, once the picture was finished.</p>
+      <button type="button" class="btn" id="copy">Copy the prompt</button>
+    </div>
+    <div class="sheet">
+<p>create a video using the following prompt and source images</p>
+<p>Objective: Generate and offline-render a 15-second cinematic 3D action car chase sequence through a New York City street grid (Chinatown / Lower Manhattan) using Three.js (or a custom Blender Python script via headless Chromium/Playwright &amp; FFmpeg) rendered to 1920x1080, 30fps, H.264 MP4 (<b>yuv420p</b>).</p>
+<h3>Reference Guidelines (Use Attached Images)</h3>
+<ul>
+<li>Route Blueprint (Image 1 - <b>id-0379-0-image.jpg</b>): Exact spatial layout of Broome St., Elizabeth St., and Canal St., including the intersection 90° drift, parked yellow cabs, manhole steam vents, construction zone, and elevated train line.
+</li>
+<li>Storyboard Sequence (Image 2 - <b>470bcf3c.jpg</b>): Follow the 4-shot cinematic pacing and framing: low tracking, high-angle fire escape drift, slalom weaving through traffic, and the final airborne steel-plate leap.
+</li>
+<li>Cinematic Art (Image 3 &amp; 4 - <b>8db65649-8e0e-5b3f-b669-48a7f87e0088.jpg</b>, <b>f2ee4663f52b.jpg</b>): Match the golden-hour dusk lighting, wet pavement reflection, heavy manhole steam, tire smoke, sparks, tenement facades, and iron fire escapes.
+</li></ul>
+<h3>Vehicle Specifications &amp; Physics</h3>
+<ul>
+<li>Car A (Lead): Black 1970s vintage American muscle car (Dodge Charger / classic coupe).
+</li>
+<li>Car B (Pursuit): Silver sports sedan interceptor with flashing red-and-blue grille/dash lights.
+</li>
+<li>Traffic: 6–8 iconic yellow NYC taxi cabs, delivery vans, and parked civilian vehicles lining the curbs.
+</li>
+<li>Physics Constraints: Realistic tire-smoke generation upon drift/brake, body roll, nose-dive on hard braking, sparks when undercarriage/steel road plates intersect, and suspension compression during the airborne jump.
+</li></ul>
+<h3>Choreography &amp; Camera Sequence (15 Seconds / 450 Frames)</h3>
+<ul>
+<li>Shot 1 (0s – 3.5s): Low Tracking Tailgate (CAM 4 / 1):
+<ul>
+<li>Camera tracks low behind the vehicles as Car B aggressively pursues Car A northbound on Broome St. Both weave past slow-moving yellow cabs. Tire smoke and exhaust blur.
+</li></ul>
+</li>
+<li>Shot 2 (3.5s – 7.0s): 90° Corner Drift (CAM 2):
+<ul>
+<li>High-angle tracking shot from a fire escape vantage at Elizabeth St. Car A initiates a hard, smoky 90-degree left-to-north drift, clipping the corner apex and throwing up sparks. Car B slides hard in pursuit right behind it, counter-steering through tire smoke.
+</li></ul>
+</li>
+<li>Shot 3 (7.0s – 11.0s): Slalom &amp; Traffic Swerve (CAM 1 / 3):
+<ul>
+<li>Low-angle tracking from street level. Cars slalom dynamically around a stalled delivery truck and swerving yellow cabs. Car A swerves around construction barriers as orange traffic cones scatter.
+</li></ul>
+</li>
+<li>Shot 4 (11.0s – 15.0s): Steel-Plate Airborne Leap &amp; Bridge Exit (CAM 1 / Hero Low):
+<ul>
+<li>Camera sits low near road construction on Canal St. Car A hits an uneven steel road construction plate at high speed, getting airborne with front-wheels-up pitch, generating a shower of undercarriage sparks. Car B hits the crest immediately after as both speed toward the elevated bridge/ramp structure.
+</li></ul>
+</li></ul>
+<h3>Lighting &amp; Environment Details</h3>
+<ul>
+<li>Late afternoon golden-hour/dusk sky with warm low-angle sunlight hitting upper brick tenement facades and casting long shadows across wet, steam-vented asphalt.
+</li>
+<li>Dynamic particle systems for tire smoke (fading gray/white), sparks (bright orange emitter particles on impact), and manhole steam (rising translucent white vapor).
+</li>
+<li>Lens motion blur, low camera vibration, and subtle handheld/shaky tracking during extreme acceleration to emphasize cinematic realism.
+</li></ul>
+<h3>Execution Requirements</h3>
+<ul>
+<li>Put all adjustable variables (<b>CHASE_SPEED</b>, <b>DRIFT_ANGLE</b>, <b>SPARK_COUNT</b>, <b>SMOKE_DENSITY</b>, <b>CAM_CUTS</b>) in a clean <b>CONFIG</b> object at the top.
+</li>
+<li>Multi-Frame Visual Check: Before generating the final video, render and output keyframe PNGs at t = 2.0s, t = 5.5s, t = 9.0s, and t = 13.5s. Visually inspect for realistic car orientation, body roll/drifting angles, background building alignment, and collision clipping. Fix any anomalies before encoding the final 450-frame MP4.
+</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="making" id="making">
+  <div class="wrap">
+    <div class="head">
+      <h2>One frame, before and after the smoke</h2>
+      <p>The street and cars are rendered first. Smoke, steam, sparks and haze go on afterwards, so they can be tuned without rendering the city again.</p>
+    </div>
+    <div class="wipe wide" data-wipe>
+      <img src="/img/drift-after.jpg" width="1600" height="900" loading="lazy" alt="The finished drift, with a curl of backlit tyre smoke hiding half of the silver car">
+      <img class="over" src="/img/drift-before.jpg" width="1600" height="900" loading="lazy" alt="The same frame without effects: both cars, their skid marks and a clear street">
+      <span class="tag l">Rendered street</span><span class="tag r">Finished frame</span><s></s>
+      <input type="range" min="0" max="100" value="50" aria-label="Wipe between the rendered street and the finished frame">
+    </div>
+    <div class="cols">
+      <div><h3>Everything is code</h3><p>The buildings, signs, cabs and both cars are built by script in Blender. No models or stock footage were used.</p></div>
+      <div><h3>The cars have weight</h3><p>They follow the route at set speeds, and a small physics model adds the body roll, the nose-dive under braking and the suspension travel on landing.</p></div>
+      <div><h3>Test frames came first</h3><p>The prompt asked for stills to be checked before the final render. Checking frames caught traffic cones passing through bodywork and smoke that hid the second car.</p></div>
+      <div><h3>Sound follows the picture</h3><p>Engine, tyre, siren and metal sounds are placed using the same motion data, so each one moves with its car.</p></div>
+    </div>
+    <div class="differs">
+      <h3>Where the film departs from the brief</h3>
+      <ul>
+        <li>The drift is filmed from the opposite corner to CAM 2 on the map. That matches the storyboard panel and puts the sun behind the smoke.</li>
+        <li>The silver car has the grille and dash lights the prompt describes, not the roof bar drawn in the storyboard.</li>
+        <li>It looks like stylised computer graphics. It doesn’t match the photographic finish of the last two pictures.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><p>1920 × 1080, 30 frames a second, 450 frames. Sound effects from Epidemic Sound.</p><a href="#film">Back to the film</a></footer>
+
+<dialog id="box" aria-label="Full-size picture"><button type="button" class="btn">Close</button><img alt=""></dialog>
+<script type="text/plain" id="raw">create a video using the following prompt and source images
+
+Objective: Generate and offline-render a 15-second cinematic 3D action car chase sequence through a New York City street grid (Chinatown / Lower Manhattan) using Three.js (or a custom Blender Python script via headless Chromium/Playwright & FFmpeg) rendered to 1920x1080, 30fps, H.264 MP4 (`yuv420p`).
+Reference Guidelines (Use Attached Images):
+
+* Route Blueprint (Image 1 - `id-0379-0-image.jpg`): Exact spatial layout of Broome St., Elizabeth St., and Canal St., including the intersection 90° drift, parked yellow cabs, manhole steam vents, construction zone, and elevated train line.
+* Storyboard Sequence (Image 2 - `470bcf3c.jpg`): Follow the 4-shot cinematic pacing and framing: low tracking, high-angle fire escape drift, slalom weaving through traffic, and the final airborne steel-plate leap.
+* Cinematic Art (Image 3 & 4 - `8db65649-8e0e-5b3f-b669-48a7f87e0088.jpg`, `f2ee4663f52b.jpg`): Match the golden-hour dusk lighting, wet pavement reflection, heavy manhole steam, tire smoke, sparks, tenement facades, and iron fire escapes.
+
+Vehicle Specifications & Physics:
+
+* Car A (Lead): Black 1970s vintage American muscle car (Dodge Charger / classic coupe).
+* Car B (Pursuit): Silver sports sedan interceptor with flashing red-and-blue grille/dash lights.
+* Traffic: 6–8 iconic yellow NYC taxi cabs, delivery vans, and parked civilian vehicles lining the curbs.
+* Physics Constraints: Realistic tire-smoke generation upon drift/brake, body roll, nose-dive on hard braking, sparks when undercarriage/steel road plates intersect, and suspension compression during the airborne jump.
+
+Choreography & Camera Sequence (15 Seconds / 450 Frames):
+
+* Shot 1 (0s – 3.5s): Low Tracking Tailgate (CAM 4 / 1):
+   * Camera tracks low behind the vehicles as Car B aggressively pursues Car A northbound on Broome St. Both weave past slow-moving yellow cabs. Tire smoke and exhaust blur.
+* Shot 2 (3.5s – 7.0s): 90° Corner Drift (CAM 2):
+   * High-angle tracking shot from a fire escape vantage at Elizabeth St. Car A initiates a hard, smoky 90-degree left-to-north drift, clipping the corner apex and throwing up sparks. Car B slides hard in pursuit right behind it, counter-steering through tire smoke.
+* Shot 3 (7.0s – 11.0s): Slalom & Traffic Swerve (CAM 1 / 3):
+   * Low-angle tracking from street level. Cars slalom dynamically around a stalled delivery truck and swerving yellow cabs. Car A swerves around construction barriers as orange traffic cones scatter.
+* Shot 4 (11.0s – 15.0s): Steel-Plate Airborne Leap & Bridge Exit (CAM 1 / Hero Low):
+   * Camera sits low near road construction on Canal St. Car A hits an uneven steel road construction plate at high speed, getting airborne with front-wheels-up pitch, generating a shower of undercarriage sparks. Car B hits the crest immediately after as both speed toward the elevated bridge/ramp structure.
+
+Lighting & Environment Details:
+
+* Late afternoon golden-hour/dusk sky with warm low-angle sunlight hitting upper brick tenement facades and casting long shadows across wet, steam-vented asphalt.
+* Dynamic particle systems for tire smoke (fading gray/white), sparks (bright orange emitter particles on impact), and manhole steam (rising translucent white vapor).
+* Lens motion blur, low camera vibration, and subtle handheld/shaky tracking during extreme acceleration to emphasize cinematic realism.
+
+Execution Requirements:
+
+* Put all adjustable variables (`CHASE_SPEED`, `DRIFT_ANGLE`, `SPARK_COUNT`, `SMOKE_DENSITY`, `CAM_CUTS`) in a clean `CONFIG` object at the top.
+* Multi-Frame Visual Check: Before generating the final video, render and output keyframe PNGs at t = 2.0s, t = 5.5s, t = 9.0s, and t = 13.5s. Visually inspect for realistic car orientation, body roll/drifting angles, background building alignment, and collision clipping. Fix any anomalies before encoding the final 450-frame MP4.</script>
+<script>const PATH=[[437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,437,438,438,439,439,440,441,441,442,443,444,445,445,446,446,447,448,448,448,448,449,449,449,448,448,448,447,447,446,445,445,305,309,313,317,322,326,330,334,338,342,345,349,352,356,359,362,365,368,371,374,377,380,382,385,387,390,392,395,397,399,401,403,405,406,408,410,411,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,438,438,439,439,439,439,439,439,439,439,439,438,438,438,437,437,437,436,436,436,435,435,435,435,435,435,435,436,436,436,437,437,438,439,440,441,442,442,443,445,446,446,447,448,449,450,451,451,452,452,452,452,452,452,451,451,451,450,450,449,449,448,448,448,448,448,448,448,448,448,448,448,449,449,449,449,450,450,451,451,451,452,452,453,453,453,454,454,455,456,457,458,459,461,462,463,464,465,466,468,469,470,471,472,473,474,475,476,477,479,480,481,482,483,484,485,486,488,489,490,491],[984,982,979,977,974,972,969,967,964,962,959,956,954,951,948,946,943,940,938,935,933,930,927,925,922,920,918,915,913,910,908,905,903,900,898,896,893,891,887,883,879,874,870,866,861,857,853,848,844,839,835,830,826,645,645,645,645,645,645,645,645,645,645,645,645,645,645,645,645,645,645,645,644,644,644,643,642,642,641,640,639,638,636,635,634,632,631,629,627,626,624,622,620,617,615,613,610,608,605,603,600,597,595,592,589,603,600,596,593,590,586,583,579,575,572,568,565,561,557,554,550,546,542,539,535,531,528,524,521,517,514,511,508,505,502,499,496,493,490,487,484,481,478,474,471,468,465,461,458,455,451,447,444,440,437,433,429,426,422,418,415,411,407,403,400,411,407,403,399,394,390,386,382,378,373,369,365,360,356,348,338,328,318,308,298,288,278,268,258,248,238,228,218,208,203,199,196,193,190,187,184,181,178,175,172,169,166,163,160,157,154,151,148,145,142,139,135,132,129,126,123,120,117,113,110,107],[440,440,440,440,440,439,439,439,439,439,438,438,438,438,438,437,437,437,437,437,437,437,437,437,437,438,438,439,439,440,441,441,442,443,444,445,445,446,447,447,448,448,449,449,449,449,449,448,448,447,447,446,445,263,267,272,276,280,285,289,293,298,302,306,311,315,319,323,327,331,335,339,343,347,350,354,357,360,364,367,370,373,376,379,382,385,388,391,394,396,399,401,404,406,408,410,413,415,417,419,420,422,423,425,426,444,444,444,444,445,445,445,445,445,444,444,444,444,444,443,443,443,442,442,441,441,441,440,440,440,440,440,440,440,440,440,440,440,441,441,441,442,442,443,443,444,444,445,446,446,447,448,449,449,450,451,451,452,452,452,452,452,452,452,452,447,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,448,449,449,449,449,449,449,449,450,450,451,451,451,452,452,452,453,453,453,454,454,454,456,457,458,459,460,461,462,463,464,466,467,468,469,470,471,473,474,475],[998,995,993,990,987,985,982,979,977,974,971,969,966,963,961,958,955,952,950,947,944,941,939,936,933,931,928,926,923,920,918,916,913,911,908,906,904,901,899,896,894,891,888,884,879,875,871,867,862,858,853,849,844,646,646,646,646,646,646,646,646,646,646,646,646,646,647,647,647,647,647,647,647,647,647,647,647,647,647,647,647,646,646,646,645,644,644,643,642,641,640,639,638,636,635,633,632,630,628,626,624,622,620,618,615,621,617,614,610,607,603,599,596,592,589,585,581,578,574,570,567,563,560,556,552,549,545,542,538,534,531,527,524,521,518,514,511,508,505,502,499,496,493,490,487,484,481,478,474,471,468,465,461,458,454,451,447,444,440,436,433,429,426,422,418,463,459,455,451,447,443,439,435,431,427,423,419,415,411,407,403,398,394,390,386,382,378,374,369,365,361,357,350,340,330,321,311,301,292,282,272,263,253,243,234,224,214,205,202,199,196,193,190,187,184,181,178,175,172,169,166,163,160,157,154,151],[429,428,428,428,428,428,428,427,427,427,427,427,426,426,426,426,425,425,425,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,425,425,425,426,426,427,428,429,429,430,431,431,431,432,432,433,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,474,434,434,434,434,434,434,434,434,434,434,434,434,434,433,433,433,433,432,432,432,431,431,431,430,430,429,429,429,429,428,428,428,429,429,429,429,429,430,430,430,431,431,432,433,433,434,435,436,437,438,438,439,440,440,441,441,442,442,442,442,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,428,429,429,429,429,429,429,430,430,430,431,431,432,432,433,434,434,435,435,436,436,437,438,438,439,440,440],[1000,1000,1000,1000,998,995,992,990,987,984,981,978,975,971,968,965,962,959,956,952,949,946,943,939,936,933,930,927,923,920,917,913,909,906,902,898,894,890,885,879,873,867,861,855,849,844,838,833,827,822,817,812,807,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,595,639,636,632,628,625,621,617,614,610,606,603,599,595,592,588,584,581,577,573,570,566,562,559,555,552,548,545,541,538,535,532,529,526,523,520,517,514,511,508,505,502,499,496,492,489,486,482,479,475,472,468,465,461,457,454,450,446,442,439,435,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,294,293,293,293,293,293,293,293,293,293,293,292,292,291,290,290,289,288,287,285,283,280,277,274,270,266,263,259,255,251,247,242,238,233,228,223,217,212,207]];</script>
+<script src="/app.js" defer></script>
+</body>
+</html>

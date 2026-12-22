@@ -1,0 +1,37 @@
+create a video using the following prompt and source images
+
+Objective: Generate and offline-render a 15-second cinematic 3D action car chase sequence through a New York City street grid (Chinatown / Lower Manhattan) using Three.js (or a custom Blender Python script via headless Chromium/Playwright & FFmpeg) rendered to 1920x1080, 30fps, H.264 MP4 (`yuv420p`).
+Reference Guidelines (Use Attached Images):
+
+* Route Blueprint (Image 1 - `id-0379-0-image.jpg`): Exact spatial layout of Broome St., Elizabeth St., and Canal St., including the intersection 90° drift, parked yellow cabs, manhole steam vents, construction zone, and elevated train line.
+* Storyboard Sequence (Image 2 - `470bcf3c.jpg`): Follow the 4-shot cinematic pacing and framing: low tracking, high-angle fire escape drift, slalom weaving through traffic, and the final airborne steel-plate leap.
+* Cinematic Art (Image 3 & 4 - `8db65649-8e0e-5b3f-b669-48a7f87e0088.jpg`, `f2ee4663f52b.jpg`): Match the golden-hour dusk lighting, wet pavement reflection, heavy manhole steam, tire smoke, sparks, tenement facades, and iron fire escapes.
+
+Vehicle Specifications & Physics:
+
+* Car A (Lead): Black 1970s vintage American muscle car (Dodge Charger / classic coupe).
+* Car B (Pursuit): Silver sports sedan interceptor with flashing red-and-blue grille/dash lights.
+* Traffic: 6–8 iconic yellow NYC taxi cabs, delivery vans, and parked civilian vehicles lining the curbs.
+* Physics Constraints: Realistic tire-smoke generation upon drift/brake, body roll, nose-dive on hard braking, sparks when undercarriage/steel road plates intersect, and suspension compression during the airborne jump.
+
+Choreography & Camera Sequence (15 Seconds / 450 Frames):
+
+* Shot 1 (0s – 3.5s): Low Tracking Tailgate (CAM 4 / 1):
+   * Camera tracks low behind the vehicles as Car B aggressively pursues Car A northbound on Broome St. Both weave past slow-moving yellow cabs. Tire smoke and exhaust blur.
+* Shot 2 (3.5s – 7.0s): 90° Corner Drift (CAM 2):
+   * High-angle tracking shot from a fire escape vantage at Elizabeth St. Car A initiates a hard, smoky 90-degree left-to-north drift, clipping the corner apex and throwing up sparks. Car B slides hard in pursuit right behind it, counter-steering through tire smoke.
+* Shot 3 (7.0s – 11.0s): Slalom & Traffic Swerve (CAM 1 / 3):
+   * Low-angle tracking from street level. Cars slalom dynamically around a stalled delivery truck and swerving yellow cabs. Car A swerves around construction barriers as orange traffic cones scatter.
+* Shot 4 (11.0s – 15.0s): Steel-Plate Airborne Leap & Bridge Exit (CAM 1 / Hero Low):
+   * Camera sits low near road construction on Canal St. Car A hits an uneven steel road construction plate at high speed, getting airborne with front-wheels-up pitch, generating a shower of undercarriage sparks. Car B hits the crest immediately after as both speed toward the elevated bridge/ramp structure.
+
+Lighting & Environment Details:
+
+* Late afternoon golden-hour/dusk sky with warm low-angle sunlight hitting upper brick tenement facades and casting long shadows across wet, steam-vented asphalt.
+* Dynamic particle systems for tire smoke (fading gray/white), sparks (bright orange emitter particles on impact), and manhole steam (rising translucent white vapor).
+* Lens motion blur, low camera vibration, and subtle handheld/shaky tracking during extreme acceleration to emphasize cinematic realism.
+
+Execution Requirements:
+
+* Put all adjustable variables (`CHASE_SPEED`, `DRIFT_ANGLE`, `SPARK_COUNT`, `SMOKE_DENSITY`, `CAM_CUTS`) in a clean `CONFIG` object at the top.
+* Multi-Frame Visual Check: Before generating the final video, render and output keyframe PNGs at t = 2.0s, t = 5.5s, t = 9.0s, and t = 13.5s. Visually inspect for realistic car orientation, body roll/drifting angles, background building alignment, and collision clipping. Fix any anomalies before encoding the final 450-frame MP4.
