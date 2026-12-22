@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Totality 2027</title>
+<meta name="claude:search" content="An interactive, scroll-driven simulation of the total solar eclipse of 2 August 2027, seen from Luxor. The page darkens from blue desert sky to the corona and back, then shows the Moon's shadow crossing a 3D Earth. Visitors pick any city to see what they will get, sit through totality in real time and save a poster. An eclipse simulator, map and countdown.">
+<meta name="description" content="Scroll through the total solar eclipse of 2 August 2027, then find out what you will see from where you are.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b5cab">
+<link rel="preload" href="assets/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#place">Skip to your place</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header>
+  <a href="#top" class="brand">Totality 2027</a>
+  <nav aria-label="Sections">
+    <a href="#sky">The sky</a><a href="#shadow">The shadow</a><a href="#place">Your place</a><a href="#fit">The coincidence</a><a href="#century">Until 2114</a>
+  </nav>
+  <button id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg><span>Sound off</span></button>
+  <claude-share></claude-share>
+</header>
+
+<main id="top">
+<div id="sky">
+  <section class="beat hero" id="b-hero">
+    <div class="copy">
+      <h1>At two minutes<br>past one,<br>it goes dark.</h1>
+      <p>Luxor, Egypt, Monday 2 August 2027. The Moon covers the Sun for <span data-f="dur">6 minutes 21 seconds</span>. There will not be a longer total eclipse until 2114.</p>
+      <p class="hint"><span class="fine">Too bright to look at. Hold the filter over the Sun, then scroll.</span><span class="coarse">Too bright to look at, so here is a filter. Scroll to start.</span></p>
+      <p class="flat">This browser has WebGL 2 turned off, so the sky and the globe are missing. The place finder and the maths still work.</p>
+    </div>
+  </section>
+
+  <section class="beat" id="b-first"><div class="copy">
+    <h2>First,<br>a nick.</h2>
+    <p>At <span data-f="c1">11:40</span> the Moon touches the edge of the Sun. Without the filter you would never know. Daylight is exactly as strong as it was.</p>
+  </div></section>
+
+  <section class="beat" id="b-thirds"><div class="copy">
+    <h2>Two thirds gone.<br>Still looks<br>like noon.</h2>
+    <p>Your pupils open as the light falls, so you don’t see the day dimming. You feel it instead: the Sun has stopped burning your arms.</p>
+  </div></section>
+
+  <section class="beat tall" id="b-look"><div class="copy">
+    <h2>Look down.</h2>
+    <p>Every gap between the leaves is a pinhole camera. The ground under the trees fills with hundreds of small Suns, and each one has a bite out of it.</p>
+  </div></section>
+
+  <section class="beat" id="b-wrong"><div class="copy">
+    <h2>The light<br>goes wrong.</h2>
+    <p>The blue drains out of the sky. Shadows turn razor-edged, because the Sun is now a thin line. Birds go to roost. The Moon’s shadow is 40 km away and coming at 2,400 km/h.</p>
+  </div></section>
+
+  <section class="beat tall" id="b-ring"><div class="copy">
+    <h2>Now take<br>the filter off.</h2>
+    <p>One last bead of sunlight comes through a valley on the edge of the Moon. Then it’s gone.</p>
+  </div></section>
+
+  <section class="beat tall" id="b-total"><div class="copy">
+    <h2>Totality</h2>
+    <p>This is the corona, the Sun’s outer atmosphere, combed into shape by its magnetic field. It is there every day. The rest of the time the Sun is about a million times too bright for you to see it.</p>
+    <p><button id="stay" type="button" class="btn">Stay for all <span data-f="durshort">6 min 21 s</span></button><small class="live">Real time, with sound</small></p>
+  </div></section>
+
+  <section class="beat taller" id="b-wide"><div class="copy">
+    <h2>Turn around.</h2>
+    <p>It’s sunset on every horizon at once. That is daylight from outside the shadow, about 130 km away in all directions.</p>
+    <p>Venus, Jupiter and Mercury are out. So is Sirius, at one in the afternoon.</p>
+    <p><small>The whole sky, seen lying on your back with your head to the north. The Sun is drawn nine times its true size.</small></p>
+  </div></section>
+
+  <section class="beat tall" id="b-end"><div class="copy">
+    <h2>Six minutes<br>is not long.</h2>
+    <p>A thread of pink hydrogen shows along the western edge, then a single bead of light. When you see the bead, the filter goes back on.</p>
+  </div></section>
+
+  <section class="beat" id="b-back"><div class="copy">
+    <h2>And it’s a hot<br>afternoon again.</h2>
+    <p>By <span data-f="c4">14:26</span> the Moon has left the Sun completely. Nobody around you has said anything sensible for an hour and a half.</p>
+  </div></section>
+</div>
+
+<div id="shadow">
+  <section class="beat" id="s-land"><div class="copy">
+    <h2>Now see it<br>from above.</h2>
+    <p>The shadow touches down in the Atlantic at <span data-f="g0">08:25</span> UTC. It is a dark spot 258 km across, inside a much wider dimness, and it reaches Spain and Morocco twenty minutes later.</p>
+  </div></section>
+  <section class="beat" id="s-fast"><div class="copy">
+    <h2>Concorde<br>would lose.</h2>
+    <p>Over Egypt the shadow moves at its slowest, 2,400 km/h. That is why Egypt gets the longest totality: the spot takes more than six minutes to pass over you.</p>
+  </div></section>
+  <section class="beat" id="s-ten"><div class="copy">
+    <h2>Ten countries,<br>three hours.</h2>
+    <p>Spain, Morocco, Algeria, Tunisia, Libya, Egypt, Sudan, Saudi Arabia, Yemen, Somalia. At <span data-f="g1">11:48</span> it slides off the Earth over the Indian Ocean.</p>
+  </div></section>
+
+  <section id="place">
+    <div class="pad" id="pad" role="application" aria-label="Globe. Drag to turn it, click or tap to choose a place, arrow keys to turn." tabindex="0">
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+      <div class="time">
+        <button type="button" id="play" aria-label="Play the shadow’s crossing"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5l11 7-11 7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+        <input type="range" id="when" min="-2.5" max="2.75" step="0.002" value="0.09" aria-label="Time, UTC">
+        <output id="whenout">10:05 UTC</output>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Where will you<br>be standing?</h2>
+      <div class="field">
+        <label for="city">Type a city<span class="live">, or pick a spot on the globe</span></label>
+        <input id="city" list="cities" autocomplete="off" spellcheck="false" placeholder="Luxor, Egypt">
+        <datalist id="cities"></datalist>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
+<section id="fit">
+  <div class="wrap">
+    <div class="text">
+      <h2>It only works by coincidence.</h2>
+      <p>The Sun is 400 times wider than the Moon. On 2 August 2027 it will also be 432 times farther away, so the Moon just covers it, with 8 per cent to spare. The Moon passes its closest point of the month that same morning, which is why this eclipse lasts so long.</p>
+      <p>It won’t always work. The Moon drifts away from us by 3.8 cm a year. In roughly 600 million years it will be too small to cover the Sun, and total eclipses will be over for good.</p>
+    </div>
+    <figure>
+      <svg id="discs" viewBox="-200 -200 400 400" role="img" aria-labelledby="fitout">
+        <g id="d-cor"></g><circle id="d-sun" r="150"/><circle id="d-moon" r="162"/>
+      </svg>
+      <figcaption>
+        <output id="fitout"></output>
+        <label for="dist">Move the Moon: <b id="distout"></b></label>
+        <input type="range" id="dist" min="345000" max="407000" step="500" value="351000">
+        <div class="ends"><span>345,000 km</span><span>407,000 km</span></div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="century">
+  <div class="wrap">
+    <h2>Nothing longer until 2114.</h2>
+    <p>Every total solar eclipse from 2027 to 2114, by how long it lasts at its best point. There are <span data-f="count">64</span>. Hover or tap one to see where it goes.</p>
+    <div id="chart"></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="table"><thead><tr><th scope="col">Date</th><th scope="col">Totality</th><th scope="col">Land under the centre line</th></tr></thead><tbody></tbody></table></div></details>
+  </div>
+</section>
+
+<section id="coda">
+  <div class="moon">
+    <p class="n" id="days">223</p>
+    <p class="u" id="daysu">days to get under it</p>
+  </div>
+  <div class="foot">
+    <p id="codawhere">Totality reaches Luxor at 13:02 on Monday 2 August 2027.</p>
+    <p class="acts"><a class="btn" href="#place">Choose where to stand</a><button type="button" class="btn ghost" id="poster">Save your poster</button></p>
+    <p id="saved" role="status"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h2>The whole eclipse is 22 numbers</h2>
+      <p>They describe the Moon’s shadow as a cone sweeping across the Earth. Every contact time, every city’s result, the darkness on the globe and the shape of each small Sun under the trees is computed from them, here, as you scroll. T is hours from 10:00 UTC.</p>
+      <div class="scroll"><table id="elements"></table></div>
+    </div>
+    <div class="notes">
+      <h3>Protect your eyes</h3>
+      <p>Outside totality, looking at the Sun needs certified eclipse glasses (ISO 12312-2). Sunglasses are not enough. In a partial eclipse the filter never comes off.</p>
+      <h3>What is real and what isn’t</h3>
+      <p>Contact times match published predictions to within a few seconds, a little less closely near the edge of the path. The planets and stars are where they will be. The corona follows a real method, a potential magnetic field, but its shape on the day can’t be known yet, so this one is invented. So are the sunspots, the Moon’s mountains and the skyline.</p>
+      <h3>Made with</h3>
+      <p>Ephemerides from Astronomy Engine. Earth imagery from NASA’s Blue Marble and Black Marble. Stars from d3-celestial. Type set in Jost and Reem Kufi.</p>
+    </div>
+  </div>
+</footer>
+
+<div id="hud" aria-hidden="true">
+  <div class="now"><b id="clock">11:40:19</b><span>Luxor</span></div>
+  <div class="now"><b id="pct">0%</b><span>covered</span></div>
+  <div class="track"><i id="bar"></i><svg id="phase" viewBox="-14 -14 28 28"></svg></div>
+</div>
+
+<div id="stayui" hidden>
+  <p id="staycap" role="status"></p>
+  <p id="stayleft"></p>
+  <button type="button" class="btn ghost" id="leave">Leave</button>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p class="noscript">This page draws the eclipse with JavaScript. The text below works without it.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
