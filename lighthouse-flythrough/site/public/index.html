@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse at dusk: a 12-second film and the prompt behind it</title>
+<meta name="description" content="A 12-second lighthouse flythrough, shown with the written prompt and the eight pictures it was made from.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Lighthouse at dusk: a 12-second film">
+<meta property="og:description" content="The film, the prompt and the eight pictures it was made from.">
+<meta property="og:image" content="https://lighthouse-flythrough.david-e1a.workers.dev/img/share.jpg">
+<meta property="og:type" content="video.other">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/libre-caslon-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#route">Skip the film</a>
+
+<header class="film" id="film">
+  <div class="stage">
+    <div class="title">
+      <h1>A pencil map became this 12-second film</h1>
+      <nav aria-label="On this page"><a href="#route">Route</a><a href="#pictures">Pictures</a><a href="#prompt">Prompt</a><a href="#making">Making</a></nav>
+    </div>
+    <video id="v" controls playsinline preload="metadata" poster="/img/poster.jpg" width="1920" height="1080" aria-label="The finished lighthouse film: 12 seconds, with sound effects and no speech">
+      <source src="/media/lighthouse-720.mp4" type="video/mp4" media="(max-width: 820px)">
+      <source src="/media/lighthouse-1080.mp4" type="video/mp4">
+    </video>
+    <div class="profile" id="profile">
+      <svg viewBox="0 0 1200 108" preserveAspectRatio="none" aria-hidden="true">
+        <path class="under" d="M0 93.5 L10 93.7 L20 93.8 L30 94 L40 94.1 L50 94.2 L60 94.4 L70 94.6 L80 94.7 L90 94.9 L100 95 L110 95.1 L120 95.2 L130 95.3 L140 95.4 L150 95.4 L160 95.4 L170 95.4 L180 95.4 L190 95.4 L200 95.4 L210 95.4 L220 95.4 L230 95.4 L240 95.3 L250 95.2 L260 95.1 L270 95 L280 94.8 L290 94.6 L300 94.5 L310 94.3 L320 94.1 L330 93.8 L340 93.5 L350 93.2 L360 92.9 L370 92.5 L380 92 L390 91.4 L400 90.9 L410 90.2 L420 89.4 L430 88.6 L440 87.7 L450 86.6 L460 85.6 L470 84.5 L480 83.3 L490 82 L500 80.7 L510 79.3 L520 77.8 L530 76.3 L540 74.7 L550 73 L560 71.3 L570 69.5 L580 67.7 L590 65.8 L600 63.9 L610 62 L620 60.1 L630 58.1 L640 56.2 L650 54.2 L660 52.3 L670 50.4 L680 48.5 L690 46.7 L700 44.9 L710 43.1 L720 41.4 L730 39.8 L740 38.2 L750 36.8 L760 35.4 L770 34 L780 32.7 L790 31.6 L800 30.5 L810 29.4 L820 28.5 L830 27.6 L840 26.8 L850 26 L860 25.3 L870 24.6 L880 24.1 L890 23.5 L900 23 L910 22.6 L920 22.2 L930 21.8 L940 21.5 L950 21.3 L960 21 L970 20.8 L980 20.6 L990 20.5 L1000 20.3 L1010 20.2 L1020 20.1 L1030 20 L1040 19.9 L1050 19.9 L1060 19.9 L1070 19.9 L1080 19.9 L1090 20 L1100 20 L1110 20.1 L1120 20.2 L1130 20.2 L1140 20.2 L1150 20.3 L1160 20.3 L1170 20.4 L1180 20.4 L1190 20.4 L1200 20.4 L1200 100 L0 100Z"/>
+        <path class="sea" d="M0 100H1200"/><path class="top" d="M0 32H1200"/>
+        <path class="line" d="M0 93.5 L10 93.7 L20 93.8 L30 94 L40 94.1 L50 94.2 L60 94.4 L70 94.6 L80 94.7 L90 94.9 L100 95 L110 95.1 L120 95.2 L130 95.3 L140 95.4 L150 95.4 L160 95.4 L170 95.4 L180 95.4 L190 95.4 L200 95.4 L210 95.4 L220 95.4 L230 95.4 L240 95.3 L250 95.2 L260 95.1 L270 95 L280 94.8 L290 94.6 L300 94.5 L310 94.3 L320 94.1 L330 93.8 L340 93.5 L350 93.2 L360 92.9 L370 92.5 L380 92 L390 91.4 L400 90.9 L410 90.2 L420 89.4 L430 88.6 L440 87.7 L450 86.6 L460 85.6 L470 84.5 L480 83.3 L490 82 L500 80.7 L510 79.3 L520 77.8 L530 76.3 L540 74.7 L550 73 L560 71.3 L570 69.5 L580 67.7 L590 65.8 L600 63.9 L610 62 L620 60.1 L630 58.1 L640 56.2 L650 54.2 L660 52.3 L670 50.4 L680 48.5 L690 46.7 L700 44.9 L710 43.1 L720 41.4 L730 39.8 L740 38.2 L750 36.8 L760 35.4 L770 34 L780 32.7 L790 31.6 L800 30.5 L810 29.4 L820 28.5 L830 27.6 L840 26.8 L850 26 L860 25.3 L870 24.6 L880 24.1 L890 23.5 L900 23 L910 22.6 L920 22.2 L930 21.8 L940 21.5 L950 21.3 L960 21 L970 20.8 L980 20.6 L990 20.5 L1000 20.3 L1010 20.2 L1020 20.1 L1030 20 L1040 19.9 L1050 19.9 L1060 19.9 L1070 19.9 L1080 19.9 L1090 20 L1100 20 L1110 20.1 L1120 20.2 L1130 20.2 L1140 20.2 L1150 20.3 L1160 20.3 L1170 20.4 L1180 20.4 L1190 20.4 L1200 20.4"/>
+      </svg>
+      <span class="lab" style="top:29.6%">Lighthouse hill, 85 m</span><span class="lab cam" style="top:85%">Camera height</span>
+      <i class="needle"></i>
+      <input id="vseek" type="range" min="0" max="12" step="0.05" value="0" aria-label="Move through the film. The line shows the camera’s height above the sea">
+    </div>
+    <div class="legs" role="group" aria-label="Play from a part of the film">
+      <button type="button" data-t="0"><b>Low over the waves</b><span>0 to 4 s</span></button>
+      <button type="button" data-t="4"><b>Up the west cliff</b><span>4 to 8 s</span></button>
+      <button type="button" data-t="8"><b>Round the light</b><span>8 to 12 s</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap route" id="route">
+  <div class="map" id="map">
+    <svg viewBox="0 186 800 932" role="img" aria-label="The contour map from the prompt. A red line shows the camera’s route from the star in the south, up the west coast and round the north of the lighthouse.">
+      <g id="beam"><path d="M296 541 L255 -240 L337 -240Z"/><path d="M296 541 L236 1500 L356 1500Z"/></g>
+      <image href="/img/map-ink.webp" width="864" height="1152"/>
+      <path class="path" d="M544.1 1052 L537.6 1051.8 L531.1 1051.5 L524.5 1051.2 L517.9 1050.9 L511.3 1050.5 L504.6 1050 L497.8 1049.5 L490.8 1048.8 L483.8 1048 L476.6 1047.1 L469.3 1046.1 L461.8 1044.8 L454.1 1043.4 L446.2 1041.8 L438.1 1040 L429.7 1038 L421.1 1035.7 L412.3 1033.2 L403.3 1030.5 L394.2 1027.4 L384.8 1024.1 L375.4 1020.5 L365.7 1016.6 L356 1012.4 L346.1 1007.9 L336.2 1003 L326.1 997.7 L315.8 992.1 L305.5 986.2 L295.1 979.9 L284.6 973.2 L274 966.2 L263.4 958.9 L252.7 951.3 L241.9 943.4 L231.1 935.2 L220.3 926.8 L209.5 918.1 L198.8 909.2 L188 900.1 L177.3 890.8 L166.7 881.2 L156.1 871.6 L145.7 861.7 L135.5 851.7 L125.5 841.6 L115.7 831.3 L106.2 820.9 L97 810.4 L88.2 799.8 L79.7 789.2 L71.7 778.4 L64.1 767.6 L57 756.7 L50.2 745.7 L44 734.7 L38.2 723.6 L33 712.4 L28.2 701.2 L23.9 689.9 L20.1 678.5 L16.8 667.1 L14 655.6 L11.7 644 L9.8 632.3 L8.5 620.6 L7.6 608.6 L7.2 596.6 L7.2 584.5 L7.8 572.1 L8.9 559.7 L10.4 547.2 L12.4 534.7 L14.8 522.3 L17.7 510 L21.1 498 L24.8 486.3 L28.9 475.1 L33.4 464.3 L38.2 454.1 L43.5 444.5 L49 435.6 L54.8 427.2 L60.9 419.3 L67.3 411.9 L73.8 405 L80.5 398.4 L87.4 392.2 L94.4 386.3 L101.5 380.6 L108.7 375.2 L115.8 370 L123 364.8 L130 359.8 L137 354.9 L143.9 350 L150.7 345.2 L157.5 340.5 L164.2 335.9 L170.9 331.5 L177.6 327.3 L184.4 323.2 L191.1 319.4 L197.9 315.8 L204.8 312.4 L211.7 309.4 L218.6 306.6 L225.4 304.2 L232.2 302.2 L238.7 300.5 L245.1 299.1 L251.1 297.9 L256.8 296.9 L262 296.2 L266.8 295.6 L271.1 295.1 L274.7 294.7 L277.8 294.4 L280.1 294.2 L281.7 294.1"/>
+      <g class="ticks"><circle cx="544.1" cy="1052" r="6"/><text x="544.1" y="1028" text-anchor="middle">0 s</text><circle cx="188" cy="900.1" r="6"/><text x="210" y="926.1" text-anchor="start">4 s</text><circle cx="38.2" cy="454.1" r="6"/><text x="18.200000000000003" y="440.1" text-anchor="start">8 s</text><circle cx="281.7" cy="294.1" r="6"/><text x="305.7" y="298.1" text-anchor="start">12 s</text></g>
+      <g id="cam"><path d="M0 0 L-52 -118 A130 130 0 0 1 52 -118Z"/><circle r="11"/></g>
+    </svg>
+  </div>
+  <div class="ride">
+    <h2>The camera flies the route on the map</h2>
+    <p class="lead">The sketch set where the camera starts, where the sun sits and where the lighthouse stands. The red line is the path the camera flies. Drag the marker to move through the shot.</p>
+    <div class="view">
+      <video id="s" muted playsinline preload="none" poster="/img/check-6s.jpg" width="960" height="540" data-src="/media/scrub.mp4" tabindex="-1" aria-hidden="true"></video>
+      <p class="read"><b id="rt">6.0 s</b><span id="rh">45 m above the sea</span></p>
+    </div>
+    <div class="ctl"><button type="button" class="btn" id="splay">Play</button><input id="sseek" type="range" min="0" max="12" step="0.05" value="6" aria-label="Move the camera along its route"></div>
+    <ol class="steps">
+      <li data-a="0" data-b="4"><span>0s–4s</span><q>Start low over the animated ocean waves near CAM START, gliding toward the island.</q></li>
+      <li data-a="4" data-b="8"><span>4s–8s</span><q>Sweep upward along the steep western cliff face, revealing the biome transitions and crashing shoreline below.</q></li>
+      <li data-a="8" data-b="12.1"><span>8s–12s</span><q>Ease into a wide cinematic orbit around the lighthouse peak at dusk with the rotating beam passing through frame.</q></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap pictures" id="pictures">
+  <div class="head">
+    <h2>What each picture gave the film</h2>
+    <p>Four came with the prompt and four followed in a second message. Select any picture to see it full size.</p>
+  </div>
+
+  <div class="ground">
+    <figure><button type="button" class="pic" data-full="/img/source-contour-map.jpg"><img src="/img/source-contour-map.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="Pencil contour map of an island with a cliff on the west, a sun arrow, a lighthouse at the summit and a camera start point"></button>
+      <figcaption><b>The contour map</b> was the blueprint. Its coastline and contour lines were traced.</figcaption></figure>
+    <figure><button type="button" class="pic" data-full="/img/traced-height.jpg"><img src="/img/traced-height.jpg" width="1024" height="1024" loading="lazy" decoding="async" alt="Height model of the same island, brightest at the lighthouse in the west"></button>
+      <figcaption><b>The height model</b> made from that tracing. Brighter is higher, and the lighthouse stands on the brightest point.</figcaption></figure>
+    <figure><button type="button" class="pic" data-full="/img/source-heightmap.jpg"><img src="/img/source-heightmap.jpg" width="1024" height="1024" loading="lazy" decoding="async" alt="Grayscale heightmap of a differently shaped island, brightest in the north-east"></button>
+      <figcaption><b>The heightmap</b> wasn’t used. It shows a different island with its peak in the north-east, which would have moved the lighthouse and the cliff. The prompt left this choice open.</figcaption></figure>
+  </div>
+
+  <div class="pairs">
+    <p class="cols" aria-hidden="true"><span></span><span>Picture</span><span>Film</span></p>
+    <article><div><h3>Dusk concept art</h3><p>The colour of the light: deep blue overhead, amber at the horizon, drifting fog, a red band on a white tower and a soft beam.</p></div>
+      <button type="button" class="pic" data-full="/img/source-dusk-concept.jpg"><img src="/img/source-dusk-concept.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Concept art of a red and white lighthouse on a headland at dusk with its beam lit"></button><button type="button" class="pic" data-full="/img/film-dusk-concept.jpg"><img src="/img/film-dusk-concept.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Film frame of the lighthouse with its beam lit and an amber glow on the horizon"></button></article>
+    <article><div><h3>Cross-section</h3><p>What grows where: turf on the gentle slopes, bare layered rock where the ground turns steep. It also set the hill at 85 metres.</p></div>
+      <button type="button" class="pic" data-full="/img/source-cross-section.jpg"><img src="/img/source-cross-section.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="Drawn cross-section of the island, from sandy shore through grassy slope to a rocky peak marked 85 metres"></button><button type="button" class="pic" data-full="/img/film-cross-section.jpg"><img src="/img/film-cross-section.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Film frame with a rock cliff in front, a grassy shelf behind it and bare rock below the lighthouse"></button></article>
+    <article><div><h3>Low cliff view</h3><p>The scale of the west cliff from the water, with rock stacks and surf at its foot.</p></div>
+      <button type="button" class="pic" data-full="/img/source-low-cliff.jpg"><img src="/img/source-low-cliff.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Looking up from the sea at a dark cliff with a lighthouse on top"></button><button type="button" class="pic" data-full="/img/film-low-cliff.jpg"><img src="/img/film-low-cliff.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Film frame looking up at the cliff from the sea, with a rock stack on the left"></button></article>
+    <article><div><h3>View from the air</h3><p>How the island reads from above: a dark cliff edge, rough grass and open sea all round.</p></div>
+      <button type="button" class="pic" data-full="/img/source-aerial.jpg"><img src="/img/source-aerial.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Aerial view of a grassy island with a lighthouse at its far end"></button><button type="button" class="pic" data-full="/img/film-aerial.jpg"><img src="/img/film-aerial.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Film frame from above the island with the beam sweeping to the right"></button></article>
+    <article><div><h3>Keeper’s cottage</h3><p>Everything around the tower: the stone cottage with lit windows, the dry-stone wall, the shed and the weather mast.</p></div>
+      <button type="button" class="pic" data-full="/img/source-compound.jpg"><img src="/img/source-compound.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A stone cottage, shed and mast inside a dry-stone wall beside a lighthouse"></button><button type="button" class="pic" data-full="/img/film-compound.jpg"><img src="/img/film-compound.jpg" width="1200" height="900" loading="lazy" decoding="async" alt="Close view of the film’s lighthouse with its cottage, wall and shed"></button></article>
+    <article><div><h3>Lantern room</h3><p>The glass panes, the gallery railing and the glowing lens that throws the beam both ways.</p></div>
+      <button type="button" class="pic" data-full="/img/source-lantern.jpg"><img src="/img/source-lantern.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Close view of a lit lens behind the glass of a lantern room"></button><button type="button" class="pic" data-full="/img/film-lantern.jpg"><img src="/img/film-lantern.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Close view of the film’s lantern room with the lens lit"></button></article>
+  </div>
+</section>
+
+<section class="prompt" id="prompt">
+  <div class="wrap">
+    <div class="head">
+      <h2>The full prompt</h2>
+      <button type="button" class="btn" id="copy">Copy prompt</button>
+    </div>
+    <div class="said" id="ptext">
+      <p class="msg">Create a stunning atmospheric video using this prompt and images. Once rendered, use Higgsfield’s free sound generator to add sound effects.</p>
+      <h3>Goal</h3>
+      <p>Using the attached reference images, build and offline-render a 12-second cinematic 3D drone flythrough video of a coastal island lighthouse at dusk using Three.js (rendered via headless Chromium + Playwright) and encoded with FFmpeg to 1920x1080, 30fps, H.264 MP4 (yuv420p).</p>
+      <h3>How to use the attached references</h3>
+      <ol>
+        <li><b>Contour Map Sketch (Top-Down):</b> Use this as the primary layout blueprint. Keep the steep cliffside on the west, the gentler grassy slope on the east, the rocky outcrops near the shoreline, and place the lighthouse at the peak marker. Follow the SUN arrow for the low dusk key light direction and begin the camera near the CAM START star.</li>
+        <li><b>Grayscale Heightmap (Optional / Displacement):</b> If you prefer to sample elevation directly rather than reconstructing contours procedurally, map this texture onto a high-subdivision plane (256x256+ segments) with smooth vertical scaling. (If you choose procedural generation from the contour sketch instead, explain why briefly.)</li>
+        <li><b>Dusk Concept Art:</b> Match the atmospheric palette—deep twilight blue sky warming to amber on the horizon, coastal fog drifting around the cliff base, white-and-red striped lighthouse tower, and a soft volumetric rotating beacon beam.</li>
+        <li><b>Elevation Cross-Section:</b> Match the biome blending transitions by height and slope: wet dark sand/pebbles near sea level → grassy turf on gentler mid-slopes → exposed dark stratified rock on steep cliff faces.</li>
+      </ol>
+      <h3>Scene &amp; Animation Details</h3>
+      <ul>
+        <li><b>Terrain &amp; Rocks:</b> Blend sand, grass, and cliff rock procedurally using both elevation and surface normal slope (triplanar or vertex-shader blending so steep faces never stretch). Scatter rocky outcrops along the shoreline matching the sketch.</li>
+        <li><b>Ocean:</b> Animated vertex-displaced waves with gentle white foam collars where the water intersects the shoreline and rocky outcrops.</li>
+        <li><b>Lighthouse:</b> Classic cylindrical tapered tower with gallery railing, glass lantern room, warm glowing core, and a smoothly rotating volumetric light beam (cone with Fresnel/soft-edge falloff) making one full sweep across the 12 seconds.</li>
+        <li><b>Camera Path (12s / 360 frames):</b>
+          <ul>
+            <li><b>0s–4s:</b> Start low over the animated ocean waves near CAM START, gliding toward the island.</li>
+            <li><b>4s–8s:</b> Sweep upward along the steep western cliff face, revealing the biome transitions and crashing shoreline below.</li>
+            <li><b>8s–12s:</b> Ease into a wide cinematic orbit around the lighthouse peak at dusk with the rotating beam passing through frame.</li>
+          </ul></li>
+      </ul>
+      <h3>Render &amp; Self-Critique Rules</h3>
+      <ul>
+        <li>This is an offline render—take as long as you need per frame. It does not need to run in real time. Prioritise high anti-aliasing, crisp soft shadows, and smooth fog over frame rate.</li>
+        <li>Put all key tweakable values (sun angle, fog density, wave speed, beam intensity, terrain height scale, camera speed) in a single CONFIG block at the top of the script.</li>
+        <li><b>Mandatory visual check before final video:</b> Render three still PNG keyframes at t = 2s, t = 6s, and t = 10s first. Visually inspect all three against the attached references for: (1) natural terrain slope with no spiky artifacts, (2) lighthouse grounded cleanly on the peak (not floating or sunk), (3) readable biome transitions, and (4) clean dusk exposure. Fix any issues you spot, then render the full 360-frame sequence and encode the final MP4.</li>
+      </ul>
+      <p class="msg">I’ve attached more scene images should you need them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap making" id="making">
+  <div class="head">
+    <h2>Three stills were checked first</h2>
+    <p>The prompt asked for a check at 2, 6 and 10 seconds. The first set showed thin spikes hanging off the cliff and speckled highlights on the wet rock. Both were fixed before the full render, and these are the corrected stills.</p>
+  </div>
+  <div class="stills">
+    <figure><button type="button" class="pic" data-full="/img/check-2s.jpg"><img src="/img/check-2s.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Film at 2 seconds: the island from sea level with a rock stack close on the right"></button><figcaption><b>2 s</b> Dusk light and exposure</figcaption></figure>
+    <figure><button type="button" class="pic" data-full="/img/check-6s.jpg"><img src="/img/check-6s.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Film at 6 seconds: the west cliff with the lighthouse above it"></button><figcaption><b>6 s</b> Rock, turf and slope</figcaption></figure>
+    <figure><button type="button" class="pic" data-full="/img/check-10s.jpg"><img src="/img/check-10s.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Film at 10 seconds: the lighthouse on its hill with the beam lit"></button><figcaption><b>10 s</b> Lighthouse sitting on the ground</figcaption></figure>
+  </div>
+
+  <div class="sound">
+    <div>
+      <h2>The sound follows the camera</h2>
+      <p>Six recordings from Higgsfield’s sound-effects library, placed against the picture. The waves fall away as the camera climbs and the wind takes over. A low whoosh marks each time the beam crosses the lens.</p>
+      <button type="button" class="btn" data-t="4.2">Play from the breaking wave</button>
+    </div>
+    <div class="chart" role="img" aria-label="Loudness of six sounds over 12 seconds. Waves peak at 5 seconds then fade. Wind peaks near 8.5 seconds. The beam whoosh peaks at about 2.6, 6.3 and 9.6 seconds. The ship’s horn comes in after 10 seconds.">
+      <p class="row"><span>Waves</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16.1 L20 13.8 L41 13.4 L61 13.4 L81 13.5 L102 13.0 L122 11.8 L142 10.6 L163 6.1 L183 6.6 L203 7.0 L224 6.7 L244 7.1 L264 9.1 L285 10.5 L305 10.5 L325 11.8 L346 12.4 L366 12.0 L386 12.8 L407 12.8 L427 12.8 L447 9.6 L468 7.6 L488 6.8 L508 2.0 L529 2.0 L549 5.0 L569 6.5 L590 4.3 L610 7.1 L631 10.5 L651 12.7 L671 13.5 L692 13.2 L712 14.2 L732 14.6 L753 15.3 L773 15.7 L793 15.0 L814 15.6 L834 14.8 L854 13.4 L875 13.0 L895 14.5 L915 13.6 L936 14.3 L956 14.7 L976 14.9 L997 15.2 L1017 15.4 L1037 15.6 L1058 15.8 L1078 16.2 L1098 17.3 L1119 17.1 L1139 16.8 L1159 17.3 L1180 18.1 L1200 18.8 L1200 21.2 L1180 21.9 L1159 22.7 L1139 23.2 L1119 22.9 L1098 22.7 L1078 23.8 L1058 24.2 L1037 24.4 L1017 24.6 L997 24.8 L976 25.1 L956 25.3 L936 25.7 L915 26.4 L895 25.5 L875 27.0 L854 26.6 L834 25.2 L814 24.4 L793 25.0 L773 24.3 L753 24.7 L732 25.4 L712 25.8 L692 26.8 L671 26.5 L651 27.3 L631 29.5 L610 32.9 L590 35.7 L569 33.5 L549 35.0 L529 38.0 L508 38.0 L488 33.2 L468 32.4 L447 30.4 L427 27.2 L407 27.2 L386 27.2 L366 28.0 L346 27.6 L325 28.2 L305 29.5 L285 29.5 L264 30.9 L244 32.9 L224 33.3 L203 33.0 L183 33.4 L163 33.9 L142 29.4 L122 28.2 L102 27.0 L81 26.5 L61 26.6 L41 26.6 L20 26.2 L0 23.9Z"/></svg></p><p class="row"><span>Beam whoosh</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20.0 L20 20.0 L41 20.0 L61 20.0 L81 20.0 L102 20.0 L122 19.9 L142 18.0 L163 16.8 L183 14.3 L203 11.8 L224 10.5 L244 11.5 L264 11.1 L285 12.1 L305 12.0 L325 13.8 L346 13.5 L366 13.9 L386 14.3 L407 15.2 L427 14.7 L447 15.6 L468 16.2 L488 17.3 L508 17.3 L529 16.4 L549 15.1 L569 10.7 L590 10.1 L610 9.0 L631 8.6 L651 11.1 L671 10.7 L692 11.6 L712 11.8 L732 13.4 L753 12.5 L773 13.5 L793 13.8 L814 13.9 L834 15.4 L854 16.3 L875 15.0 L895 12.1 L915 8.6 L936 6.9 L956 8.3 L976 7.7 L997 9.1 L1017 9.0 L1037 11.5 L1058 11.0 L1078 11.7 L1098 12.3 L1119 13.9 L1139 13.9 L1159 15.5 L1180 17.0 L1200 18.9 L1200 21.1 L1180 23.0 L1159 24.5 L1139 26.1 L1119 26.1 L1098 27.7 L1078 28.3 L1058 29.0 L1037 28.5 L1017 31.0 L997 30.9 L976 32.3 L956 31.7 L936 33.1 L915 31.4 L895 27.9 L875 25.0 L854 23.7 L834 24.6 L814 26.1 L793 26.2 L773 26.5 L753 27.5 L732 26.6 L712 28.2 L692 28.4 L671 29.3 L651 28.9 L631 31.4 L610 31.0 L590 29.9 L569 29.3 L549 24.9 L529 23.6 L508 22.7 L488 22.7 L468 23.8 L447 24.4 L427 25.3 L407 24.8 L386 25.7 L366 26.1 L346 26.5 L325 26.2 L305 28.0 L285 27.9 L264 28.9 L244 28.5 L224 29.5 L203 28.2 L183 25.7 L163 23.2 L142 22.0 L122 20.1 L102 20.0 L81 20.0 L61 20.0 L41 20.0 L20 20.0 L0 20.0Z"/></svg></p><p class="row"><span>Gulls</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19.2 L20 18.4 L41 17.3 L61 16.9 L81 17.2 L102 17.9 L122 17.4 L142 17.7 L163 17.4 L183 17.9 L203 17.9 L224 18.1 L244 16.5 L264 16.2 L285 17.2 L305 18.0 L325 11.6 L346 11.0 L366 13.0 L386 15.6 L407 17.2 L427 17.3 L447 14.8 L468 16.1 L488 15.9 L508 16.1 L529 16.8 L549 17.8 L569 18.1 L590 17.4 L610 17.2 L631 16.8 L651 17.7 L671 17.0 L692 16.6 L712 17.8 L732 17.0 L753 17.4 L773 15.3 L793 14.7 L814 15.5 L834 15.4 L854 16.9 L875 18.0 L895 18.2 L915 18.2 L936 18.6 L956 18.9 L976 19.0 L997 19.0 L1017 18.9 L1037 18.9 L1058 18.9 L1078 19.1 L1098 19.2 L1119 18.8 L1139 18.2 L1159 18.9 L1180 18.8 L1200 18.9 L1200 21.1 L1180 21.2 L1159 21.1 L1139 21.8 L1119 21.2 L1098 20.8 L1078 20.9 L1058 21.1 L1037 21.1 L1017 21.1 L997 21.0 L976 21.0 L956 21.1 L936 21.4 L915 21.8 L895 21.8 L875 22.0 L854 23.1 L834 24.6 L814 24.5 L793 25.3 L773 24.7 L753 22.6 L732 23.0 L712 22.2 L692 23.4 L671 23.0 L651 22.3 L631 23.2 L610 22.8 L590 22.6 L569 21.9 L549 22.2 L529 23.2 L508 23.9 L488 24.1 L468 23.9 L447 25.2 L427 22.7 L407 22.8 L386 24.4 L366 27.0 L346 29.0 L325 28.4 L305 22.0 L285 22.8 L264 23.8 L244 23.5 L224 21.9 L203 22.1 L183 22.1 L163 22.6 L142 22.3 L122 22.6 L102 22.1 L81 22.8 L61 23.1 L41 22.7 L20 21.6 L0 20.8Z"/></svg></p><p class="row"><span>Wind</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18.3 L20 17.3 L41 16.8 L61 17.0 L81 17.1 L102 16.9 L122 16.8 L142 16.8 L163 16.9 L183 16.9 L203 16.4 L224 15.8 L244 15.5 L264 16.0 L285 16.5 L305 16.2 L325 16.0 L346 15.9 L366 16.1 L386 16.1 L407 16.0 L427 15.9 L447 15.5 L468 15.4 L488 15.6 L508 15.5 L529 15.4 L549 15.3 L569 15.2 L590 15.1 L610 14.9 L631 15.0 L651 14.5 L671 14.1 L692 13.6 L712 13.5 L732 13.4 L753 13.3 L773 12.0 L793 10.6 L814 9.7 L834 8.3 L854 7.1 L875 6.3 L895 8.5 L915 8.7 L936 9.3 L956 10.4 L976 9.0 L997 9.1 L1017 11.7 L1037 12.7 L1058 11.7 L1078 9.4 L1098 11.8 L1119 13.0 L1139 13.3 L1159 15.0 L1180 16.2 L1200 17.6 L1200 22.4 L1180 23.8 L1159 25.0 L1139 26.7 L1119 27.0 L1098 28.2 L1078 30.6 L1058 28.3 L1037 27.3 L1017 28.3 L997 30.9 L976 31.0 L956 29.6 L936 30.7 L915 31.3 L895 31.5 L875 33.7 L854 32.9 L834 31.7 L814 30.3 L793 29.4 L773 28.0 L753 26.7 L732 26.6 L712 26.5 L692 26.4 L671 25.9 L651 25.5 L631 25.0 L610 25.1 L590 24.9 L569 24.8 L549 24.7 L529 24.6 L508 24.5 L488 24.4 L468 24.6 L447 24.5 L427 24.1 L407 24.0 L386 23.9 L366 23.9 L346 24.1 L325 24.0 L305 23.8 L285 23.5 L264 24.0 L244 24.5 L224 24.2 L203 23.6 L183 23.1 L163 23.1 L142 23.2 L122 23.2 L102 23.1 L81 22.9 L61 23.0 L41 23.2 L20 22.7 L0 21.7Z"/></svg></p><p class="row"><span>Low tone</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17.8 L20 17.0 L41 16.8 L61 16.8 L81 16.8 L102 17.4 L122 17.5 L142 17.4 L163 17.0 L183 16.9 L203 17.1 L224 16.7 L244 16.9 L264 17.4 L285 16.9 L305 16.1 L325 16.3 L346 15.8 L366 15.7 L386 15.2 L407 15.8 L427 15.4 L447 15.8 L468 15.7 L488 16.2 L508 15.9 L529 16.5 L549 15.4 L569 15.9 L590 15.1 L610 16.1 L631 15.0 L651 14.7 L671 14.2 L692 15.4 L712 15.3 L732 15.1 L753 14.7 L773 14.6 L793 14.2 L814 14.9 L834 13.2 L854 13.7 L875 14.6 L895 14.6 L915 13.8 L936 14.5 L956 14.5 L976 13.3 L997 14.6 L1017 14.4 L1037 14.3 L1058 14.8 L1078 14.8 L1098 14.5 L1119 14.9 L1139 15.2 L1159 15.8 L1180 17.2 L1200 18.2 L1200 21.8 L1180 22.8 L1159 24.2 L1139 24.8 L1119 25.1 L1098 25.5 L1078 25.2 L1058 25.2 L1037 25.7 L1017 25.6 L997 25.4 L976 26.7 L956 25.5 L936 25.5 L915 26.2 L895 25.4 L875 25.4 L854 26.3 L834 26.8 L814 25.1 L793 25.8 L773 25.4 L753 25.3 L732 24.9 L712 24.7 L692 24.6 L671 25.8 L651 25.3 L631 25.0 L610 23.9 L590 24.9 L569 24.1 L549 24.6 L529 23.5 L508 24.1 L488 23.8 L468 24.3 L447 24.2 L427 24.6 L407 24.2 L386 24.8 L366 24.3 L346 24.2 L325 23.7 L305 23.9 L285 23.1 L264 22.6 L244 23.1 L224 23.3 L203 22.9 L183 23.1 L163 23.0 L142 22.6 L122 22.5 L102 22.6 L81 23.2 L61 23.2 L41 23.2 L20 23.0 L0 22.2Z"/></svg></p><p class="row"><span>Ship’s horn</span><svg viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20.0 L20 20.0 L41 20.0 L61 20.0 L81 20.0 L102 20.0 L122 20.0 L142 20.0 L163 20.0 L183 20.0 L203 20.0 L224 20.0 L244 20.0 L264 20.0 L285 20.0 L305 20.0 L325 20.0 L346 20.0 L366 20.0 L386 20.0 L407 20.0 L427 20.0 L447 20.0 L468 20.0 L488 20.0 L508 20.0 L529 20.0 L549 20.0 L569 20.0 L590 20.0 L610 20.0 L631 20.0 L651 20.0 L671 20.0 L692 20.0 L712 20.0 L732 20.0 L753 20.0 L773 20.0 L793 20.0 L814 20.0 L834 20.0 L854 20.0 L875 20.0 L895 20.0 L915 20.0 L936 20.0 L956 20.0 L976 20.0 L997 19.4 L1017 18.1 L1037 16.7 L1058 15.2 L1078 13.9 L1098 13.7 L1119 14.7 L1139 15.2 L1159 15.6 L1180 16.8 L1200 18.4 L1200 21.6 L1180 23.2 L1159 24.4 L1139 24.8 L1119 25.3 L1098 26.3 L1078 26.1 L1058 24.8 L1037 23.3 L1017 21.9 L997 20.6 L976 20.0 L956 20.0 L936 20.0 L915 20.0 L895 20.0 L875 20.0 L854 20.0 L834 20.0 L814 20.0 L793 20.0 L773 20.0 L753 20.0 L732 20.0 L712 20.0 L692 20.0 L671 20.0 L651 20.0 L631 20.0 L610 20.0 L590 20.0 L569 20.0 L549 20.0 L529 20.0 L508 20.0 L488 20.0 L468 20.0 L447 20.0 L427 20.0 L407 20.0 L386 20.0 L366 20.0 L346 20.0 L325 20.0 L305 20.0 L285 20.0 L264 20.0 L244 20.0 L224 20.0 L203 20.0 L183 20.0 L163 20.0 L142 20.0 L122 20.0 L102 20.0 L81 20.0 L61 20.0 L41 20.0 L20 20.0 L0 20.0Z"/></svg></p>
+      <p class="axis"><span style="--x:0">0 s</span><span style="--x:.3333">4 s</span><span style="--x:.6667">8 s</span><span style="--x:1">12 s</span></p>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>360 frames</dt><dd>Each one blends ten slightly different renders, which softens edges, shadows and fog.</dd></div>
+    <div><dt>36 minutes</dt><dd>Roughly how long the final render took on four processor cores, with no graphics card.</dd></div>
+    <div><dt>All code</dt><dd>The island, sea, weather and lighthouse are drawn with Three.js. No footage or generated video was used.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="wrap foot"><p>Rendered with Three.js in headless Chromium and encoded with FFmpeg. Sound recordings from the Epidemic Sound library in Higgsfield.</p><a href="#film">Back to the film</a></footer>
+
+<dialog id="full" aria-label="Full-size picture"><img alt=""><p></p><button type="button" class="btn">Close</button></dialog>
+</body>
+</html>

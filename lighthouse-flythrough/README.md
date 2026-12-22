@@ -8,7 +8,17 @@ Three.js scene rendered offline, frame by frame, in headless Chromium and encode
 | `final/lighthouse_flythrough_silent.mp4` | Same picture, no audio (made by `npm run encode`, not stored in the repository) |
 | `final/keyframes/` | Stills at 2 s, 6 s and 10 s |
 
-## Rebuild it
+## Explainer page
+
+`site/` holds the web page that shows the film with its prompt and source pictures. It runs as the Cloudflare Worker `lighthouse-flythrough`.
+
+```bash
+python3 site/build.py                      # index.src.html + data.json → public/
+node site/serve.mjs                        # local preview on http://127.0.0.1:8791
+node site/deploy.mjs ACCOUNT_ID --update   # publish changes
+```
+
+## Rebuild the film
 
 ```bash
 npm install

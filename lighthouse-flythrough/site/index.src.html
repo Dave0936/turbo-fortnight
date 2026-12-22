@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse at dusk: a 12-second film and the prompt behind it</title>
+<meta name="description" content="A 12-second lighthouse flythrough, shown with the written prompt and the eight pictures it was made from.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Lighthouse at dusk: a 12-second film">
+<meta property="og:description" content="The film, the prompt and the eight pictures it was made from.">
+<meta property="og:image" content="https://lighthouse-flythrough.david-e1a.workers.dev/img/share.jpg">
+<meta property="og:type" content="video.other">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/libre-caslon-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#route">Skip the film</a>
+
+<header class="film" id="film">
+  <div class="stage">
+    <div class="title">
+      <h1>A pencil map became this 12-second film</h1>
+      <nav aria-label="On this page"><a href="#route">Route</a><a href="#pictures">Pictures</a><a href="#prompt">Prompt</a><a href="#making">Making</a></nav>
+    </div>
+    <video id="v" controls playsinline preload="metadata" poster="/img/poster.jpg" width="1920" height="1080" aria-label="The finished lighthouse film: 12 seconds, with sound effects and no speech">
+      <source src="/media/lighthouse-720.mp4" type="video/mp4" media="(max-width: 820px)">
+      <source src="/media/lighthouse-1080.mp4" type="video/mp4">
+    </video>
+    <div class="profile" id="profile">
+      <svg viewBox="0 0 1200 108" preserveAspectRatio="none" aria-hidden="true">
+        <path class="under" d="{{PROF}} L1200 100 L0 100Z"/>
+        <path class="sea" d="M0 100H1200"/><path class="top" d="M0 32H1200"/>
+        <path class="line" d="{{PROF}}"/>
+      </svg>
+      <span class="lab" style="top:29.6%">Lighthouse hill, 85 m</span><span class="lab cam" style="top:85%">Camera height</span>
+      <i class="needle"></i>
+      <input id="vseek" type="range" min="0" max="12" step="0.05" value="0" aria-label="Move through the film. The line shows the camera’s height above the sea">
+    </div>
+    <div class="legs" role="group" aria-label="Play from a part of the film">
+      <button type="button" data-t="0"><b>Low over the waves</b><span>0 to 4 s</span></button>
+      <button type="button" data-t="4"><b>Up the west cliff</b><span>4 to 8 s</span></button>
+      <button type="button" data-t="8"><b>Round the light</b><span>8 to 12 s</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap route" id="route">
+  <div class="map" id="map">
+    <svg viewBox="0 186 800 932" role="img" aria-label="The contour map from the prompt. A red line shows the camera’s route from the star in the south, up the west coast and round the north of the lighthouse.">
+      <g id="beam"><path d="M296 541 L255 -240 L337 -240Z"/><path d="M296 541 L236 1500 L356 1500Z"/></g>
+      <image href="/img/map-ink.webp" width="864" height="1152"/>
+      <path class="path" d="{{PATH}}"/>
+      <g class="ticks">{{TICKS}}</g>
+      <g id="cam"><path d="M0 0 L-52 -118 A130 130 0 0 1 52 -118Z"/><circle r="11"/></g>
+    </svg>
+  </div>
+  <div class="ride">
+    <h2>The camera flies the route on the map</h2>
+    <p class="lead">The sketch set where the camera starts, where the sun sits and where the lighthouse stands. The red line is the path the camera flies. Drag the marker to move through the shot.</p>
+    <div class="view">
+      <video id="s" muted playsinline preload="none" poster="/img/check-6s.jpg" width="960" height="540" data-src="/media/scrub.mp4" tabindex="-1" aria-hidden="true"></video>
+      <p class="read"><b id="rt">6.0 s</b><span id="rh">45 m above the sea</span></p>
+    </div>
+    <div class="ctl"><button type="button" class="btn" id="splay">Play</button><input id="sseek" type="range" min="0" max="12" step="0.05" value="6" aria-label="Move the camera along its route"></div>
+    <ol class="steps">
+      <li data-a="0" data-b="4"><span>0s–4s</span><q>Start low over the animated ocean waves near CAM START, gliding toward the island.</q></li>
+      <li data-a="4" data-b="8"><span>4s–8s</span><q>Sweep upward along the steep western cliff face, revealing the biome transitions and crashing shoreline below.</q></li>
+      <li data-a="8" data-b="12.1"><span>8s–12s</span><q>Ease into a wide cinematic orbit around the lighthouse peak at dusk with the rotating beam passing through frame.</q></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap pictures" id="pictures">
+  <div class="head">
+    <h2>What each picture gave the film</h2>
+    <p>Four came with the prompt and four followed in a second message. Select any picture to see it full size.</p>
+  </div>
+
+  <div class="ground">
+    <figure>{{B:source-contour-map|864|1152|Pencil contour map of an island with a cliff on the west, a sun arrow, a lighthouse at the summit and a camera start point}}
+      <figcaption><b>The contour map</b> was the blueprint. Its coastline and contour lines were traced.</figcaption></figure>
+    <figure>{{B:traced-height|1024|1024|Height model of the same island, brightest at the lighthouse in the west}}
+      <figcaption><b>The height model</b> made from that tracing. Brighter is higher, and the lighthouse stands on the brightest point.</figcaption></figure>
+    <figure>{{B:source-heightmap|1024|1024|Grayscale heightmap of a differently shaped island, brightest in the north-east}}
+      <figcaption><b>The heightmap</b> wasn’t used. It shows a different island with its peak in the north-east, which would have moved the lighthouse and the cliff. The prompt left this choice open.</figcaption></figure>
+  </div>
+
+  <div class="pairs">
+    <p class="cols" aria-hidden="true"><span></span><span>Picture</span><span>Film</span></p>
+    <article><div><h3>Dusk concept art</h3><p>The colour of the light: deep blue overhead, amber at the horizon, drifting fog, a red band on a white tower and a soft beam.</p></div>
+      {{B:source-dusk-concept|1344|756|Concept art of a red and white lighthouse on a headland at dusk with its beam lit}}{{B:film-dusk-concept|1600|900|Film frame of the lighthouse with its beam lit and an amber glow on the horizon}}</article>
+    <article><div><h3>Cross-section</h3><p>What grows where: turf on the gentle slopes, bare layered rock where the ground turns steep. It also set the hill at 85 metres.</p></div>
+      {{B:source-cross-section|1152|864|Drawn cross-section of the island, from sandy shore through grassy slope to a rocky peak marked 85 metres}}{{B:film-cross-section|1280|960|Film frame with a rock cliff in front, a grassy shelf behind it and bare rock below the lighthouse}}</article>
+    <article><div><h3>Low cliff view</h3><p>The scale of the west cliff from the water, with rock stacks and surf at its foot.</p></div>
+      {{B:source-low-cliff|1344|756|Looking up from the sea at a dark cliff with a lighthouse on top}}{{B:film-low-cliff|1600|900|Film frame looking up at the cliff from the sea, with a rock stack on the left}}</article>
+    <article><div><h3>View from the air</h3><p>How the island reads from above: a dark cliff edge, rough grass and open sea all round.</p></div>
+      {{B:source-aerial|1344|756|Aerial view of a grassy island with a lighthouse at its far end}}{{B:film-aerial|1600|900|Film frame from above the island with the beam sweeping to the right}}</article>
+    <article><div><h3>Keeper’s cottage</h3><p>Everything around the tower: the stone cottage with lit windows, the dry-stone wall, the shed and the weather mast.</p></div>
+      {{B:source-compound|1152|864|A stone cottage, shed and mast inside a dry-stone wall beside a lighthouse}}{{B:film-compound|1200|900|Close view of the film’s lighthouse with its cottage, wall and shed}}</article>
+    <article><div><h3>Lantern room</h3><p>The glass panes, the gallery railing and the glowing lens that throws the beam both ways.</p></div>
+      {{B:source-lantern|1344|756|Close view of a lit lens behind the glass of a lantern room}}{{B:film-lantern|960|540|Close view of the film’s lantern room with the lens lit}}</article>
+  </div>
+</section>
+
+<section class="prompt" id="prompt">
+  <div class="wrap">
+    <div class="head">
+      <h2>The full prompt</h2>
+      <button type="button" class="btn" id="copy">Copy prompt</button>
+    </div>
+    <div class="said" id="ptext">
+      <p class="msg">Create a stunning atmospheric video using this prompt and images. Once rendered, use Higgsfield’s free sound generator to add sound effects.</p>
+      <h3>Goal</h3>
+      <p>Using the attached reference images, build and offline-render a 12-second cinematic 3D drone flythrough video of a coastal island lighthouse at dusk using Three.js (rendered via headless Chromium + Playwright) and encoded with FFmpeg to 1920x1080, 30fps, H.264 MP4 (yuv420p).</p>
+      <h3>How to use the attached references</h3>
+      <ol>
+        <li><b>Contour Map Sketch (Top-Down):</b> Use this as the primary layout blueprint. Keep the steep cliffside on the west, the gentler grassy slope on the east, the rocky outcrops near the shoreline, and place the lighthouse at the peak marker. Follow the SUN arrow for the low dusk key light direction and begin the camera near the CAM START star.</li>
+        <li><b>Grayscale Heightmap (Optional / Displacement):</b> If you prefer to sample elevation directly rather than reconstructing contours procedurally, map this texture onto a high-subdivision plane (256x256+ segments) with smooth vertical scaling. (If you choose procedural generation from the contour sketch instead, explain why briefly.)</li>
+        <li><b>Dusk Concept Art:</b> Match the atmospheric palette—deep twilight blue sky warming to amber on the horizon, coastal fog drifting around the cliff base, white-and-red striped lighthouse tower, and a soft volumetric rotating beacon beam.</li>
+        <li><b>Elevation Cross-Section:</b> Match the biome blending transitions by height and slope: wet dark sand/pebbles near sea level → grassy turf on gentler mid-slopes → exposed dark stratified rock on steep cliff faces.</li>
+      </ol>
+      <h3>Scene &amp; Animation Details</h3>
+      <ul>
+        <li><b>Terrain &amp; Rocks:</b> Blend sand, grass, and cliff rock procedurally using both elevation and surface normal slope (triplanar or vertex-shader blending so steep faces never stretch). Scatter rocky outcrops along the shoreline matching the sketch.</li>
+        <li><b>Ocean:</b> Animated vertex-displaced waves with gentle white foam collars where the water intersects the shoreline and rocky outcrops.</li>
+        <li><b>Lighthouse:</b> Classic cylindrical tapered tower with gallery railing, glass lantern room, warm glowing core, and a smoothly rotating volumetric light beam (cone with Fresnel/soft-edge falloff) making one full sweep across the 12 seconds.</li>
+        <li><b>Camera Path (12s / 360 frames):</b>
+          <ul>
+            <li><b>0s–4s:</b> Start low over the animated ocean waves near CAM START, gliding toward the island.</li>
+            <li><b>4s–8s:</b> Sweep upward along the steep western cliff face, revealing the biome transitions and crashing shoreline below.</li>
+            <li><b>8s–12s:</b> Ease into a wide cinematic orbit around the lighthouse peak at dusk with the rotating beam passing through frame.</li>
+          </ul></li>
+      </ul>
+      <h3>Render &amp; Self-Critique Rules</h3>
+      <ul>
+        <li>This is an offline render—take as long as you need per frame. It does not need to run in real time. Prioritise high anti-aliasing, crisp soft shadows, and smooth fog over frame rate.</li>
+        <li>Put all key tweakable values (sun angle, fog density, wave speed, beam intensity, terrain height scale, camera speed) in a single CONFIG block at the top of the script.</li>
+        <li><b>Mandatory visual check before final video:</b> Render three still PNG keyframes at t = 2s, t = 6s, and t = 10s first. Visually inspect all three against the attached references for: (1) natural terrain slope with no spiky artifacts, (2) lighthouse grounded cleanly on the peak (not floating or sunk), (3) readable biome transitions, and (4) clean dusk exposure. Fix any issues you spot, then render the full 360-frame sequence and encode the final MP4.</li>
+      </ul>
+      <p class="msg">I’ve attached more scene images should you need them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap making" id="making">
+  <div class="head">
+    <h2>Three stills were checked first</h2>
+    <p>The prompt asked for a check at 2, 6 and 10 seconds. The first set showed thin spikes hanging off the cliff and speckled highlights on the wet rock. Both were fixed before the full render, and these are the corrected stills.</p>
+  </div>
+  <div class="stills">
+    <figure>{{B:check-2s|1280|720|Film at 2 seconds: the island from sea level with a rock stack close on the right}}<figcaption><b>2 s</b> Dusk light and exposure</figcaption></figure>
+    <figure>{{B:check-6s|1280|720|Film at 6 seconds: the west cliff with the lighthouse above it}}<figcaption><b>6 s</b> Rock, turf and slope</figcaption></figure>
+    <figure>{{B:check-10s|1280|720|Film at 10 seconds: the lighthouse on its hill with the beam lit}}<figcaption><b>10 s</b> Lighthouse sitting on the ground</figcaption></figure>
+  </div>
+
+  <div class="sound">
+    <div>
+      <h2>The sound follows the camera</h2>
+      <p>Six recordings from Higgsfield’s sound-effects library, placed against the picture. The waves fall away as the camera climbs and the wind takes over. A low whoosh marks each time the beam crosses the lens.</p>
+      <button type="button" class="btn" data-t="4.2">Play from the breaking wave</button>
+    </div>
+    <div class="chart" role="img" aria-label="Loudness of six sounds over 12 seconds. Waves peak at 5 seconds then fade. Wind peaks near 8.5 seconds. The beam whoosh peaks at about 2.6, 6.3 and 9.6 seconds. The ship’s horn comes in after 10 seconds.">
+      {{SOUND}}
+      <p class="axis"><span style="--x:0">0 s</span><span style="--x:.3333">4 s</span><span style="--x:.6667">8 s</span><span style="--x:1">12 s</span></p>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>360 frames</dt><dd>Each one blends ten slightly different renders, which softens edges, shadows and fog.</dd></div>
+    <div><dt>36 minutes</dt><dd>Roughly how long the final render took on four processor cores, with no graphics card.</dd></div>
+    <div><dt>All code</dt><dd>The island, sea, weather and lighthouse are drawn with Three.js. No footage or generated video was used.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="wrap foot"><p>Rendered with Three.js in headless Chromium and encoded with FFmpeg. Sound recordings from the Epidemic Sound library in Higgsfield.</p><a href="#film">Back to the film</a></footer>
+
+<dialog id="full" aria-label="Full-size picture"><img alt=""><p></p><button type="button" class="btn">Close</button></dialog>
+</body>
+</html>
