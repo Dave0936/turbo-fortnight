@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caliber 1926: a one minute tourbillon you can take apart</title>
+<meta name="claude:search" content="Interactive 3D landing page for Caliber 1926, a working model of a one minute tourbillon watch movement. Scroll to lift the watch apart, watch the escapement lock and release in slow motion, then use the workbench to wind it, set the hands, explode the layers and turn on an X ray of forces and clearances. Dark slate and rose gold look. Watchmaking simulator, mechanical watch explainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A working 3D model of a 28,800 vph one minute tourbillon. Wind it, set it, slow it to one hundredth speed and lift it apart while it runs.">
+<meta name="theme-color" content="#181818">
+<meta property="og:title" content="Caliber 1926: a one minute tourbillon you can take apart">
+<meta property="og:description" content="Every wheel turns at its true ratio. Slow it until you see a single tooth let go.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/poster.jpg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the workbench</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">Caliber 1926</a>
+  <nav aria-label="Main">
+    <a href="#layers">Layers</a>
+    <a href="#cage">Tourbillon</a>
+    <a href="#beat">Escapement</a>
+    <a href="#caseback">Finishing</a>
+    <a href="#kinematics">Kinematics</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn small" href="#bench">Operate it</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="film" id="top" aria-label="Caliber 1926, live model">
+  <div class="stage" id="stage">
+    <picture><source media="(max-width: 899px)" srcset="img/poster-tall.jpg"><img class="poster" src="img/poster.jpg" alt="Rose gold tourbillon watch resting on slate, its cage open at six o'clock"></picture>
+    <svg class="blueprint" id="blueprint" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <canvas id="watch" tabindex="0" aria-label="Live 3D model of the watch. Drag or use the arrow keys to turn it."></canvas>
+    <div class="tags" id="tags"></div>
+    <div class="tags" id="forces"></div>
+    <p class="build" id="build" role="status"><span id="buildText">Assembling the movement</span><b><i id="buildBar"></i></b></p>
+    <button class="run" id="run" type="button" aria-pressed="true"><svg viewBox="0 0 256 256" aria-hidden="true"><path class="p1" d="M216 48v160a16 16 0 0 1-16 16h-40a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16h40a16 16 0 0 1 16 16ZM96 32H56a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h40a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16Z"/><path class="p2" d="M240 128a15.7 15.7 0 0 1-7.600 13.500L88.300 229.600A16 16 0 0 1 64 216.200V39.800a16 16 0 0 1 24.300-13.500l144.100 88.200A15.700 15.700 0 0 1 240 128Z"/></svg><span>Pause</span></button>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter hero" data-view="beauty">
+      <div class="copy">
+        <h1>Take a tourbillon <br>apart while it runs</h1>
+        <p class="lead">Caliber 1926 is a working model of a one minute tourbillon. Every wheel turns at its true ratio, so you can slow it until a single tooth lets go.</p>
+        <a class="btn" href="#bench">Operate the movement</a>
+        <p class="proof"><b id="beatCount">0</b> beats counted since you arrived, at 28,800 an hour</p>
+      </div>
+    </article>
+
+    <article class="chapter tall" id="layers" data-view="stack">
+      <div class="copy">
+        <h2>Every layer lifts off <br>its own arbor</h2>
+        <p>Scroll to raise the watch apart. Crystal, dial, bridges, twin barrels, train and mainplate part along the dashed lines and drop back the same way.</p>
+        <dl class="facts">
+          <div><dt>Power reserve</dt><dd>72 hours</dd></div>
+          <div><dt>Barrels</dt><dd>2, in parallel</dd></div>
+          <div><dt>Jewels</dt><dd id="jewelCount">31</dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <article class="chapter tall" id="cage" data-view="cage">
+      <div class="copy">
+        <h2>The escapement rides <br>a cage that turns <br>once a minute</h2>
+        <p>Balance, hairspring, fork and escape wheel all sit inside the titanium frame. The escape pinion walks around a fixed wheel of 96 teeth, sixteen turns for each turn of the cage.</p>
+        <p>So the balance passes through every upright position in sixty seconds, and the cage doubles as the seconds hand.</p>
+      </div>
+    </article>
+
+    <article class="chapter mid" id="beat" data-view="beat">
+      <div class="copy">
+        <h2>One beat, slowed until <br>you can see it</h2>
+        <ol class="phases" id="phases">
+          <li data-phase="Locked"><b>Locked</b><span>A tooth rests on a ruby stone while the balance swings free.</span></li>
+          <li data-phase="Unlocking"><b>Unlocking</b><span>The impulse jewel enters the fork and draws the stone back. The wheel recoils up to a quarter of a degree.</span></li>
+          <li data-phase="Impulse"><b>Impulse</b><span>The tooth slides along the stone and pushes the balance on, over about ten degrees.</span></li>
+          <li data-phase="Drop"><b>Drop</b><span>The tooth lets go and the wheel falls under two degrees onto the other stone.</span></li>
+        </ol>
+        <p class="proof">Shown at 1/400 speed while the fork moves and 1/20 between beats</p>
+      </div>
+    </article>
+
+    <article class="chapter mid" id="caseback" data-view="rear">
+      <div class="copy">
+        <h2>The side only <br>the owner sees</h2>
+        <p>Côtes de Genève cross the winding bridge, perlage covers the plate beneath, and every edge is cut at 45 degrees and polished. Drag the watch and the light runs along the bevels.</p>
+        <p>The gold rotor hangs in gravity. Tip the movement and it swings, and each swing adds a little to the reserve.</p>
+      </div>
+    </article>
+
+    <article class="chapter bench" id="bench" data-view="bench" aria-label="Workbench"><div class="desk">
+      <section class="telemetry" id="telemetry" aria-label="Telemetry">
+        <dl>
+          <div><dt>Balance amplitude</dt><dd><b id="tAmp">270</b><b>°</b></dd></div>
+          <div><dt>Beat rate</dt><dd><b id="tHz">4.00</b><span>Hz</span></dd></div>
+          <div><dt>Cage</dt><dd><b id="tRpm">1.000</b><span>rpm</span></dd></div>
+          <div><dt>Power reserve</dt><dd><b id="tRes">58.0</b><span>h</span></dd></div>
+        </dl>
+        <figure><canvas id="scope" role="img" aria-label="Balance angle across one swing out and back, with a marker at the present moment"></canvas><figcaption><span id="tPhase">Locked</span><span id="tTime">10:08:42</span></figcaption></figure>
+      </section>
+
+      <form class="panel" id="panel" aria-label="Workbench controls">
+        <div class="tabs" role="tablist" aria-label="Control groups">
+          <button type="button" role="tab" aria-selected="true" data-tab="view">View</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="time">Time</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="crown">Crown</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="xray">X ray</button>
+        </div>
+
+        <fieldset data-group="view" class="on">
+          <legend>Mode</legend>
+          <div class="grid two" id="modes">
+            <label><input type="radio" name="mode" value="assembled" checked><span>Assembled watch</span></label>
+            <label><input type="radio" name="mode" value="caseback"><span>Exhibition caseback</span></label>
+            <label><input type="radio" name="mode" value="exploded"><span>Exploded caliber</span></label>
+            <label><input type="radio" name="mode" value="cage"><span>Tourbillon deep dive</span></label>
+          </div>
+          <label class="slide" id="explodeRow"><span>Exploded distance <output id="explodeOut">100%</output></span><input type="range" id="explode" min="0" max="100" value="100" step="1"></label>
+        </fieldset>
+
+        <fieldset data-group="view" class="on">
+          <legend>Camera</legend>
+          <div class="grid chips" id="cameras">
+            <button type="button" data-cam="front">Front dial</button>
+            <button type="button" data-cam="macro">Macro tourbillon</button>
+            <button type="button" data-cam="beat">Escapement</button>
+            <button type="button" data-cam="rear">Rear caliber</button>
+            <button type="button" data-cam="ortho">Orthographic stack</button>
+            <button type="button" data-cam="free">Free orbit</button>
+          </div>
+          <div class="zoom"><span>Drag the watch to turn it</span><button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8Z"/></svg></button><button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8Z"/></svg></button></div>
+        </fieldset>
+
+        <fieldset data-group="time">
+          <legend>Time</legend>
+          <div class="grid three" id="speeds">
+            <label><input type="radio" name="speed" value="1" checked><span>1x</span></label>
+            <label><input type="radio" name="speed" value="0.1"><span>0.1x</span></label>
+            <label><input type="radio" name="speed" value="0.01"><span>0.01x</span></label>
+          </div>
+          <div class="grid three">
+            <button type="button" id="play" aria-pressed="true">Pause</button>
+            <button type="button" id="step">One beat</button>
+            <button type="button" id="sound" aria-pressed="false">Sound off</button>
+          </div>
+        </fieldset>
+
+        <fieldset data-group="crown">
+          <legend>Crown</legend>
+          <div class="grid two" id="crownModes">
+            <label><input type="radio" name="crown" value="wind" checked><span>Pushed in: wind</span></label>
+            <label><input type="radio" name="crown" value="set"><span>Pulled out: set</span></label>
+          </div>
+          <div class="crown" id="crown" role="slider" tabindex="0" aria-label="Turn the crown" aria-valuemin="0" aria-valuemax="72" aria-valuenow="58" aria-valuetext="58 hours of reserve"><canvas id="crownFace"></canvas></div>
+          <p class="hint" id="crownHint">Drag right to wind. The click holds every tooth.</p>
+          <label class="slide" id="reserveRow"><span>Power reserve <output id="reserveOut">58 h</output></span><input type="range" id="reserve" min="0" max="72" value="58" step="0.5"></label>
+          <button type="button" id="localTime" class="wide" hidden>Set to my local time</button>
+        </fieldset>
+
+        <fieldset data-group="xray">
+          <legend>X ray and stress analysis</legend>
+          <label class="switch"><input type="checkbox" id="xray"><span>X ray the movement</span></label>
+          <div class="grid three" id="xrayParts">
+            <label><input type="checkbox" value="forces" checked disabled><span>Forces</span></label>
+            <label><input type="checkbox" value="friction" checked disabled><span>Friction</span></label>
+            <label><input type="checkbox" value="clearance" checked disabled><span>Clearances</span></label>
+          </div>
+          <p class="hint" id="xrayHint" hidden>Close the exploded distance to see forces where the teeth meet.</p>
+          <dl class="list" id="clearances" hidden></dl>
+        </fieldset>
+      </form>
+    </div></article>
+  </div>
+</section>
+
+<section class="tagline" aria-label="Why a tourbillon">
+  <p id="tagline">Gravity pulls every balance off its rate. This one answers by never holding a single position for long.</p>
+</section>
+
+<section class="try" aria-labelledby="tryTitle">
+  <h2 id="tryTitle">Three things to try first</h2>
+  <ol>
+    <li><h3>Let one tooth go</h3><p>Move in on the pallet stones and release a single beat, slowed until the eye can follow it.</p><button type="button" class="btn ghost" data-try="tooth">Release a tooth</button></li>
+    <li><h3>Stop it, then set it</h3><p>Pull the crown and a lever halts the balance mid swing. Turn the crown and only the hands move.</p><button type="button" class="btn ghost" data-try="set">Pull the crown</button></li>
+    <li><h3>Wind it from empty</h3><p>Start with a dead mainspring. The balance picks up as soon as there is torque enough to unlock the wheel.</p><button type="button" class="btn ghost" data-try="wind">Wind from zero</button></li>
+  </ol>
+</section>
+
+<section class="kin" id="kinematics" aria-labelledby="kinTitle">
+  <div class="wrap">
+    <h2 id="kinTitle">Sixty seconds, worked out <br>in tooth counts</h2>
+    <p class="lead">Nothing here is keyframed. One counter follows the balance and the gears do the rest. These rows are read from the same numbers that turn the model, live.</p>
+    <div class="scroll"><table id="gears">
+      <thead><tr><th scope="col">Wheel</th><th scope="col">Drives through</th><th scope="col">One turn takes</th><th scope="col">Moves each beat</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="load">
+      <h3>What the mainspring sends, and what arrives</h3>
+      <p>Force between the teeth at each mesh, from a 7 newton millimetre barrel at full wind and 3.5% lost at every contact. Each line to the right marks ten times the force.</p>
+      <div id="load"></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="questions" aria-labelledby="faqTitle">
+  <h2 id="faqTitle">Questions</h2>
+  <div>
+    <details open><summary>Is Caliber 1926 a watch I can buy?</summary><p>No. It is a working digital model of a tourbillon movement, built to be operated and understood. It has no maker, no price and no waiting list.</p></details>
+    <details><summary>What is calculated and what is only drawn?</summary><p>The balance, fork, escape wheel, cage, gear train, barrels and hands are all calculated. The fork angle comes from the position of the impulse jewel, and the escape wheel turns only as far as its teeth can go before they touch a pallet stone. The case, screws, stripes and slate are drawn.</p></details>
+    <details><summary>Why does the cage move 0.75 degrees each beat?</summary><p>At 28,800 beats an hour there are 480 beats in a minute, and one turn of the cage shared between 480 beats is 0.75 degrees. The eye reads eight of those steps a second as a smooth sweep.</p></details>
+    <details><summary>Does a tourbillon make a watch more accurate?</summary><p>It averages out errors caused by gravity in upright positions. That mattered in a pocket watch, which stands upright all day. On a wrist, which moves constantly, the gain is small, and good adjustment does as much.</p></details>
+    <details><summary>Does slow motion change the physics?</summary><p>No. It scales the clock that feeds the model and nothing else. Beat rate and cage speed are reported in watch time, so they still read 4 Hz and 1 rpm at one hundredth speed.</p></details>
+    <details><summary>What has been simplified?</summary><p>The balance regains its full swing within a few seconds of a stop, faster than a real one would. Forces follow from torque and tooth ratios with a fixed loss at each mesh. The mainsprings hold a flat torque until the last day of reserve.</p></details>
+    <details><summary>Does the page record anything?</summary><p>No. There are no cookies, no analytics and no requests to other sites. Nothing you do here is saved.</p></details>
+  </div>
+</section>
+
+<section class="last" aria-labelledby="lastTitle">
+  <h2 id="lastTitle">It is still running</h2>
+  <p>Your movement has <b id="lastReserve">58.0</b> hours left in the springs. <span id="lastNote"></span></p>
+  <a class="btn" href="#bench">Operate the movement</a>
+</section>
+</main>
+
+<footer>
+  <p>Caliber 1926 is a fictional movement. All geometry, finishes and sound are generated in your browser.</p>
+  <p>Rendered with three.js (MIT) and set in Geist (OFL). No cookies, no tracking.</p>
+  <a href="#top">Back to the watch</a>
+</footer>
+
+<noscript><p class="nojs">The model needs JavaScript. The text on this page still explains how the movement works.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
