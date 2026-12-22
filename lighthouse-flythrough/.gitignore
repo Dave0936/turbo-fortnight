@@ -6,3 +6,5 @@ assets/*.bin
 out/
 # library sounds are licensed for use in the finished video, not for redistribution
 sfx/
+# large and made by `npm run encode`
+final/lighthouse_flythrough_silent.mp4

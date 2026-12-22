@@ -179,7 +179,7 @@ async function boot() {
     if (opts.name) { const b = await new Promise((r) => canvas.toBlob(r, 'image/png')); await fetch('/save/' + opts.name, { method: 'POST', body: b }); }
     return { ms: Math.round(ms), grass: n, tris: 0, flare: +finM.uniforms.uFlare.value.z.toFixed(3) };
   }
-  window.renderFrame = renderFrame; window.dbgx = { scene, chunks, grass, shrubs, omesh, skyMesh, spr, fogM, fogRT, main, cam, R, blit }; window.camDebug = (t) => { const c = cameraAt(t); return { ...c, ground: hAt(c.pos[0], c.pos[2]) }; }; window.ready = true;
+  window.renderFrame = renderFrame; window.camDebug = (t) => { const c = cameraAt(t); return { ...c, ground: hAt(c.pos[0], c.pos[2]) }; }; window.ready = true;
 }
 
 // ---------- procedural geometry / textures ----------

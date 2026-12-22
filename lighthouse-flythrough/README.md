@@ -5,7 +5,7 @@ Three.js scene rendered offline, frame by frame, in headless Chromium and encode
 | File | What it is |
 |---|---|
 | `final/lighthouse_flythrough.mp4` | Finished film with sound |
-| `final/lighthouse_flythrough_silent.mp4` | Same picture, no audio |
+| `final/lighthouse_flythrough_silent.mp4` | Same picture, no audio (made by `npm run encode`, not stored in the repository) |
 | `final/keyframes/` | Stills at 2 s, 6 s and 10 s |
 
 ## Rebuild it
