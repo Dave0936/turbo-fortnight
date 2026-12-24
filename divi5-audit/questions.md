@@ -35,3 +35,9 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 
 18. **Keyboard outline.** Divi hides it across the whole site, and there is no native setting to bring it back. One line of site-wide CSS would restore the prototype's khaki outline. Allow it? Fallback: left hidden, which is an accessibility problem.
 19. **Desktop dropdowns by keyboard.** Divi's Menu module opens them on hover only. Fallback: make sure each main page also links to its own sub-pages.
+
+## Raised in Phase 3
+
+20. **Home slide alt text.** Divi's Slider has no alt text field for slide photos, so the four alt texts in the Home spec are not used there. Fallback: accept it.
+21. **Site title.** Browser tabs end in "My WordPress". Is "Coul House Hotel" the right site title? Fallback: left as it is until the SEO titles are set.
+22. **Leftovers.** Can drafts 32 and 34 and Divi Library items 189 and 194 be deleted? Fallback: they stay.
