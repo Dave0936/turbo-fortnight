@@ -40,7 +40,7 @@ All 27 pages at 1440, 820 and 390px, compared with the reference:
 
 ## Still to do
 - Yoast settings: hide tag and author pages, add the hotel's name and logo
-- Forms: Contact and Hogmanay send to the build team's inbox until launch, then stay@coulhouse.com. They open the Thank you page afterwards. Messages from both forms arrived in a test on 24 December 2026. Still needed: a mailing service for the newsletter and Subscribe (questions 7 and 25), and a decision on spam protection (question 40)
+- Forms: Contact and Hogmanay send to the build team's inbox until launch, then stay@coulhouse.com. They open the Thank you page afterwards. Messages from both forms arrived in a test on 24 December 2026. Both now have Divi's small sum as spam protection, in the site's body font. It fits on one line down to 360px phones; at 320px it sits above its box. Still needed: a mailing service for the newsletter and Subscribe (questions 7 and 25)
 - Photos on the heaviest pages:
   - Done: the Coul News cards now use the 768px copies (Thumbnail Size "Medium large"). The page's photos went from 4.2 MB to 3.4 MB.
   - WebP: switched on in Speed Optimizer on 24 December 2026, but no photo had been converted when 34 of the 590 were sampled over the following minutes. The conversion is a background job on the hosting. A trial on 13 of the heaviest photos saved between 8% and 26%, depending on quality.
