@@ -48,3 +48,13 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 24. **"Watch on Vimeo" on Weddings.** The spec lists this link, but the prototype only shows it in a stand-in panel after pressing play. The video now plays in the page. Is the link still wanted? Fallback: left out.
 25. **Subscribe page form.** As built, it would email the site admin and not add anyone to a mailing list. It needs the service from question 7. Fallback: do not launch it as it is.
 26. **"Confirm Email" on Contact and Hogmanay.** Divi does not check that the two addresses match. Keep the second box or remove it? Fallback: keep it, as in the prototype.
+
+## Raised in Phase 5
+
+27. **Old files on the current website.** 37 posts contain 46 links to photos, PDFs and a video in the current site's uploads folder. They are not in the kit, and the links will break when the new site takes over the address. Can the old `wp-content/uploads` folder be copied across at launch? Fallback: those links break.
+28. **Yoast titles and descriptions.** To keep them, please export Posts and Pages from the current site (Tools, Export) and send the file. Fallback: Yoast's automatic titles, and no descriptions on the 256 posts.
+29. **Virtual walk and tour posts.** At least five posts from 2021, such as "Coul House Hotel Virtual Tour" and "Rosemarkie Beach Virtual Walk", read as if they once held a video, but the kit has none. Is there one to add? Fallback: left as in the kit.
+30. **Old posts.** Which of the older posts (past offers and events, the 2020 Covid certificate) should Google keep showing? Fallback: all stay as they are. None should be deleted without a redirect.
+31. **Year tag pages.** WordPress makes a page for each year tag. Hide them from Google in Yoast? Fallback: yes, set in Phase 6.
+32. **Banner photo alt text.** 18 posts without their own photo use the news banner, which has the same alt text each time. Fallback: accept it.
+33. **"Previous" button.** This word is Divi's own and is not in the spec. Keep it? Fallback: keep it.
