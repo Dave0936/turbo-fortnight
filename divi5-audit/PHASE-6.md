@@ -4,7 +4,7 @@
 
 ## Done
 - **"Page not found" page:** in use (template 1503, body 1504). It matches the reference on desktop and phone, and the address returns a proper 404 status.
-- **Search titles and descriptions:** 15 pages carry the current site's titles and descriptions, checked word for word on staging. Thank you and Subscribe are set to stay out of Google.
+- **Search titles and descriptions:** 15 pages carry the current site's titles and descriptions, checked word for word on staging. Another 12 have new descriptions, approved by the client. Thank you and Subscribe are set to stay out of Google.
 - **Site title:** "Welcome to Coul House." With Yoast's "Page name - Site title" pattern, the other pages match the current site's titles.
 - **Subscribe page:** the space under the form button was 19px short. Fixed on all sizes.
 - **Divi's "Critical CSS" is off.** FAQs dropped from about 415 KB to about 200 KB of page code.
@@ -15,7 +15,7 @@ Ten pages lost their header styling during testing.
 - **Cause:** after an edit, Divi rebuilds its style files the next time each page is opened. If several people open pages in that same moment, some get an incomplete copy, and SiteGround's page cache can store that copy and keep serving it.
 - **Tested:** 5 of 18 simultaneous first visits were incomplete. Once the style files existed, 18 of 18 were complete.
 - **Settings that did not help:** Divi's "Static CSS File Generation" (tested off, now back on) and "Critical CSS".
-- **What works:** after editing, open the changed page once, wait for it to load, then click "Purge SG Cache" in the top admin bar. A change to the header, footer, a template, a preset or a design variable affects every page, so open the main pages one at a time before purging.
+- **What works:** after editing, open the changed page once, wait for it to load, then click "Purge SG Cache" in the top admin bar. A change to the header, footer, a template, a preset or a design variable affects every page, and so does a WordPress import. After one of those, open the main pages one at a time before purging.
 - **For launch:** do this as the last step. The fault looks like Divi's, so it is worth reporting to Elegant Themes with the test above. WordPress, Divi and the plugins were all up to date when checked.
 
 ## Page speed

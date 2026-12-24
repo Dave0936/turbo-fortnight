@@ -1,6 +1,6 @@
-# Search descriptions for approval
+# Search descriptions
 
-These are drafts for the 12 pages that have no description on the current website. **None of them is on the site yet.** The facts come from each page's own wording. Google usually shows about the first 155 characters, and may choose its own text.
+These are for the 12 pages that have no description on the current website. **Approved and loaded on staging on 24 December 2026.** The facts come from each page's own wording. Google usually shows about the first 155 characters, and may choose its own text.
 
 | Page | Suggested description | Length |
 |---|---|---|

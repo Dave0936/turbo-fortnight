@@ -47,7 +47,7 @@ Divi can hand out a half-styled copy of a page in the moment after an edit, and 
 1. Open the changed page once and let it load.
 2. Click "Purge SG Cache" in the top admin bar.
 
-Header, footer, template, preset and variable changes affect every page. After one of those, open the main pages one at a time, then purge.
+Header, footer, template, preset and variable changes affect every page, and so does a WordPress import. After one of those, open the main pages one at a time, then purge.
 
 ## Before launch
 **Decisions and details needed**
