@@ -13,7 +13,7 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 4. **Header strip.** Follow the prototype (no email address) or the design doc? Fallback: the prototype.
 5. **Phone booking bar.** Top, as in the prototype, or bottom, as in the build plan? Fallback: the prototype.
 6. **"Published by Reddishpink Media" credit.** Does it stay? Fallback: it stays.
-7. **Newsletter form.** Which mailing-list service and list should it use?
+7. **Newsletter form.** Which mailing-list service and list should it use? The form stays hidden until this is set.
 
 ## Before Phase 3 (Home, Rooms, Dining, Menus)
 
