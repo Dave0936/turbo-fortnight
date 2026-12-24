@@ -79,6 +79,8 @@ The Contact and Hogmanay forms send to stay@coulhouse.com, then take the guest t
 - If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
 - "Confirm Email" is not compared with the first box (question 26). There is no spam protection yet (question 40).
 
+**Do not send tests yet.** Both forms on staging already go to the hotel's inbox, so the hotel would receive them. Agree a time first.
+
 **Tested without sending:** empty required fields are refused, and every answer is included. **Not tested:** arrival, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
 
 ## Redirects: approved, switch on at launch only
