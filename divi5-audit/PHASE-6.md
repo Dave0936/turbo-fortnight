@@ -4,7 +4,8 @@
 
 ## Done
 - **"Page not found" page:** in use (template 1503, body 1504). It matches the reference on desktop and phone, and the address returns a proper 404 status.
-- **Search titles and descriptions:** 15 pages carry the current site's titles and descriptions, checked word for word on staging. Another 12 have new descriptions, approved by the client. Thank you and Subscribe are set to stay out of Google.
+- **Search titles:** the 22 pages that keep their address match the current site's titles word for word. The other 5 (Menus, Subscribe, Privacy, Cookies, Terms) are not on the current site's list and follow the same pattern.
+- **Search descriptions:** 13 carried over word for word, and 12 new ones approved by the client. Thank you and Subscribe have none, because they are set to stay out of Google.
 - **Site title:** "Welcome to Coul House." With Yoast's "Page name - Site title" pattern, the other pages match the current site's titles.
 - **Subscribe page:** the space under the form button was 19px short. Fixed on all sizes.
 - **Divi's "Critical CSS" is off.** FAQs dropped from about 415 KB to about 200 KB of page code.
@@ -42,6 +43,6 @@ All 27 pages at 1440, 820 and 390px, compared with the reference:
 - Forms: Contact and Hogmanay send to the build team's inbox until launch, then stay@coulhouse.com. They open the Thank you page afterwards. Messages from both forms arrived in a test on 24 December 2026. Still needed: a mailing service for the newsletter and Subscribe (questions 7 and 25), and a decision on spam protection (question 40)
 - Photos on the heaviest pages:
   - Done: the Coul News cards now use the 768px copies (Thumbnail Size "Medium large"). The page's photos went from 4.2 MB to 3.4 MB.
-  - Next: switch on WebP in Speed Optimizer, Media. A trial on 13 of the heaviest photos saved between 8% and 26%, depending on quality.
+  - WebP: switched on in Speed Optimizer on 24 December 2026, but no photo had been converted when 34 of the 590 were sampled over the following minutes. The conversion is a background job on the hosting. A trial on 13 of the heaviest photos saved between 8% and 26%, depending on quality.
   - Dogs and Home: Divi chooses photos by screen width, not by the space they fill, so small photos load larger copies than they need. WordPress's own right-sizing is off on this site. In a simulation it cut the Dogs photos from 2.7 MB to 1.1 MB on a standard computer screen, with no change on phones. Not confirmed: whether Divi's "Enable Responsive Images" option brings it back when switched off.
 - Finish the handover summary (HANDOVER.md, draft)

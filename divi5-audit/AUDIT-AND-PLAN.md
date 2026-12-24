@@ -84,7 +84,7 @@ The 13 colours in the design doc are all used. These are also used by the protot
 | Hero photo settles from a slow zoom (inner pages) | Zoom animation on the photo | Approximate |
 | Slow zoom inside each Home slide | None in the Slider module | **Cannot match.** Photo stays still |
 | Flourishes draw outward from the centre | None (needs a clip-path) | **Cannot match.** Fade in instead |
-| No motion for visitors who ask for reduced motion | Not confirmed in Divi | **To check** |
+| No motion for visitors who ask for reduced motion | No native option found | **Not matched.** Checked on Home: the slider and fades still play (question 41) |
 
 ## 5. Issues found
 
