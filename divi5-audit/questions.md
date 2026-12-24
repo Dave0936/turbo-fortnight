@@ -64,3 +64,9 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 34. **Redirects missing from the draft.** All 36 page addresses in the SEO inventory were tested on staging: 22 open unchanged and 11 are in the draft. `/location/`, `/garden/` and `/sorry/` are not. `/welcome/`, which the current site gives as the homepage's canonical address, is missing too, and WordPress currently guesses an unrelated news post for it. Suggested: `/location/` to Contact Us, `/garden/` to Garden and Fairy Trail, `/welcome/` and `/sorry/` to Home. Fallback: added to the draft for approval, not switched on.
 35. **Two news posts to trace.** The kit's notes count 258 posts on the current site, and the kit holds 256. The Yoast export in question 28 will show which two. Fallback: checked before launch.
 36. **Sample Page.** WordPress's own sample page is still published on staging. Can it be deleted with the leftovers in question 22? Fallback: it stays.
+
+## Raised in Phase 6
+
+37. **One photo without alt text.** The main photo `2026_10_27Y0954` on Coul News has no alt text in the kit. What should it say? Fallback: left empty.
+38. **Pages without a description.** The specs say "write one" for 14 pages, but the rules say not to invent wording. Should suggestions be drafted for approval? Fallback: Google picks its own text for those pages.
+39. **Speed of page styles.** Can Divi's "Static CSS File Generation" be turned off, to stop pages being stored without their styling? It can be turned back on. Fallback: the SiteGround cache has to be cleared by hand after edits.
