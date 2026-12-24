@@ -25,7 +25,7 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 ## Later
 
 12. **News import.** SSH or WP-CLI access to the staging site.
-13. **Form emails.** Answered in Phase 6: the Contact and Hogmanay forms go to stay@coulhouse.com. Delivery still needs a real test.
+13. **Form emails.** Answered in Phase 6: the Contact and Hogmanay forms go to stay@coulhouse.com from launch day. Until then they go to the build team's inbox, so the hotel gets no test messages.
 14. **Legal pages.** Wording for Privacy, Cookies and Terms is still to come from Coul House.
 15. **Meta descriptions.** Some pages, including Menus, have none, and they need client wording.
 16. **Dietary codes.** The kitchen must confirm GF, GFO, DF, DFO and each dish's tags.

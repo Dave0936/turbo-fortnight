@@ -68,18 +68,16 @@ Header, footer, template, preset and variable changes affect every page, and so 
 2. Move the site and swap the staging address for the real one. The main menu and one footer link hold the full staging address.
 3. Turn on the redirects (steps below).
 4. Turn off "Discourage search engines" under Settings, Reading.
-5. Send a test through every form.
+5. Switch the inbox on the Contact and Hogmanay forms to stay@coulhouse.com, then send a test through every form. Agree a time with the hotel first.
 6. Open the main pages one at a time, then purge the SiteGround cache.
 7. Submit the Yoast sitemap in Google Search Console.
 
 ## Forms
-The Contact and Hogmanay forms send to stay@coulhouse.com, then take the guest to the Thank you page.
+**On staging, both forms send to the build team's inbox for now, not the hotel's.** They must be switched to stay@coulhouse.com on launch day. After sending, the guest goes to the Thank you page.
 - To change the inbox: open the page in Divi, open the form's settings, then Email.
 - **Keep the address field's ID as `email`.** Divi's own form uses that name, and it is expected to make "Reply" go to the guest.
 - If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
 - "Confirm Email" is not compared with the first box (question 26). There is no spam protection yet (question 40).
-
-**Do not send tests yet.** Both forms on staging already go to the hotel's inbox, so the hotel would receive them. Agree a time first.
 
 **Tested without sending:** empty required fields are refused, and every answer is included. **Not tested:** arrival, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
 
