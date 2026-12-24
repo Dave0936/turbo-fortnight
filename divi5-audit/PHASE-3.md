@@ -69,3 +69,8 @@ Native Divi 5 modules, with no Code modules and no custom CSS.
 Nothing uses these. They have not been deleted.
 - Drafts 32 and 34, the first header and footer. They also hold test content.
 - Divi Library items 189 and 194, two test copies of the festive menu.
+
+## Changed after review: Home slider arrows
+Requested by the client: a round khaki circle with a white arrow. Divi's Slider only has settings for arrow colour and on or off, so the circle is a small custom CSS rule on this one slider, agreed first. The gold is the khaki design variable, set in the module's own arrow colour. The arrows now stay visible, as in the prototype. On phones they sit at the bottom, level with the dots.
+
+Checked at 1440, 820 and 390px on all four slides: the arrows work, do not touch any text and cause no sideways scrolling.
