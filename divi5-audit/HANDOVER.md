@@ -79,7 +79,9 @@ Header, footer, template, preset and variable changes affect every page, and so 
 - If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
 - "Confirm Email" is not compared with the first box (question 26). There is no spam protection yet (question 40).
 
-**Tested without sending:** empty required fields are refused, and every answer is included. **Not tested:** arrival, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
+**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and a Contact form message arrived in the build team's inbox. **Still to confirm:** arrival from the Hogmanay form, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
+
+WordPress sends these with the server's basic mail function, which strict email services can filter. For launch, consider an email-sending plugin (SMTP) linked to one of the hotel's mailboxes.
 
 ## Redirects: approved, switch on at launch only
 The 15 redirects were approved on 24 December 2026. **None is switched on.** Importing the file switches them all on at once, so keep it for launch day.
