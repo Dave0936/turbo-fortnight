@@ -39,6 +39,6 @@ All 27 pages at 1440, 820 and 390px, compared with the reference:
 
 ## Still to do
 - Yoast settings: hide tag and author pages, add the hotel's name and logo
-- Forms: inboxes and mailing service (questions 7, 13, 25 and 26), then a delivery test
+- Forms: Contact and Hogmanay now send to stay@coulhouse.com and open the Thank you page afterwards. Still needed: a delivery test, a mailing service for the newsletter and Subscribe (questions 7 and 25), and a decision on spam protection (question 40)
 - Smaller photos on the heaviest pages
-- Handover summary
+- Finish the handover summary (HANDOVER.md, draft)

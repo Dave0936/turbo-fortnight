@@ -25,7 +25,7 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 ## Later
 
 12. **News import.** SSH or WP-CLI access to the staging site.
-13. **Form emails.** Which inbox should the Contact and Hogmanay enquiry forms go to?
+13. **Form emails.** Answered in Phase 6: the Contact and Hogmanay forms go to stay@coulhouse.com. Delivery still needs a real test.
 14. **Legal pages.** Wording for Privacy, Cookies and Terms is still to come from Coul House.
 15. **Meta descriptions.** Some pages, including Menus, have none, and they need client wording.
 16. **Dietary codes.** The kitchen must confirm GF, GFO, DF, DFO and each dish's tags.
@@ -70,3 +70,4 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 37. **One photo without alt text.** The main photo `2026_10_27Y0954` on Coul News has no alt text in the kit. What should it say? Fallback: left empty.
 38. **Pages without a description.** Answered in Phase 6: 12 descriptions approved and loaded. Thank you and Subscribe need none, because they are hidden from Google.
 39. **Pages stored without their styling.** Two Divi settings were tested and neither stops it. Who will clear the SiteGround cache after each edit, and can the fault be reported to Elegant Themes? The steps are in PHASE-6.md. Fallback: the steps are part of the handover.
+40. **Spam protection on the forms.** The prototype shows none, so the Contact and Hogmanay forms have none. Once the site is public they are likely to attract spam. Divi has its own options: a small sum to answer, or a spam-protection service that needs an account and key. Which should be used? Fallback: none, as in the prototype.

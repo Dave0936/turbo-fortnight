@@ -51,7 +51,7 @@ Header, footer, template, preset and variable changes affect every page, and so 
 
 ## Before launch
 **Decisions and details needed**
-1. Inboxes for the Contact and Hogmanay forms, and a mailing service for the newsletter and Subscribe forms. No email delivery has been tested.
+1. A mailing service for the newsletter and Subscribe forms. Do not launch Subscribe before that: it would email the site administrator and add nobody to a list.
 2. Final wording for Privacy, Cookies and Terms. They still say "Wording to come".
 3. The Hogmanay programme PDF.
 4. An export of Posts and Pages from the current site, to keep its Yoast titles and descriptions on the 256 posts.
@@ -71,6 +71,15 @@ Header, footer, template, preset and variable changes affect every page, and so 
 5. Send a test through every form.
 6. Open the main pages one at a time, then purge the SiteGround cache.
 7. Submit the Yoast sitemap in Google Search Console.
+
+## Forms
+The Contact and Hogmanay forms send to stay@coulhouse.com, then take the guest to the Thank you page.
+- To change the inbox: open the page in Divi, open the form's settings, then Email.
+- **Keep the address field's ID as `email`.** Divi's own form uses that name, and it is expected to make "Reply" go to the guest.
+- If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
+- "Confirm Email" is not compared with the first box (question 26). There is no spam protection yet (question 40).
+
+**Tested without sending:** empty required fields are refused, and every answer is included. **Not tested:** arrival, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
 
 ## Redirects: approved, switch on at launch only
 The 15 redirects were approved on 24 December 2026. **None is switched on.** Importing the file switches them all on at once, so keep it for launch day.
