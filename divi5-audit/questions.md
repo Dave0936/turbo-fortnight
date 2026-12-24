@@ -1,0 +1,32 @@
+# Questions
+
+For `docs/questions.md` in the kit. The fallback is what I will do if there is no answer in time.
+
+## Before Phase 1
+
+1. **Where the two briefs differ.** The first says staging only and to stop after every phase. The second says "live WordPress site" and to stop only after the audit and before publishing. Fallback: staging only, with reviews after the design system and after the four key pages.
+2. **Drafts or published on staging.** The second brief asks for drafts. The menu tool only links to published pages, the home page and news page must be published, and I cannot open drafts in a browser to compare them. Fallback: drafts, with no menu links or visual checks until pages are published on staging.
+3. **Footer colour.** Charcoal `#2c2b27` as in the prototype, or deep green `#013d28` as in the design doc? Fallback: the prototype.
+
+## Before Phase 2 (header and footer)
+
+4. **Header strip.** Follow the prototype (no email address) or the design doc? Fallback: the prototype.
+5. **Phone booking bar.** Top, as in the prototype, or bottom, as in the build plan? Fallback: the prototype.
+6. **"Published by Reddishpink Media" credit.** Does it stay? Fallback: it stays.
+7. **Newsletter form.** Which mailing-list service and list should it use?
+
+## Before Phase 3 (Home, Rooms, Dining, Menus)
+
+8. **Black Friday slide.** The offer ended on 30 November 2026. Keep or remove? Without it, "Welcome to Coul House." comes first, which is also the slide the prototype opens on. Fallback: keep it.
+9. **Menus.** Editable dishes with working dietary filters, which needs a plugin such as ACF, or plain Heading and Text modules inside Tabs? Fallback: plain modules.
+10. **Print button and wine search on Menus.** No simple native version. Leave out, or allow an exception?
+11. **Alt text needed.** `assets/hero-whisky.jpg` on Delicious Dining. On the 404 page: `rooms-hero.jpg`, `dining-hero.jpg`, `offers-hero.jpg`, `contact-hero.jpg`.
+
+## Later
+
+12. **News import.** SSH or WP-CLI access to the staging site.
+13. **Form emails.** Which inbox should the Contact and Hogmanay enquiry forms go to?
+14. **Legal pages.** Wording for Privacy, Cookies and Terms is still to come from Coul House.
+15. **Meta descriptions.** Some pages, including Menus, have none, and they need client wording.
+16. **Dietary codes.** The kitchen must confirm GF, GFO, DF, DFO and each dish's tags.
+17. **Larger photos.** Hero images for Dogs, Book Direct, FAQs and News.
