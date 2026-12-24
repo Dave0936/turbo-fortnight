@@ -68,5 +68,5 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 ## Raised in Phase 6
 
 37. **One photo without alt text.** The main photo `2026_10_27Y0954` on Coul News has no alt text in the kit. What should it say? Fallback: left empty.
-38. **Pages without a description.** The specs say "write one" for 14 pages, but the rules say not to invent wording. Should suggestions be drafted for approval? Fallback: Google picks its own text for those pages.
+38. **Pages without a description.** Drafts for 12 pages are in descriptions-for-approval.md. Thank you and Subscribe need none, because they are hidden from Google. Can the drafts be used? Fallback: Google picks its own text for those pages.
 39. **Pages stored without their styling.** Two Divi settings were tested and neither stops it. Who will clear the SiteGround cache after each edit, and can the fault be reported to Elegant Themes? The steps are in PHASE-6.md. Fallback: the steps are part of the handover.
