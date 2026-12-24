@@ -36,7 +36,7 @@ Native Divi 5 modules, with no Code modules and no custom CSS.
 - **Menu links:** the three cards on Dining and the "See our menu" button on Home point to the right tab. The Wine List card was opened by keyboard and landed on the right tab.
 - **Wine list:** the Red Wines and Dessert Wines jump links stop just below the fixed bar, with the heading visible. An "About" note opens.
 - **Home slider:** arrows work and it moves on by itself.
-- **Location band:** shows once on all four pages, at the same height as the prototype to within 2px at 1440, 820 and 390px.
+- **Location band:** shows once on all four pages, at the same height as the prototype to within 3px at 1440, 820 and 390px.
 - **New links:** clicked in the main menu, the phone menu panel and the footer. Each opens the right page, and the current page is marked in the main menu.
 - **Search engines** are still told not to index staging.
 - **Booking and voucher links** are as written in the specs.
