@@ -51,12 +51,11 @@ Header, footer, template, preset and variable changes affect every page, and so 
 
 ## Before launch
 **Decisions and details needed**
-1. Redirect list approval: 11 drafted and 4 added.
-2. Inboxes for the Contact and Hogmanay forms, and a mailing service for the newsletter and Subscribe forms. No email delivery has been tested.
-3. Final wording for Privacy, Cookies and Terms. They still say "Wording to come".
-4. The Hogmanay programme PDF.
-5. An export of Posts and Pages from the current site, to keep its Yoast titles and descriptions on the 256 posts.
-6. The remaining points in questions.md.
+1. Inboxes for the Contact and Hogmanay forms, and a mailing service for the newsletter and Subscribe forms. No email delivery has been tested.
+2. Final wording for Privacy, Cookies and Terms. They still say "Wording to come".
+3. The Hogmanay programme PDF.
+4. An export of Posts and Pages from the current site, to keep its Yoast titles and descriptions on the 256 posts.
+5. The remaining points in questions.md.
 
 **Steps in WordPress**
 1. Yoast: hide tag and author pages, and add the hotel's name and logo.
@@ -67,8 +66,20 @@ Header, footer, template, preset and variable changes affect every page, and so 
 **On launch day**
 1. Copy the current site's `wp-content/uploads` folder across. 37 posts link to files in it.
 2. Move the site and swap the staging address for the real one. The main menu and one footer link hold the full staging address.
-3. Turn on the approved redirects.
+3. Turn on the redirects (steps below).
 4. Turn off "Discourage search engines" under Settings, Reading.
 5. Send a test through every form.
 6. Open the main pages one at a time, then purge the SiteGround cache.
 7. Submit the Yoast sitemap in Google Search Console.
+
+## Redirects: approved, switch on at launch only
+The 15 redirects were approved on 24 December 2026. **None is switched on.** Importing the file switches them all on at once, so keep it for launch day.
+
+1. Install and activate the free "Redirection" plugin, and finish its short set-up.
+2. Go to Tools, Redirection, Options. Under "Default URL settings", choose "Ignore and pass all query parameters", then save. Without this, old links with tracking codes on the end (newsletters, Facebook, adverts) are missed.
+3. Go to Import/Export and import `5-redirects-for-launch-day.csv`. It should report 15 created.
+4. Open a few of the old addresses to check.
+
+If Coul Champagne Sundays are still running, delete that row before importing.
+
+**Tested on a throwaway WordPress copy with Redirection 5.10.1:** all 15 were created. 14 went to the right page, and `/test/` was marked as removed. The same was true with tracking codes added. The real pages checked still opened normally.

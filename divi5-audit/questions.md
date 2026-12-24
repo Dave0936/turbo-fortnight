@@ -61,7 +61,7 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 
 ## Raised at the end of Phase 5
 
-34. **Redirects missing from the draft.** All 36 page addresses in the SEO inventory were tested on staging: 22 open unchanged and 11 are in the draft. `/location/`, `/garden/` and `/sorry/` are not. `/welcome/`, which the current site gives as the homepage's canonical address, is missing too, and WordPress currently guesses an unrelated news post for it. Suggested: `/location/` to Contact Us, `/garden/` to Garden and Fairy Trail, `/welcome/` and `/sorry/` to Home. Fallback: added to the draft for approval, not switched on.
+34. **Redirects missing from the draft.** Answered in Phase 6: the 11 drafted redirects and the 4 additions (`/welcome/`, `/location/`, `/garden/`, `/sorry/`) are approved for launch. Still to check with the hotel: are Coul Champagne Sundays still running? If so, leave that redirect out.
 35. **Two news posts to trace.** The kit's notes count 258 posts on the current site, and the kit holds 256. The Yoast export in question 28 will show which two. Fallback: checked before launch.
 36. **Sample Page.** WordPress's own sample page is still published on staging. Can it be deleted with the leftovers in question 22? Fallback: it stays.
 

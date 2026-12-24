@@ -35,7 +35,7 @@ All 27 pages at 1440, 820 and 390px, compared with the reference:
 - **Coul News:** longer, because it shows 24 posts at a time
 
 ## Prepared, waiting for approval
-- **Redirects:** 11 from the draft plus 4 additions (question 34).
+- **Redirects:** all 15 approved on 24 December 2026 and tested on a throwaway copy. They stay off until launch. Steps are in HANDOVER.md.
 
 ## Still to do
 - Yoast settings: hide tag and author pages, add the hotel's name and logo
