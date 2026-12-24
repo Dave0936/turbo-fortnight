@@ -1,6 +1,6 @@
 # Phase 4: the remaining pages
 
-24 December 2026. Staging only. All 22 pages are built and published on staging. **The menu, header and footer links to them are still waiting for approval in Divi**, so for now the pages open by address only.
+24 December 2026. Staging only. All 22 pages are built, published on staging and linked from the menu, header and footer. Ready for review.
 
 ## Pages
 | Page | Address | WordPress ID |
@@ -30,13 +30,14 @@
 
 Privacy Policy uses WordPress's own default draft (ID 3). Its sample text was replaced.
 
-## Waiting for approval
-1. Header (layout 56): 15 of the menu panel links. Sent once, timed out unanswered, nothing saved.
-2. Header (layout 56): the last 2 panel links, Gift Vouchers and Contact Us.
-3. Footer (layout 58): Privacy Policy (two places), Cookie Policy, Terms & Conditions.
-4. Main menu: 17 links.
+## Shared changes, approved and saved
+1. Header (layout 56): 17 links in the menu panel.
+2. Footer (layout 58): Privacy Policy (two places), Cookie Policy, Terms & Conditions.
+3. Main menu: 17 links.
 
 Coul News stays a placeholder until Phase 5.
+
+**For launch:** the Main menu links and the Privacy Policy link beside the newsletter hold the full staging address, because Divi does not accept a page link there. They need the usual address swap when the site moves. The menu panel and the other footer links follow their pages by themselves.
 
 ## How it is built
 Native Divi 5 modules, with no Code modules and no custom CSS.
@@ -57,6 +58,7 @@ New on staging: 9 Design Variables and 2 presets (FAQ accordion, FAQ item).
 - **Booking and voucher links:** all are identical to the prototype.
 - **Layout:** measured against the prototype at 1440, 820 and 390px, and viewed side by side at 1440 and 390px. No sideways scrolling, script errors, missing files or broken photos.
 - **Accordions, side list, pop-ups:** opened, closed and clicked. All work.
+- **Menu, panel and footer links:** all 43 page links hold the right address, and all 23 pages they lead to open. Seven were clicked through on desktop and phone. The current page is marked in the menu.
 - **Forms:** an empty form is held back with a list of what is missing. A filled-in form was stopped before sending, so **no email delivery has been tested**.
 - **Not tested:** video playback, because Vimeo is blocked from the build environment.
 
