@@ -4,13 +4,12 @@
 
 ## Saved on staging
 - 57 design variables: 22 colours, 4 fonts, 31 sizes, spaces and widths. Read back and compared with the prototype values. Divi's own 5 colours and 2 fonts are unchanged.
-- 2 presets that need no variables: Coul Card photo 3:2, Coul Photo 4:3. Divi also adds an empty default, "Image Preset 1".
+- All 39 presets, listed below. Divi also adds one empty default per module type, such as "Heading Preset 1".
 - 4 photos in the Media Library, with the alt text from the page specs.
-- "Style guide" page, saved as a draft (id 8). It shows all 39 styles, using variables.
+- "Style guide" page, saved as a draft (id 8). Its modules use all 39 presets.
+- "Discourage search engines" is on.
 
-## Not on staging yet
-- The other 37 presets. The Divi MCP refuses variables, and typed `clamp()` sizes, when it creates presets. They are in an import file instead, to be loaded in the Visual Builder.
-- Hiding the site from search engines. It needs Divi's approval pop-up, or a tick in Settings, Reading.
+37 of the presets were loaded from an import file in the Visual Builder, because the Divi MCP refuses variables, and typed `clamp()` sizes, when it creates presets.
 
 ## Presets
 | Module | Presets |
@@ -31,6 +30,7 @@
 - Font weights, line heights and letter spacing are typed into the presets.
 
 ## Checks
-- All 39 presets pass Divi's own field rules, with no hard-coded hex colours.
-- The import file gives every module the same styling as the saved draft: 0 differences in 89 blocks.
-- Not checked: how the page looks in a browser, and the import itself.
+- All 39 presets pass Divi's own field rules, with no hard-coded hex colours. The two flourish graphics on the page carry their own colours, `#ffffff` and `#b6af80`.
+- After the import, all 39 presets on staging are identical to the file.
+- The saved page has the same 90 blocks as the file, in the same order. Divi added image sizes to 4 photos and its empty default to 5 groups.
+- The look of the page was approved by eye in the Visual Builder. It has not been compared with the prototype in a browser by script, because drafts need a login.
