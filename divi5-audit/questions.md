@@ -39,7 +39,7 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 ## Raised in Phase 3
 
 20. **Home slide alt text.** Divi's Slider has no alt text field for slide photos, so the four alt texts in the Home spec are not used there. Fallback: accept it.
-21. **Site title.** Browser tabs end in "My WordPress". Is "Coul House Hotel" the right site title? Fallback: left as it is until the SEO titles are set.
+21. **Site title.** Answered in Phase 6: set to "Welcome to Coul House." so page titles match the current site.
 22. **Leftovers.** Can drafts 32 and 34 and Divi Library items 189 and 194 be deleted? Fallback: they stay.
 
 ## Raised in Phase 4
@@ -69,4 +69,4 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 
 37. **One photo without alt text.** The main photo `2026_10_27Y0954` on Coul News has no alt text in the kit. What should it say? Fallback: left empty.
 38. **Pages without a description.** The specs say "write one" for 14 pages, but the rules say not to invent wording. Should suggestions be drafted for approval? Fallback: Google picks its own text for those pages.
-39. **Speed of page styles.** Can Divi's "Static CSS File Generation" be turned off, to stop pages being stored without their styling? It can be turned back on. Fallback: the SiteGround cache has to be cleared by hand after edits.
+39. **Pages stored without their styling.** Two Divi settings were tested and neither stops it. Who will clear the SiteGround cache after each edit, and can the fault be reported to Elegant Themes? The steps are in PHASE-6.md. Fallback: the steps are part of the handover.

@@ -2,37 +2,43 @@
 
 24 December 2026. Staging only. **In progress.** No redirects are switched on.
 
-## Broken pages: cause found, not fixed yet
-Ten pages lost their header styling on staging: History, Coul Stuff, Thank you, Terms & Conditions, Book Direct, Festive & Hogmanay, Winter Offer, Subscribe, Contact Us and Weddings.
+## Done
+- **"Page not found" page:** in use (template 1503, body 1504). It matches the reference on desktop and phone, and the address returns a proper 404 status.
+- **Search titles and descriptions:** 15 pages carry the current site's titles and descriptions, checked word for word on staging. Thank you and Subscribe are set to stay out of Google.
+- **Site title:** "Welcome to Coul House." With Yoast's "Page name - Site title" pattern, the other pages match the current site's titles.
+- **Subscribe page:** the space under the form button was 19px short. Fixed on all sizes.
+- **Divi's "Critical CSS" is off.** FAQs dropped from about 415 KB to about 200 KB of page code.
 
-- **Cause:** after an edit, Divi rebuilds its style files. The first copy of a page made during that time can be incomplete, and SiteGround's page cache stores that copy and keeps serving it. Divi's own style files are complete, and freshly made copies of the same pages are fine.
-- **Trigger this time:** very likely the automated page checks, which opened many pages at once just after the "Page not found" template was created. Real visitors could do the same after any edit.
-- **Now:** clear the SiteGround cache.
-- **Lasting fix to test:** turn off Divi's "Static CSS File Generation", so each page carries its own styles. Needs approval. Not tested yet.
+## Pages losing their styling: what happens and what to do
+Ten pages lost their header styling during testing.
 
-## Prepared
-- **"Page not found" page:** template 1503 exists but is empty and not in use. Its design is ready as an import file.
-- **Search titles and descriptions:** an import file adds the current site's titles and descriptions, word for word, to 15 pages, and hides Thank you and Subscribe from Google. Tried on a throwaway WordPress holding the same 284 pages and posts: 17 pages changed as intended, nothing else changed and nothing was added. Import it once only, because a second import would add the fields again.
-- **Pages without a custom title:** Yoast makes "Page name - Site title". With the site title set to "Welcome to Coul House." these match the current site. The first approval request for the site title timed out, so it is still "My WordPress".
-- **Redirects:** 11 from the draft plus 4 additions (question 34), ready for approval.
-
-## Checked
-All 27 pages, one category page and one article, at 1440, 820 and 390px:
-- no script errors and no missing files
-- one main heading on every page
-- one photo without alt text (question 37)
-- sideways scrolling on Cookie Policy and Activities at 390px. It was gone when they were loaded again, so it was probably the same style fault.
-
-This check did not notice the missing header styles. A separate check for them has been added, and the full pass has to be run again after the fix.
+- **Cause:** after an edit, Divi rebuilds its style files the next time each page is opened. If several people open pages in that same moment, some get an incomplete copy, and SiteGround's page cache can store that copy and keep serving it.
+- **Tested:** 5 of 18 simultaneous first visits were incomplete. Once the style files existed, 18 of 18 were complete.
+- **Settings that did not help:** Divi's "Static CSS File Generation" (tested off, now back on) and "Critical CSS".
+- **What works:** after editing, open the changed page once, wait for it to load, then click "Purge SG Cache" in the top admin bar. A change to the header, footer, a template, a preset or a design variable affects every page, so open the main pages one at a time before purging.
+- **For launch:** do this as the last step. The fault looks like Divi's, so it is worth reporting to Elegant Themes with the test above. WordPress, Divi and the plugins were all up to date when checked.
 
 ## Page speed
-- **The page jumps while loading.** The header appears unstyled for about a second, then snaps into place, because Divi puts the header styles at the end of the page. To be measured again after the style change.
-- **Fonts:** about 440 KB a page.
-- **Heaviest pages on first load:** Coul News 4.7 MB, Home 3.2 MB and Dogs are Welcome 3.1 MB on desktop.
+- **The page jump while loading** comes from the same first copies. Copies made after the style files exist do not jump on phones (Home, Rooms and Dogs measured 0.00).
+- **Coul News** still jumps, because Divi builds its styles differently for that page. No native setting found yet.
+- **Desktop, first visit only:** the menu takes two lines until its font loads, then drops to one. It moves the page by 44px.
+- **Fonts:** about 440 KB a page before the change to Critical CSS. To be measured again.
+- **Heaviest pages on first load:** Coul News 4.5 MB, Home 3.1 MB and Dogs are Welcome 3.0 MB on desktop. Most of it is photos.
+
+## Final pass
+All 27 pages at 1440, 820 and 390px, compared with the reference:
+- no script errors, missing files or sideways scrolling, and one main heading on every page
+- one photo without alt text (question 37)
+- **Footer:** about 180px shorter on desktop, because the newsletter form needs a mailing service (question 7)
+- **Rooms:** longer on phones, because the reference pictures used stand-in fonts
+- **Dogs:** shorter on tablets, because the gallery is four across (noted in Phase 4)
+- **Coul News:** longer, because it shows 24 posts at a time
+
+## Prepared, waiting for approval
+- **Redirects:** 11 from the draft plus 4 additions (question 34).
 
 ## Still to do
-- Load the two import files, approve the site title and test the style change
 - Yoast settings: hide tag and author pages, add the hotel's name and logo
 - Forms: inboxes and mailing service (questions 7, 13, 25 and 26), then a delivery test
 - Smaller photos on the heaviest pages
-- Final pass against the screenshots, then the handover summary
+- Handover summary
