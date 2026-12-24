@@ -30,3 +30,8 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 15. **Meta descriptions.** Some pages, including Menus, have none, and they need client wording.
 16. **Dietary codes.** The kitchen must confirm GF, GFO, DF, DFO and each dish's tags.
 17. **Larger photos.** Hero images for Dogs, Book Direct, FAQs and News.
+
+## Raised in Phase 2
+
+18. **Keyboard outline.** Divi hides it across the whole site, and there is no native setting to bring it back. One line of site-wide CSS would restore the prototype's khaki outline. Allow it? Fallback: left hidden, which is an accessibility problem.
+19. **Desktop dropdowns by keyboard.** Divi's Menu module opens them on hover only. Fallback: make sure each main page also links to its own sub-pages.
