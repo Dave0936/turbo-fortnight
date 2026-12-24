@@ -1,25 +1,23 @@
 # Phase 3: Home, Rooms, Delicious Dining, Menus
 
-24 December 2026. Staging only. The four pages are built and published on staging. Five shared changes are waiting for approval in Divi, listed below.
+24 December 2026. Staging only. The four pages are built and published on staging. Ready for review.
 
 ## Pages
 | Page | WordPress ID | State |
 |---|---|---|
-| Home | 141 | Published on staging. Not yet the front page. |
+| Home | 141 | Published on staging, set as the front page |
 | Rooms | 139 | Published on staging |
 | Delicious Dining | 138 | Published on staging |
 | Menus | 140 | Published on staging |
 
-## Waiting for approval in Divi
-The first request timed out with no answer. The footer was checked afterwards and had not changed.
+## Shared changes, approved and saved
+1. Footer (layout 58): khaki Location band added.
+2. Footer (layout 58): "Menus" opens the Menus page.
+3. Header (layout 56): "Rooms" and "Delicious Dining" in the menu panel open their pages.
+4. Main menu: "Rooms" and "Delicious Dining" open their pages.
+5. Reading settings: Home is the front page. `/home/` redirects to it.
 
-1. Footer (layout 58): add the khaki Location band.
-2. Footer (layout 58): point "Menus" at the Menus page.
-3. Header (layout 56): point "Rooms" and "Delicious Dining" in the menu panel at their pages.
-4. Main menu: point "Rooms" and "Delicious Dining" at their pages.
-5. Reading settings: make Home the front page.
-
-Until then, those links go nowhere and the Location band is missing from every page.
+The other header, menu and footer links stay as placeholders until their pages exist.
 
 ## How it is built
 Native Divi 5 modules, with no Code modules and no custom CSS.
@@ -33,11 +31,14 @@ Native Divi 5 modules, with no Code modules and no custom CSS.
 | Wine "About" notes | Native open and close toggles |
 
 ## Checks
-- **Wording:** each page was compared with its spec. On Menus, 749 pieces of text match the source data, including all 147 wines. The only wording still missing is the Location band.
+- **Wording:** each page was compared with its spec. On Menus, 749 pieces of text match the source data, including all 147 wines. The only wording not used is the alt text for the Home slides, explained below.
 - **Layout:** compared with the prototype at 1440, 820 and 390px. No sideways scrolling.
 - **Menu links:** the three cards on Dining and the "See our menu" button on Home point to the right tab. The Wine List card was opened by keyboard and landed on the right tab.
 - **Wine list:** the Red Wines and Dessert Wines jump links stop just below the fixed bar, with the heading visible. An "About" note opens.
 - **Home slider:** arrows work and it moves on by itself.
+- **Location band:** shows once on all four pages, at the same height as the prototype to within 2px at 1440, 820 and 390px.
+- **New links:** clicked in the main menu, the phone menu panel and the footer. Each opens the right page, and the current page is marked in the main menu.
+- **Search engines** are still told not to index staging.
 - **Booking and voucher links** are as written in the specs.
 
 ## Known differences from the prototype
