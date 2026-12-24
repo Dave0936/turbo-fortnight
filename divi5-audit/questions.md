@@ -41,3 +41,10 @@ For `docs/questions.md` in the kit. The fallback is what I will do if there is n
 20. **Home slide alt text.** Divi's Slider has no alt text field for slide photos, so the four alt texts in the Home spec are not used there. Fallback: accept it.
 21. **Site title.** Browser tabs end in "My WordPress". Is "Coul House Hotel" the right site title? Fallback: left as it is until the SEO titles are set.
 22. **Leftovers.** Can drafts 32 and 34 and Divi Library items 189 and 194 be deleted? Fallback: they stay.
+
+## Raised in Phase 4
+
+23. **Hogmanay programme PDF.** The Divi connection can only upload photos. Please add `assets/docs/Hogmanay-Program-2025.pdf` to the Media Library. The button says "programme for 2026" but the file is named 2025: is it the right one? Fallback: the button stays without a link.
+24. **"Watch on Vimeo" on Weddings.** The spec lists this link, but the prototype only shows it in a stand-in panel after pressing play. The video now plays in the page. Is the link still wanted? Fallback: left out.
+25. **Subscribe page form.** As built, it would email the site admin and not add anyone to a mailing list. It needs the service from question 7. Fallback: do not launch it as it is.
+26. **"Confirm Email" on Contact and Hogmanay.** Divi does not check that the two addresses match. Keep the second box or remove it? Fallback: keep it, as in the prototype.
