@@ -39,6 +39,9 @@ All 27 pages at 1440, 820 and 390px, compared with the reference:
 
 ## Still to do
 - Yoast settings: hide tag and author pages, add the hotel's name and logo
-- Forms: Contact and Hogmanay send to the build team's inbox until launch, then stay@coulhouse.com. They open the Thank you page afterwards. Still needed: a delivery test, a mailing service for the newsletter and Subscribe (questions 7 and 25), and a decision on spam protection (question 40)
-- Smaller photos on the heaviest pages
+- Forms: Contact and Hogmanay send to the build team's inbox until launch, then stay@coulhouse.com. They open the Thank you page afterwards. Messages from both forms arrived in a test on 24 December 2026. Still needed: a mailing service for the newsletter and Subscribe (questions 7 and 25), and a decision on spam protection (question 40)
+- Photos on the heaviest pages:
+  - Done: the Coul News cards now use the 768px copies (Thumbnail Size "Medium large"). The page's photos went from 4.2 MB to 3.4 MB.
+  - Next: switch on WebP in Speed Optimizer, Media. A trial on 13 of the heaviest photos saved between 8% and 26%, depending on quality.
+  - Dogs and Home: Divi chooses photos by screen width, not by the space they fill, so small photos load larger copies than they need. WordPress's own right-sizing is off on this site. In a simulation it cut the Dogs photos from 2.7 MB to 1.1 MB on a standard computer screen, with no change on phones. Not confirmed: whether Divi's "Enable Responsive Images" option brings it back when switched off.
 - Finish the handover summary (HANDOVER.md, draft)

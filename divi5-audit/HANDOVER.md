@@ -59,7 +59,7 @@ Header, footer, template, preset and variable changes affect every page, and so 
 
 **Steps in WordPress**
 1. Yoast: hide tag and author pages, and add the hotel's name and logo.
-2. Theme Builder, News category: set the number of posts to 24 (it shows 10).
+2. Theme Builder, News category: set the number of posts to 24 (it shows 10). While there, set the card photo's Thumbnail Size to "Medium large", as on Coul News.
 3. Check that the wedding video and Coul Videos play. They could not be tested from the build environment.
 4. Delete the leftovers, once agreed (questions 22 and 36).
 
@@ -79,7 +79,7 @@ Header, footer, template, preset and variable changes affect every page, and so 
 - If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
 - "Confirm Email" is not compared with the first box (question 26). There is no spam protection yet (question 40).
 
-**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and a Contact form message arrived in the build team's inbox. **Still to confirm:** arrival from the Hogmanay form, "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
+**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and messages from both forms arrived in the build team's inbox. **Still to confirm:** "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
 
 WordPress sends these with the server's basic mail function, which strict email services can filter. For launch, consider an email-sending plugin (SMTP) linked to one of the hotel's mailboxes.
 
