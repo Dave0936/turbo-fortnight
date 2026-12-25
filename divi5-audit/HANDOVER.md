@@ -75,12 +75,12 @@ Header, footer, template, preset and variable changes affect every page, and so 
 ## Forms
 **On staging, both forms send to the build team's inbox for now, not the hotel's.** They must be switched to stay@coulhouse.com on launch day. After sending, the guest goes to the Thank you page.
 - To change the inbox: open the page in Divi, open the form's settings, then Email.
-- **Keep the address field's ID as `email`.** Divi's own form uses that name, and it is expected to make "Reply" go to the guest.
+- **Keep the address field's ID as `email`.** It makes "Reply" go to the guest (confirmed with a test email).
 - If a field is added, also add it to the message text in the same Email settings. Otherwise it is left out of the email.
 - "Confirm Email" is not compared with the first box (question 26). 
 - **Spam protection:** both forms have Divi's small sum to answer (form settings, Spam Protection, Use Basic Captcha). A blank or wrong answer is refused, and a wrong one brings up a new sum. Divi calls the box "Captcha" in its message for a blank answer. If spam still gets through, a spam-protection service can be added in the same place.
 
-**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and messages from both forms arrived in the build team's inbox. Two more were sent after the sum was added, and the site accepted both. **Still to confirm:** "Reply", and whether answers with a space, such as "Highland Weddings", read correctly in the email.
+**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and messages from both forms arrived in the build team's inbox. Two more were sent after the sum was added, and the site accepted both. "Reply" is addressed to the guest. **Still to confirm:** whether answers with a space, such as "Highland Weddings", read correctly in the email.
 
 WordPress sends these with the server's basic mail function, which strict email services can filter. For launch, consider an email-sending plugin (SMTP) linked to one of the hotel's mailboxes.
 
