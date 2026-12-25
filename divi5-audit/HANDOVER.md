@@ -80,7 +80,7 @@ Header, footer, template, preset and variable changes affect every page, and so 
 - "Confirm Email" is not compared with the first box (question 26). 
 - **Spam protection:** both forms have Divi's small sum to answer (form settings, Spam Protection, Use Basic Captcha). A blank or wrong answer is refused, and a wrong one brings up a new sum. Divi calls the box "Captcha" in its message for a blank answer. If spam still gets through, a spam-protection service can be added in the same place.
 
-**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and messages from both forms arrived in the build team's inbox. Two more were sent after the sum was added, and the site accepted both. "Reply" is addressed to the guest. **Still to confirm:** whether answers with a space, such as "Highland Weddings", read correctly in the email.
+**Tested on staging:** empty required fields are refused, every answer is included, the guest lands on the Thank you page, and messages from both forms arrived in the build team's inbox. Two more were sent after the sum was added. The build team has read the Contact one. "Reply" is addressed to the guest. Answers with a space, such as "Highland Weddings", read normally in the email.
 
 WordPress sends these with the server's basic mail function, which strict email services can filter. For launch, consider an email-sending plugin (SMTP) linked to one of the hotel's mailboxes.
 
