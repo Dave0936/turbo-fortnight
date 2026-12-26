@@ -275,7 +275,7 @@ const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.15, 9000);
 /* Low golden-hour sun: over the ocean, slightly behind the line of play. */
 const SUN = V(toX(-0.52, 0.85), Math.tan(15 * RAD), toZ(-0.52, 0.85)).normalize();
 const sun = new THREE.DirectionalLight('#ffc896', 4.0);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.00008; sun.shadow.normalBias = 0.012; sun.shadow.radius = 5;
 scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight('#a3bfdc', 0.6);           // cool coastal rim
 rim.position.set(toX(0.8, -0.6) * 100, 55, toZ(0.8, -0.6) * 100); scene.add(rim);
@@ -544,9 +544,9 @@ const stoneBridge = (() => {
    PROPS: clubs (origin at the grip, shaft along -Y, face +X, toe +Z) and bag
    ========================================================================== */
 const MAT = {
-  steel: std('#c3c8cb', { roughness: 0.38, metalness: 0.35 }), dark: std('#26231f'), grip: std('#2a211b'), brass: std('#d3a548', { roughness: 0.4, metalness: 0.3 }),
-  persimmon: std('#7c3718', { roughness: 0.36 }), insert: std('#15130f', { roughness: 0.5 }), ball: std('#fbfaf6', { roughness: 0.5, emissive: '#6b6862' }),
-  leather: std('#8a4a24', { roughness: 0.72 }), leatherDk: std('#61331b', { roughness: 0.75 }),
+  steel: std('#c3c8cb', { roughness: 0.38, metalness: 0.35 }), blade: std('#8d9396', { roughness: 0.42, metalness: 0.4 }), dark: std('#26231f'), grip: std('#2a211b'), brass: std('#d3a548', { roughness: 0.4, metalness: 0.3 }),
+  persimmon: std('#5e3119', { roughness: 0.36 }), insert: std('#15130f', { roughness: 0.5 }), ball: std('#fbfaf6', { roughness: 0.5, emissive: '#6b6862' }),
+  leather: std('#8a4a24', { roughness: 0.72 }), leatherDk: std('#3f2618', { roughness: 0.75 }),
 };
 function shaft(g, L, rad = 0.0062) { add(g, new THREE.CylinderGeometry(rad * 1.25, rad * 0.85, L - 0.24, 10), MAT.steel, [0, -0.22 - (L - 0.24) / 2, 0]); add(g, new THREE.CylinderGeometry(0.0145, 0.0105, 0.29, 12), MAT.grip, [0, -0.105, 0]); }
 function woodHead(scale = 1) {
@@ -560,9 +560,9 @@ function woodHead(scale = 1) {
   h.scale.setScalar(scale); return h;
 }
 function ironHead() {
-  const h = new Group(), sh = new THREE.Shape(); sh.moveTo(-0.012, 0); sh.lineTo(0.066, 0); sh.quadraticCurveTo(0.082, 0.028, 0.068, 0.056); sh.lineTo(-0.008, 0.026); sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.011, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 1 }); g.rotateY(-PI / 2); g.rotateZ(0.5);
-  add(h, g, MAT.steel, [0.012, 0, 0]); add(h, new THREE.CylinderGeometry(0.0075, 0.0075, 0.07, 10), MAT.steel, [-0.003, 0.045, -0.012], [-0.45, 0, 0]); h.scale.setScalar(1.15); return h;
+  const h = new Group(), sh = new THREE.Shape(); sh.moveTo(-0.010, 0.006); sh.quadraticCurveTo(0.020, -0.003, 0.058, 0.001); sh.bezierCurveTo(0.080, 0.004, 0.083, 0.046, 0.066, 0.055); sh.quadraticCurveTo(0.058, 0.058, 0.046, 0.051); sh.lineTo(-0.004, 0.027); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelSize: 0.0022, bevelThickness: 0.0022, bevelSegments: 2, curveSegments: 12 }); g.rotateY(-PI / 2); g.rotateZ(0.5);
+  add(h, g, MAT.blade, [0.012, 0, 0]); add(h, new THREE.CylinderGeometry(0.0068, 0.0076, 0.075, 12), MAT.blade, [-0.003, 0.045, -0.012], [-0.45, 0, 0]); h.scale.setScalar(1.15); return h;
 }
 function putterHead() { const h = new Group(); add(h, new THREE.BoxGeometry(0.02, 0.026, 0.118), MAT.steel, [0.008, 0.015, 0.03]); add(h, new THREE.BoxGeometry(0.036, 0.01, 0.112), MAT.steel, [-0.018, 0.007, 0.03]); add(h, new THREE.BoxGeometry(0.03, 0.003, 0.004), MAT.dark, [-0.018, 0.0135, 0.03]); add(h, new THREE.CylinderGeometry(0.006, 0.006, 0.06, 10), MAT.steel, [0, 0.055, 0.004], [-0.1, 0, 0]); return h; }
 function club(name, L, head) { const g = new Group(); g.name = name; shaft(g, L); g.userData = { L, head }; head.position.y = -L; g.add(head); return g; }
@@ -572,43 +572,72 @@ const putterMesh = club('putterMesh', 0.84, putterHead());
 const CLUBS = { driver: persimmonDriverMesh, iron: ironMesh, putter: putterMesh };
 Object.values(CLUBS).forEach((c) => { c.matrixAutoUpdate = false; scene.add(c); });
 
-const wornTexture = (base, spots, streaks) => {
+const wornTexture = (base, spots, streaks, light = '255,232,190', la = 1) => {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${rnd() < .5 ? '40,24,10' : '255,236,200'},${rnd() * .07})`; const s = 2 + rnd() * 16; x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, s, s * .5, rnd() * 3, 0, 7); x.fill(); }
-  for (let i = 0; i < spots; i++) { x.fillStyle = `rgba(66,38,16,${.08 + rnd() * .16})`; const s = 6 + rnd() * 20; x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, s, s * .7, rnd() * 3, 0, 7); x.fill(); }
-  for (let i = 0; i < streaks; i++) { x.strokeStyle = `rgba(255,232,196,${.08 + rnd() * .2})`; x.lineWidth = .5 + rnd(); x.beginPath(); const a = rnd() * 256, b = rnd() * 256; x.moveTo(a, b); x.lineTo(a + (rnd() - .5) * 50, b + (rnd() - .5) * 16); x.stroke(); }
+  let q = 7919; const r = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+  const blot = (cx, cy, s, rgb, a) => { for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { const g = x.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, s); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(cx + ox - s, cy + oy - s, s * 2, s * 2); } };
+  for (let i = 0; i < 90; i++) blot(r() * 256, r() * 256, 6 + r() * 26, ...(r() < .55 ? ['48,28,12', .05 + r() * .09] : [light, (.05 + r() * .09) * la]));
+  for (let i = 0; i < spots; i++) blot(r() * 256, r() * 256, 24 + r() * 44, '58,34,14', .16 + r() * .18);
+  for (let i = 0; i < streaks; i++) { x.strokeStyle = `rgba(${light},${(.06 + r() * .14) * la})`; x.lineWidth = .5 + r(); x.beginPath(); const a = r() * 256, b = r() * 256, w = r() * 6.28; x.moveTo(a, b); x.lineTo(a + Math.cos(w) * 22, b + Math.sin(w) * 22); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 };
-const canvasMat = std('#ffffff', { map: wornTexture('#c09a62', 16, 40) }), leatherMat = std('#ffffff', { map: wornTexture('#8b4a25', 10, 90), roughness: 0.7 });
+const canvasMat = std('#ffffff', { map: wornTexture('#93805f', 9, 26) }), leatherMat = std('#ffffff', { map: wornTexture('#5c3a25', 8, 22, '190,112,66', .8), roughness: 0.62 });
 
-/* Bag: base at y = 0, mouth at y = 0.8, +Z is the strap side (faces up when lying down) */
-const BAG = { L: 0.8, R: 0.118 };
+/* Bag: base at y = 0, mouth at y = 0.8, +Z is the pocket and handle side (faces up when lying down) */
+const BAG = { L: 0.8, R: 0.118, TAB: 0.475, RING: 0.735 };
 const vintageCarryBagMesh = new Group(); vintageCarryBagMesh.name = 'vintageCarryBagMesh'; vintageCarryBagMesh.matrixAutoUpdate = false; scene.add(vintageCarryBagMesh);
+/* point on the bag's skin: angle from +Z toward +X, height, radius factor */
+const bagSkin = (ang, y, k = 1) => V(Math.sin(ang) * BAG.R * k, y, Math.cos(ang) * BAG.R * k);
+function superShape(a, b, c, wob) { const g = new THREE.SphereGeometry(1, 44, 32), p = g.attributes.position, f = (v) => Math.sign(v) * Math.sqrt(Math.abs(v)); for (let i = 0; i < p.count; i++) { const x = f(p.getX(i)) * a, y = f(p.getY(i)) * b, z = f(p.getZ(i)) * c, k = 1 + wob * (vnoise(x * 22 + 5, y * 15 + z * 12 + 9) - 0.5) * 2; p.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); return g; }
 (() => {
-  const g = vintageCarryBagMesh, R = BAG.R, body = new THREE.CylinderGeometry(R * 1.02, R * 0.97, 0.66, 36, 10, true), p = body.attributes.position;
-  for (let i = 0; i < p.count; i++) { const k = 1 + 0.05 * (vnoise(p.getX(i) * 14 + 4, p.getY(i) * 7 + p.getZ(i) * 9) - 0.5) * 2; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k * 0.97); } body.computeVertexNormals();
-  add(g, body, canvasMat, [0, 0.41, 0]);
-  add(g, new THREE.CylinderGeometry(R * 1.05, R * 1.02, 0.13, 36), leatherMat, [0, 0.065, 0]); add(g, new THREE.TorusGeometry(R * 1.03, 0.007, 8, 36), MAT.leatherDk, [0, 0.13, 0], [PI / 2, 0, 0]);
-  add(g, new THREE.TorusGeometry(R * 0.98, 0.012, 8, 36), MAT.leatherDk, [0, 0.008, 0], [PI / 2, 0, 0]);
-  add(g, new THREE.CylinderGeometry(R * 1.12, R * 1.06, 0.1, 36, 1, true), std('#ffffff', { map: leatherMat.map, side: THREE.DoubleSide, roughness: 0.7 }), [0, 0.75, 0]); add(g, new THREE.TorusGeometry(R * 1.12, 0.009, 10, 36), MAT.leatherDk, [0, 0.8, 0], [PI / 2, 0, 0]);
-  add(g, new THREE.CircleGeometry(R * 1.05, 28), std('#19130e', { side: THREE.DoubleSide }), [0, 0.76, 0], [-PI / 2, 0, 0]);
-  add(g, new THREE.TorusGeometry(R * 1.03, 0.006, 8, 36), MAT.leatherDk, [0, 0.42, 0], [PI / 2, 0, 0]);
-  const pocket = add(g, new THREE.CapsuleGeometry(0.066, 0.2, 6, 16), canvasMat, [0.07, 0.31, 0.082]); pocket.scale.set(1, 1, 0.62); pocket.name = 'canvasPocket';
-  const flap = add(g, new THREE.CapsuleGeometry(0.069, 0.03, 6, 16), leatherMat, [0.07, 0.405, 0.088]); flap.scale.set(1, 1, 0.62); add(g, new THREE.SphereGeometry(0.009, 10, 8), MAT.brass, [0.085, 0.365, 0.132]);
-  const handle = add(g, new THREE.TorusGeometry(0.075, 0.0095, 8, 24, PI), leatherMat, [-0.03, 0.55, R * 0.96], [0, 0, 0]); handle.rotation.set(PI / 2, PI / 2, 0, 'YXZ'); handle.name = 'handle';
-  // Permanent set: fairway wood and four irons; driver, 7-iron and putter are the live clubs
-  const slot = (c, x, z, L, tw) => { const w = new Group(); shaft(w, L); c.position.y = -L; w.add(c); w.position.set(x, 0.06, z); w.rotation.set(PI, tw, 0); g.add(w); };
-  slot(woodHead(1.0), -0.045, 0.045, 1.02, 0.5); slot(ironHead(), 0.05, -0.035, 0.88, 2.2); slot(ironHead(), 0.015, -0.06, 0.86, 1.4); slot(ironHead(), -0.03, -0.05, 0.9, 0.7); slot(ironHead(), 0.066, 0.01, 0.84, 2.9);
+  const g = vintageCarryBagMesh, R = BAG.R, tube = (pts, r, mat, closed = false) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), pts.length * 5, r, 7, closed), mat);
+  // waxed canvas body: slumped, creased loft
+  const skin = (a, y) => { const u = (y - 0.12) / 0.57, cx = Math.cos(a), sx = Math.sin(a), ridge = 1 - Math.abs(2 * vnoise(sx * 1.5 + y * 7 + 11, cx * 1.5 - y * 5 + 7) - 1), soft = vnoise(sx * 1.3 + 3, cx * 1.3 + y * 8 + 20) - 0.5; return 1.02 - 0.055 * Math.sin(PI * u) ** 2 + 0.075 * soft * Math.min(1, u * 6, (1 - u) * 6) - 0.075 * ridge ** 5 * Math.min(1, u * 8, (1 - u) * 8); };
+  const NA = 72, NY = 56, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) { const a = (i / NA) * PI * 2, y = 0.12 + 0.57 * j / NY, q = bagSkin(a, y, skin(a, y)); pos.push(q.x * 1.03, q.y, q.z * 0.96); uv.push(i / NA * 2, y * 2.4); if (i < NA && j < NY) { const o = j * (NA + 1) + i; idx.push(o, o + 1, o + NA + 1, o + 1, o + NA + 2, o + NA + 1); } }
+  const body = new THREE.BufferGeometry(); body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); body.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); body.setIndex(idx); body.computeVertexNormals();
+  { const n = body.attributes.normal; for (let j = 0; j <= NY; j++) { const a = j * (NA + 1), b = a + NA; for (const c of ['X', 'Y', 'Z']) { const m = (n['get' + c](a) + n['get' + c](b)) / 2; n['set' + c](a, m); n['set' + c](b, m); } } }
+  add(g, body, canvasMat);
+  const wrap = (geo, u, v = 1) => { const a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * u, a.getY(i) * v); return geo; };
+  // leather base cup with a dark riveted end cap
+  add(g, wrap(new THREE.CylinderGeometry(R * 1.055, R * 1.04, 0.135, 48, 1, true), 4), leatherMat, [0, 0.0745, 0]); add(g, new THREE.TorusGeometry(R * 1.05, 0.0055, 8, 48), MAT.leatherDk, [0, 0.142, 0], [PI / 2, 0, 0]);
+  add(g, wrap(new THREE.TorusGeometry(R * 0.985, 0.0105, 10, 48), 5, .5), leatherMat, [0, 0.0085, 0], [PI / 2, 0, 0]); add(g, new THREE.CircleGeometry(R * 1.0, 40), std('#36231a', { roughness: 0.8 }), [0, 0.0015, 0], [PI / 2, 0, 0]);
+  for (let i = 0; i < 4; i++) add(g, new THREE.SphereGeometry(0.0065, 10, 8), MAT.brass, [Math.sin(i * PI / 2 + .6) * R * .74, 0.001, Math.cos(i * PI / 2 + .6) * R * .74]);
+  // flared leather collar with a rolled lip, a hollow mouth and a divider bar
+  const collarMat = std('#ffffff', { map: leatherMat.map, side: THREE.DoubleSide, roughness: 0.62 });
+  add(g, wrap(new THREE.CylinderGeometry(R * 1.13, R * 1.045, 0.135, 48, 1, true), 4), collarMat, [0, 0.731, 0]); add(g, wrap(new THREE.TorusGeometry(R * 1.13, 0.0115, 10, 48), 5, .5), leatherMat, [0, 0.799, 0], [PI / 2, 0, 0]); add(g, new THREE.TorusGeometry(R * 1.05, 0.005, 8, 48), MAT.leatherDk, [0, 0.664, 0], [PI / 2, 0, 0]);
+  add(g, new THREE.CylinderGeometry(R * 1.06, R * 1.0, 0.12, 40, 1, true), std('#1d130c', { side: THREE.BackSide }), [0, 0.735, 0]); add(g, new THREE.CircleGeometry(R * 1.02, 32), std('#0f0a07', { side: THREE.DoubleSide }), [0, 0.70, 0], [-PI / 2, 0, 0]);
+  add(g, new THREE.BoxGeometry(R * 2.1, 0.02, 0.012), MAT.leatherDk, [0, 0.785, 0.012]);
+  // leather spine panel and arched grab handle
+  add(g, new THREE.CylinderGeometry(R * 1.055, R * 1.045, 0.235, 14, 1, true, -0.40, 0.80), collarMat, [0, 0.56, 0]);
+  const hp = [[0.512, R * 1.02], [0.522, R + .038], [0.553, R + .068], [0.60, R + .078], [0.647, R + .068], [0.678, R + .038], [0.688, R * 1.02]].map(([y, z]) => V(0, y, z));
+  const handle = tube(hp, 0.0082, leatherMat); handle.scale.x = 1.9; handle.name = 'handle';
+  // big gusseted canvas pocket: two zips and leather piping
+  const PK = [0.083, 0.155, 0.080], pz = R * 0.80, py = 0.305, pocket = add(g, superShape(...PK, 0.045), canvasMat, [0, py, pz]); pocket.name = 'canvasPocket';
+  { const loop = []; for (let i = 0; i < 28; i++) { const a = (i / 28) * PI * 2, f = (v) => Math.sign(v) * Math.sqrt(Math.abs(v)); loop.push(V(f(Math.cos(a)) * PK[0] * .985, py + f(Math.sin(a)) * PK[1] * .985, pz + .042)); } tube(loop, 0.0042, MAT.leatherDk, true); }
+  for (const x of [-0.036, 0.034]) { const z = pz + PK[2] + .0005; tube([V(x, py - .108, z - .004), V(x * 1.06, py - .05, z), V(x * 1.1, py + .03, z), V(x, py + .108, z - .004)], 0.0040, std('#2a1c12')); }
+  // strap hardware: leather tab, two collar rings
+  add(g, new THREE.BoxGeometry(0.07, 0.034, 0.012), leatherMat, [0, BAG.TAB, R * 1.035]);
+  for (const a of [0.8, -0.8]) { const q = bagSkin(a, BAG.RING, 1.16); add(g, new THREE.TorusGeometry(0.017, 0.0032, 8, 20), MAT.brass, [q.x, q.y, q.z], [0, a + PI / 2, 0]); }
+  // side seams
+  for (const a of [2.0, -2.0]) tube([.15, .28, .41, .54, .66].map((y) => { const q = bagSkin(a, y, skin(a, y) + .008); return V(q.x * 1.03, y, q.z * .96); }), 0.0032, MAT.leatherDk);
+  // Permanent set: fairway wood and three irons, fanned like loose clubs; driver, 7-iron and putter are the live clubs
+  const slot = (c, x, z, L, tw, fan = 1.5) => { const w = new Group(), lo = V(x * .35, 0.05, z * .35), hi = V(x * fan, 0.05 + L, z * fan); shaft(w, L); c.position.y = -L; w.add(c); w.position.copy(lo); w.quaternion.setFromUnitVectors(V(0, 1, 0), hi.sub(lo).normalize()).multiply(new Quaternion().setFromEuler(new THREE.Euler(PI, tw, 0))); g.add(w); };
+  slot(woodHead(1.05), -0.030, 0.062, 1.05, 0.9); slot(ironHead(), 0.070, -0.040, 0.875, 0.55); slot(ironHead(), 0.012, -0.072, 0.945, 0.15); slot(ironHead(), -0.062, -0.045, 0.89, -0.35);
 })();
-const SLOT = { driver: [0.02, 0.05, 1.3], iron: [0.0, 0.0, -0.4], putter: [-0.065, 0.0, 3.6] };
+const SLOT = { driver: [0.035, 0.05, 1.5], iron: [0.066, 0.022, 0.9], putter: [-0.062, 0.02, -1.2] };
 const slotMatrix = (k) => { const [x, z, tw] = SLOT[k]; return new Matrix4().compose(V(x, 0.05, z), new Quaternion().setFromEuler(new THREE.Euler(PI, tw, 0)), V(1, 1, 1)); };
 
-/* Dual strap: two ribbons rebuilt every frame between fixed anchors and a moving apex */
+/* Dual strap: two leather bands rebuilt every frame. Each control is [point, outward normal, half width]. */
 function strapMesh() {
-  const N = 26, g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 6), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((N + 1) * 4), 2));
-  for (let i = 0; i <= N; i++) { g.attributes.uv.setXY(i * 2, 0, i / 6); g.attributes.uv.setXY(i * 2 + 1, 0.2, i / 6); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
-  g.setIndex(idx); const m = new Mesh(g, std('#ffffff', { map: leatherMat.map, side: THREE.DoubleSide, roughness: 0.7 })); m.castShadow = true; m.frustumCulled = false; scene.add(m);
-  return (pts, wide) => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal').getPoints(N), a = g.attributes.position; for (let i = 0; i <= N; i++) { const w = wide[Math.min(wide.length - 1, Math.floor((i / N) * wide.length))]; a.setXYZ(i * 2, c[i].x - w.x, c[i].y - w.y, c[i].z - w.z); a.setXYZ(i * 2 + 1, c[i].x + w.x, c[i].y + w.y, c[i].z + w.z); } a.needsUpdate = true; g.computeVertexNormals(); };
+  const N = 44, th = 0.0036, g = new THREE.BufferGeometry(), idx = [], uv = new Float32Array((N + 1) * 8); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 12), 3));
+  for (let i = 0; i <= N; i++) { for (let j = 0; j < 4; j++) { uv[(i * 4 + j) * 2] = (j === 1 || j === 2) ? .22 : 0; uv[(i * 4 + j) * 2 + 1] = i / 10; if (i < N) { const a = i * 4 + j, b = i * 4 + (j + 1) % 4; idx.push(a, b, a + 4, b, b + 4, a + 4); } } }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); const m = new Mesh(g, std('#ffffff', { map: leatherMat.map, side: THREE.DoubleSide, roughness: 0.62 })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
+  const tn = V(), n = V(), w = V(), q = V();
+  return (ctl) => { const M = ctl.length - 1, crv = new THREE.CatmullRomCurve3(ctl.map((c) => c[0]), false, 'centripetal'), a = g.attributes.position; let o = 0;
+    for (let i = 0; i <= N; i++) { const u = i / N, f = Math.min(M - 1e-6, u * M), k = Math.floor(f), e = f - k; crv.getPoint(u, q); crv.getTangent(u, tn); n.copy(ctl[k][1]).lerp(ctl[k + 1][1], e); w.copy(tn).cross(n).normalize(); n.copy(w).cross(tn).normalize(); const h = lerp(ctl[k][2], ctl[k + 1][2], e * e * (3 - 2 * e));
+      for (const [sx, sy] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) a.setXYZ(o++, q.x + w.x * h * sx + n.x * th * sy, q.y + w.y * h * sx + n.y * th * sy, q.z + w.z * h * sx + n.z * th * sy); }
+    a.needsUpdate = true; g.computeVertexNormals(); };
 }
 const strapA = strapMesh(), strapB = strapMesh();
 
@@ -673,7 +702,7 @@ for (const k in SETUP) { const c = SETUP[k], b = c.bend * RAD;
   CLUBS[k].userData.head.rotation.x = Math.atan2(Zc.y, Y.y); CLUBS[k].userData.head.position.y = -c.L2;
 }
 teePeg.position.set(0, groundAt(0, 0) + 0.022, 0);
-{ const mk = (x, z) => { const p = A1.w(x, z); add(teeBox, new THREE.SphereGeometry(0.06, 16, 12), std('#b9ada0'), [p.x, groundAt(p.x, p.z) + 0.045, p.z]); }; mk(0.45, 1.9); mk(0.45, -1.95); }
+{ const mk = (x, z) => { const p = A1.w(x, z); add(teeBox, new THREE.CylinderGeometry(0.036, 0.052, 0.075, 6), std('#6d4a30'), [p.x, groundAt(p.x, p.z) + 0.030, p.z]); }; mk(0.45, 1.9); mk(0.45, -1.95); }
 
 /* ---------- Bag rest positions (frame coords) and where the golfer stands to handle it ---------- */
 const bagSpot = (F, x, z, ax, az) => { const p = F.w(x, z), a = F.X.clone().multiplyScalar(ax).addScaledVector(F.Z, az).normalize(); return { F, x, z, p, a }; };
@@ -735,6 +764,7 @@ const chain = (list, t, evalFn, mix) => { let v = evalFn(list[0][2], t); for (le
 const mixV = (a, b, k) => a.clone().lerp(b, k);
 const mixM = (() => { const p1 = V(), p2 = V(), q1 = new Quaternion(), q2 = new Quaternion(), s = V(); return (a, b, k) => { a.decompose(p1, q1, s); b.decompose(p2, q2, s); return new Matrix4().compose(p1.lerp(p2, k), q1.slerp(q2, k), V(1, 1, 1)); }; })();
 
+const STRAP_CHAIN = [[0, 1, 'rest'], [5.66, .26, 'up'], [8.90, .30, 'rest'], [13.60, .26, 'up'], [15.66, .26, 'rest']];
 const BAG_CHAIN = [[0, 1, 'g1'], [6.26, .46, 'carry'], [8.34, .44, 'g2'], [14.22, .42, 'carry'], [15.26, .36, 'g3']];
 const CLUB_CHAIN = {
   driver: [[0, 1, 'swing'], [3.5, .6, 'free'], [5.62, .34, 'drawn'], [5.96, .26, 'slot']],
@@ -792,10 +822,19 @@ function poseGolfer(t) {
   const bagM = chain(BAG_CHAIN, t, (n) => (n === 'g1' ? G1.m : n === 'g2' ? G2.m : n === 'g3' ? G3.m : carry), mixM);
   vintageCarryBagMesh.matrix.copy(bagM); vintageCarryBagMesh.matrixWorldNeedsUpdate = true;
   const bagP = (x, y, z) => V(x, y, z).applyMatrix4(bagM), carryW = chain(BAG_CHAIN, t, (n) => (n === 'carry' ? 1 : 0), lerp);
-  const shoulderTop = chestP(.135, .045, -.005), slackA = bagP(.17, .50, BAG.R + .055), apexA = slackA.clone().lerp(shoulderTop, smooth(.1, .9, carryW)), wB = V(1, 0, 0).transformDirection(bagM).multiplyScalar(.021);
-  const wS = left.clone().multiplyScalar(.024), kW = smooth(.3, .9, carryW), wA = wB.clone().lerp(wS, kW), sag = (p, q, u, dz) => p.clone().lerp(q, u).add(bagP(0, 0, dz).sub(bagP(0, 0, 0)));
-  { const a0 = bagP(.0, .73, BAG.R * 1.1), a1 = bagP(.0, .16, BAG.R * 1.02), fr = chestP(.15, -.16, .135), bk = chestP(.15, -.16, -.13), s1 = bagP(.10, .70, BAG.R + .075), s2 = bagP(.14, .25, BAG.R + .05); strapA([a0, s1.lerp(fr, kW), apexA, s2.lerp(bk, kW), a1], [wB, wA, wA, wA, wB]); }
-  { const dr = .05 * Math.sin(t * 7) * moving * carryW, side = lerp(-.19, -.10, carryW), z = lerp(BAG.R * .2, -BAG.R - .10, carryW); strapB([bagP(-.05, .72, BAG.R * .98), bagP(side + dr, .62, z + .05), bagP(side - .03 + dr * 1.6, .45, z), bagP(side + dr, .28, z + .05), bagP(-.05, .17, BAG.R * .92)], [wB]); }
+  const shoulderTop = chestP(.135, .045, -.005), kW = smooth(.3, .9, carryW), up = chain(STRAP_CHAIN, t, (n) => (n === 'up' ? 1 : 0), lerp);
+  const bagV = (x, y, z) => V(x, y, z).transformDirection(bagM), skinP = (a, y, k) => { const q = bagSkin(a, y, k); return bagP(q.x, q.y, q.z); }, skinN = (a) => bagV(Math.sin(a), 0, Math.cos(a));
+  const slackA = bagP(.10, .60, BAG.R + .105), apexA = slackA.clone().lerp(shoulderTop, smooth(.1, .9, carryW));
+  { // main strap: lies in a loop on the grass, rises with the hand, then sits on the shoulder
+    const lie = (h, y, lift = .03) => bagP(.94 * h - .0417 + .343 * lift, y, -.343 * h - .114 + .94 * lift), out = (x, y, z) => bagV(x, y, z), W0 = .021, W1 = .030;
+    const rest = [[skinP(0, BAG.TAB, 1.10), out(0, 0, 1), W0], [skinP(.95, BAG.TAB - .005, 1.13), skinN(.95), W0], [skinP(1.75, BAG.TAB - .01, 1.24), skinN(1.55), W0], [lie(.215, BAG.TAB + .005), out(.5, -.45, .75), W1], [lie(.30, .56), out(.85, -.1, .5), W1], [lie(.315, .67), out(.85, .1, .5), W1], [lie(.245, .765), out(.55, .5, .7), W1], [skinP(1.55, .775, 1.34), skinN(1.4), W0], [skinP(.8, BAG.RING, 1.2), skinN(.8), W0]];
+    const p0 = skinP(0, BAG.TAB, 1.10), p1 = skinP(.8, BAG.RING, 1.2), bk = chestP(.15, -.16, -.13), fr = chestP(.15, -.16, .135), s1 = bagP(.06, .50, BAG.R + .06), s2 = bagP(.10, .70, BAG.R + .065);
+    const q1 = s1.lerp(bk, kW), q2 = s2.lerp(fr, kW), nb = out(0, -1, .05), nt = out(0, 0, 1), nf = out(0, 1, .05);
+    const mid = (a, b, k) => a.clone().lerp(b, k), lift = [[p0, nb, W0], [mid(p0, q1, .55), nb, W0], [q1, mid(nb, nt, .25), W1], [mid(q1, apexA, .72).add(bagV(0, -1, 1).multiplyScalar(.016 * kW)), mid(nb, nt, .7), W1], [apexA, nt, W1], [mid(q2, apexA, .72).add(bagV(0, 1, 1).multiplyScalar(.016 * kW)), mid(nf, nt, .7), W1], [q2, mid(nf, nt, .25), W1], [mid(p1, q2, .45), nf, W0], [p1, nf, W0]];
+    strapA(rest.map((r, i) => [r[0].clone().lerp(lift[i][0], up), r[1].clone().lerp(lift[i][1], up), lerp(r[2], lift[i][2], up)])); }
+  { // second strap: hugs the far side, hangs and sways below the bag when carried
+    const a = lerp(-1.25, -2.15, carryW), dr = .22 * Math.sin(t * 7) * moving * carryW, k = lerp(1.12, 1.38, carryW), W = .014;
+    strapB([[skinP(-.12, BAG.TAB, 1.09), skinN(-.12), W], [skinP(a * .55, BAG.TAB + .005, 1.13), skinN(a * .55), W], [skinP(a + dr, .55, k), skinN(a + dr), W], [skinP(a + dr, .66, k), skinN(a + dr), W], [skinP(a * .8 + dr * .5, .73, 1.20), skinN(a * .8), W], [skinP(-.8, BAG.RING, 1.19), skinN(-.8), W]]); }
 
   // clubs: each is one object that lives either in the bag or in the hands
   for (const k in CLUBS) { const slot = slotMatrix(k), sw = k === key ? clubSwing : clubFree; const L = CLUBS[k].userData.L;
@@ -804,7 +843,7 @@ function poseGolfer(t) {
   // hands
   const cm = CLUBS[key].matrix, onShaft = (d) => V(0, -d, 0).applyMatrix4(cm), Lc = CLUBS[key].userData.L;
   const feed = () => { const g = V(0, 0, 0).applyMatrix4(cm), m0 = bagP(0, 0, 0), ax = bagP(0, 1, 0).sub(m0), off = clamp(g.sub(m0).dot(ax) - .05, 0, 1); return onShaft(clamp(.90 - .85 * off, .12, Lc - .1)); };
-  const T = { grip: null, free: onShaft(.09), clubTop: feed(), handle: bagP(-.03, .55, BAG.R + .08), strap: slackA.clone().lerp(bagP(.02, .40, BAG.R + .09), .4), swing: null, chest: chestP(.145, -.20, .16) };
+  const T = { grip: null, free: onShaft(.09), clubTop: feed(), handle: bagP(0, .60, BAG.R + .082), strap: slackA.clone(), swing: null, chest: chestP(.145, -.20, .16) };
   const hR = chain(HAND_R, t, (n) => (n === 'grip' ? onShaft(.125) : n === 'swing' ? swingR : T[n]), mixV), hL = chain(HAND_L, t, (n) => (n === 'grip' ? onShaft(.045) : n === 'swing' ? swingL : T[n]), mixV);
 
   // legs

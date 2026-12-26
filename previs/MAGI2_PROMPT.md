@@ -57,6 +57,90 @@ AVOID
 Hat or cap, extra people, extra balls, carts, a stand bag, bag changing color or side, clubs changing type mid-shot, on-screen text, HUD, tracer lines, grid lines, low-poly surfaces, a second sun, warped hands, a bent shaft.
 ```
 
-## Cheaper split
+## Rendering in segments
 
-If you render segments instead of one 22 s pass, cut `@video1` at 0:08 and 0:16. That gives 8 s, 8 s and 6 s, and each cut lands on a hard cut in the previs. Keep the REFERENCES, GOLFER, LIGHT LOGIC, BAG CONTINUITY and AVOID sections in every segment.
+Cut `@video1` at the hard cuts so no segment starts mid-move.
+
+| Segment | Previs time | Length to render | Credits |
+|---|---|---|---|
+| Shot 1 and bag pickup | 0:00 to 0:06.95 | 7 s | 17.5 |
+| Walk, Shot 2 and Carry B | 0:06.95 to 0:16 | 9 s | 22.5 |
+| Shot 3 | 0:16 to 0:22 | 6 s | 15 |
+
+Times inside a segment prompt start again from 0:00, and image tags follow that segment's own upload order.
+
+### Shot 1 and bag pickup, as rendered
+
+References: `@video1` previs 0:00 to 0:06.95, `@image1` Shot 1 tee frame, `@image2` close crop of the bag from the Shot 3 frame.
+
+```text
+Photoreal live-action golf film on a clifftop coastal links at golden hour. 7 seconds, two shots with one hard cut at 0:06. One golfer, one ball, one vintage leather carry bag.
+
+REFERENCES
+@video1 is a gray-box previs. Follow it exactly for camera path, lens, framing, the cut, timing, body motion, club motion, ball path and bag handling. Replace every gray-box surface with real materials. Do not copy its low-poly shading.
+@image1 sets the look of the film: the golfer's identity, hair and clothes, the persimmon driver, tee, cliffs, surf and light.
+@image2 is a close-up of the bag. Copy its canvas, leather, zipped pocket, arched handle, buckled shoulder strap and clubs.
+
+GOLFER: man in his thirties, short dark brown hair, no hat, heather-gray short-sleeve polo, charcoal trousers, dark belt, black leather golf shoes, white glove on the left hand. Right-handed.
+
+SHOT 1, 0:00-0:06, THE DRIVE
+Low camera behind the golfer on a clifftop tee. The bag lies on the grass at left with its strap looped on the turf. Two small wooden tee markers. Far headland and ocean beyond.
+0:00-0:01.3 he stands at address, driver behind the ball on a short tee.
+0:01.3-0:02.4 full backswing and downswing with a 1980s persimmon driver: warm brown wood head, black face insert, brass screws, steel shaft.
+0:02.4 he strikes the ball. It launches high and away over the sea.
+0:02.4-0:03 he turns through to a high balanced finish, club over his left shoulder, while the camera rushes forward past him.
+0:03-0:06 the camera flies off the cliff edge and out over the ocean chasm in one smooth move, chasing the small white ball as it climbs, arcs and drops onto the mown green fairway on the far headland. Waves break white on dark rocks below tall sandstone cliffs. Dune grass, a sand bunker and pine trees on top.
+
+Hard cut at 0:06.
+
+SHOT 2, 0:06-0:07, THE PICKUP
+Back on the tee, facing the ocean and the low sun. The golfer is crouched beside the bag. He slides the driver into the bag, lifts the bag by its leather strap, swings it onto his left shoulder, stands up and turns to walk. The camera whip pans left off him across grass and sea with motion blur.
+
+LIGHT
+One low warm sun, about 15 degrees above the ocean, on camera right in Shot 1. Warm amber key, cool blue sky fill in the shadows, long soft shadows to camera left. Shot 2 looks toward the sun: backlit, warm haze, glitter on the water. No lens flare.
+
+BAG
+The same bag in both shots: distressed tan waxed canvas body, saddle-brown leather base, collar and handle, wide leather shoulder strap with brass hardware, one large zipped canvas pocket, persimmon woods and steel irons showing at the mouth. It moves only when his hands move it.
+
+AUDIO
+Steady onshore wind, distant surf, a few gulls. 0:01.8 swish of the swing. 0:02.4 one deep woody persimmon crack, then the ball hissing away. 0:03-0:06 surf swells as the camera crosses the chasm. 0:06.1 club slides home, irons clack. 0:06.3 leather creak and strap slap. No music, no dialogue, no crowd.
+
+AVOID
+Hat or cap, extra people, extra balls, carts, a stand bag, a metal driver head, a second driver, on-screen text, tracer lines, grid lines, low-poly surfaces, warped hands, a bent shaft, the ball vanishing in flight.
+```
+
+### Shot 3, as rendered
+
+References: `@video1` previs 0:16 to 0:22, `@image1` Shot 3 green frame, `@image2` Shot 1 tee frame.
+
+```text
+Photoreal live-action golf film on a clifftop coastal links green at golden hour. One continuous 6-second shot, no cuts. One golfer, one ball, one vintage leather carry bag.
+
+REFERENCES
+@video1 is a gray-box previs. Follow it exactly for camera path, lens, framing, timing, body motion, ball path and bag position. Replace every gray-box surface with real materials. Do not copy its low-poly shading.
+@image1 sets the look of this shot: green, fringe, cliffs, ocean, flagstick, putter, bag and light. Ignore the cap in it.
+@image2 sets the golfer's identity, hair and clothes.
+
+GOLFER: man in his thirties, short dark brown hair, no hat, heather-gray short-sleeve polo, charcoal trousers, dark belt, black leather golf shoes, white glove on the left hand. Right-handed.
+
+ACTION
+Wide high-angle camera close behind the flagstick, looking back across the green at the golfer. The black and white striped flagstick stands large, right of center, in the hole near the camera, with a plain white flag at the top. The golfer is small, left of center, at the far side of the green. The bag lies on the fringe behind him. Grassy cliff edge, ocean and horizon beyond.
+0:00-0:02 he steps away from the bag onto the green with the putter and walks to the white ball, about 12 feet from the hole.
+0:02-0:02.5 he settles over the ball, both hands on the grip, and takes a short smooth backstroke.
+0:02.5 he strokes the putt. The ball rolls across the green toward the camera, takes a slight break, and slows down.
+0:05.2 the ball drops into the hole beside the flagstick and stays there.
+0:05.2-0:06 he straightens up, calm and quietly satisfied.
+The camera eases lower and closer to the hole throughout, in one smooth move.
+
+LIGHT
+Low warm sun on camera right, about 15 degrees above the ocean. Warm amber key, cool blue sky fill in the shadows. Long soft shadows of the golfer and flagstick fall to camera left. Subtle glints on the sea, no lens flare.
+
+BAG
+Distressed tan canvas body, dark brown leather base, collar and straps, one canvas side pocket, persimmon woods and irons showing at the mouth. It lies still on the fringe for the whole shot, never on the putting surface.
+
+AUDIO
+Steady light onshore wind, distant surf, a few gulls, flag flutter close by. 0:00-0:02 soft footsteps on grass. 0:02.5 soft putter tap. 0:02.5-0:05.2 faint ball roll. 0:05.2 ball rattles into the cup. 0:05.6 quiet exhale. No music, no dialogue, no crowd.
+
+AVOID
+Hat or cap, extra people, extra balls, carts, a stand bag, a second flagstick, cuts, on-screen text, tracer lines, grid lines, low-poly surfaces, warped hands, a bent putter shaft, the ball missing or jumping out of the hole.
+```
