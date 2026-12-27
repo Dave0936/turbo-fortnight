@@ -87,7 +87,7 @@ h1 { margin: 24px 0 32px; font-size: clamp(40px, 7.3vw, 112px); line-height: 1; 
 .k-text { grid-column: 7 / 13; align-self: end; }
 .k-text h2 { margin: 24px 0 64px; }
 .ignite { font-size: clamp(20px, 1.75vw, 30px); line-height: 1.4; }
-.ignite .w { color: rgb(236 230 220 / .3); }
+.ignite .w { color: rgb(236 230 220 / .3); white-space: nowrap; }
 .ignite .w.hot { color: var(--bone); animation: ignite 1.1s var(--ease); }
 @keyframes ignite { 0% { color: rgb(236 230 220 / .3); } 35% { color: var(--ember); } 100% { color: var(--bone); } }
 .k-oak { grid-column: 10 / 13; aspect-ratio: 3 / 4; margin-top: 96px; }
@@ -267,6 +267,10 @@ dialog { color: var(--bone); border: 0; max-width: none; max-height: none; }
   .burger i { position: absolute; left: 12px; top: 20px; width: 24px; height: 1px; background: var(--bone); transition: transform .6s var(--ease); }
   .burger i + i { top: 28px; }
   .hero { padding: 96px var(--edge) 64px; background-size: 218vw auto; }
+  .tabs { gap: 16px; }
+  .tabs button { font-size: 18px; line-height: 28px; }
+  .k-oak { grid-column: 7 / 13; aspect-ratio: 4 / 3; margin-top: 64px; }
+  .facts { grid-column: 1 / -1; grid-row: 3; margin-top: 64px; padding: 0; }
 }
 
 @media (max-width: 760px) {
@@ -275,7 +279,7 @@ dialog { color: var(--bone); border: 0; max-width: none; max-height: none; }
   .kitchen, .menu, .foot { display: block; }
   .k-hearth { margin: 0 calc(var(--edge) * -1) 64px; aspect-ratio: 4 / 5; }
   .k-text h2 { margin-bottom: 40px; }
-  .k-oak { width: 62%; margin: 80px calc(var(--edge) * -1) 0 auto; }
+  .k-oak { width: 62%; aspect-ratio: 3 / 4; margin: 80px calc(var(--edge) * -1) 0 auto; }
   .facts { grid-template-columns: 1fr; gap: 40px; margin-top: 80px; padding: 0; }
   .facts b { font-size: 72px; }
   .m-head { margin-bottom: 40px; }
@@ -283,7 +287,7 @@ dialog { color: var(--bone); border: 0; max-width: none; max-height: none; }
   .plates { order: 1; position: relative; top: 0; align-self: stretch; margin: 0 calc(var(--edge) * -1) 24px; aspect-ratio: 1; }
   .m-list { order: 2; }
   .tabs { margin: 0 calc(var(--edge) * -1) 24px; padding: 0 var(--edge); }
-  .tabs button { font-size: 20px; }
+  .tabs button { font-size: 16px; line-height: 24px; }
   .dishes h3, .dishes b { font-size: 20px; line-height: 28px; }
   .wide { height: 72vw; }
   .c-stage { display: flex; flex-direction: column; }
