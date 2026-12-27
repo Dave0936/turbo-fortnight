@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="at-hero">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder | Live-fire kitchen and natural wine bar, Edinburgh</title>
+<meta name="description" content="Cooked over oak. Poured by candlelight. Seasonal Scottish produce met with open flame, patience, and an unhurried table in the heart of Edinburgh.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cinder, Edinburgh">
+<meta property="og:description" content="Cooked over oak. Poured by candlelight.">
+<meta property="og:image" content="img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ece6dc' stroke-width='2'/%3E%3Cpath d='M16 6a10 10 0 0 1 10 10' fill='none' stroke='%23f0582a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Cinder","servesCuisine":"Scottish, live fire","address":{"@type":"PostalAddress","streetAddress":"42 Thistle Street, New Town","addressLocality":"Edinburgh","postalCode":"EH2 1EN","addressCountry":"GB"},"telephone":"+441315550194","email":"hello@cinderedinburgh.co.uk","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"17:30","closes":"23:00"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand fly" data-to="top" href="#top">CINDER</a>
+  <nav class="links" aria-label="Main">
+    <a class="fly" data-to="top-left" href="#kitchen">The Kitchen</a>
+    <a class="fly" data-to="bottom-left" href="#menu">Menu</a>
+    <a class="fly" data-to="bottom" href="#cellar">Cellar</a>
+    <a class="fly" data-to="bottom-right" href="#private">Private Dining</a>
+  </nav>
+  <button class="btn btn-line reserve" type="button" data-book="table">Reserve a Table</button>
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+</header>
+
+<dialog class="sheet" id="sheet" aria-label="Menu">
+  <nav aria-label="Mobile">
+    <a href="#kitchen">The Kitchen</a>
+    <a href="#menu">Menu</a>
+    <a href="#cellar">Cellar</a>
+    <a href="#private">Private Dining</a>
+  </nav>
+  <button class="btn" type="button" data-book="table">Reserve a Table</button>
+</dialog>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <canvas class="log" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <p class="eyebrow">Live-Fire Kitchen &amp; Natural Wine Bar</p>
+    <h1><span class="ln"><span>Cooked over oak.</span></span> <span class="ln"><span>Poured by candlelight.</span></span></h1>
+    <p class="sub">Seasonal Scottish produce met with open flame, patience, and an unhurried table in the heart of Edinburgh.</p>
+    <div class="cta">
+      <button class="btn" type="button" data-book="table">Book a Table</button>
+      <a class="more" href="#menu">Explore the Menu</a>
+    </div>
+  </div>
+</section>
+
+<section class="kitchen" id="kitchen" aria-labelledby="h-kitchen">
+  <figure class="shot k-hearth"><img src="img/hearth.webp" width="864" height="1152" alt="A chef turns steaks with long tongs over a brick hearth of glowing embers"></figure>
+  <div class="k-text">
+    <p class="label rv">01 / Philosophy</p>
+    <h2 class="rv" id="h-kitchen">Fire is our <br>only clock.</h2>
+    <p class="ignite">At Cinder, there is no gas line and no shortcuts. Every evening begins at 2:00&nbsp;PM when we split kiln-dried silver birch and seasoned oak. By the time the first guests sit down, the hearth is a bed of glowing embers—imparting a quiet, unmistakable smoke to hand-dived scallops, aged Highland beef, and humble root vegetables pulled from the soil that morning.</p>
+  </div>
+  <figure class="shot k-oak"><img src="img/oak.webp" width="864" height="1152" loading="lazy" alt="Split oak and birch stacked in a steel rack beside the fire"></figure>
+  <dl class="facts">
+    <div class="rv"><dt>Hearth Temp</dt><dd><b>450°C</b> at the core</dd></div>
+    <div class="rv"><dt>Sourcing</dt><dd>Within <b>60 miles</b> of Edinburgh</dd></div>
+    <div class="rv"><dt>Cellar</dt><dd><b>180+</b> low-intervention bottles</dd></div>
+  </dl>
+</section>
+
+<section class="menu" id="menu" aria-labelledby="h-menu">
+  <div class="m-head">
+    <p class="label rv">02 / Seasonal Menu</p>
+    <h2 class="rv" id="h-menu">From the Hearth</h2>
+  </div>
+  <div class="m-list">
+    <div class="tabs" role="tablist" aria-label="Menu sections">
+      <button role="tab" id="t-small" aria-controls="p-small" aria-selected="true">Small Plates</button>
+      <button role="tab" id="t-coals" aria-controls="p-coals" aria-selected="false" tabindex="-1">From the Coals</button>
+      <button role="tab" id="t-sides" aria-controls="p-sides" aria-selected="false" tabindex="-1">Sides</button>
+      <button role="tab" id="t-sweet" aria-controls="p-sweet" aria-selected="false" tabindex="-1">Sweet</button>
+    </div>
+    <div class="panels">
+      <ul class="dishes on" role="tabpanel" id="p-small" aria-labelledby="t-small" tabindex="0" data-img="scallop">
+        <li data-img="scallop"><h3>Orkney Hand-Dived Scallop</h3><p>Roasted in shell, seaweed butter, pickled elderflower</p><b>£16</b></li>
+        <li data-img="sourdough"><h3>Charred Sourdough &amp; Cultured Butter</h3><p>Whipped bone marrow, flaky sea salt</p><b>£7</b></li>
+        <li><h3>Smoked Trout Crudo</h3><p>Green gooseberry, horseradish oil, charred leek ash</p><b>£14</b></li>
+        <li data-img="leeks"><h3>Coal-Roasted Leeks</h3><p>Hazelnut romesco, aged Crowdie, crispy shallot</p><b>£11</b></li>
+      </ul>
+      <ul class="dishes" role="tabpanel" id="p-coals" aria-labelledby="t-coals" tabindex="0" data-img="ribeye">
+        <li data-img="ribeye"><h3>45-Day Dry-Aged Ribeye <small>(for two)</small></h3><p>Roasted garlic head, beef dripping jus</p><b>£78</b></li>
+        <li data-img="sole"><h3>Whole Grilled North Sea Lemon Sole</h3><p>Brown butter, capers, charred lemon</p><b>£34</b></li>
+        <li><h3>Hearth-Baked Celeriac</h3><p>Black truffle emulsion, crispy sage, mushroom broth</p><b>£22</b></li>
+        <li><h3>Smoked Duck Breast</h3><p>Blackberry glaze, bitter radicchio, toasted fennel</p><b>£29</b></li>
+      </ul>
+      <ul class="dishes" role="tabpanel" id="p-sides" aria-labelledby="t-sides" tabindex="0" data-img="plating">
+        <li><h3>Ember-Baked Pink Fir Potatoes</h3><p>Smoked sour cream, chives</p><b>£7</b></li>
+        <li><h3>Charred Hispi Cabbage</h3><p>Anchovy dressing, pangrattato</p><b>£8</b></li>
+        <li><h3>Dressed Bitter Leaves</h3><p>Aged cider vinaigrette</p><b>£6</b></li>
+      </ul>
+      <ul class="dishes" role="tabpanel" id="p-sweet" aria-labelledby="t-sweet" tabindex="0" data-img="tart">
+        <li data-img="tart"><h3>Burnt Honey Tart</h3><p>Crème fraîche, thyme</p><b>£9</b></li>
+        <li><h3>Dark Chocolate Mousse</h3><p>Smoked olive oil, sea salt, buckwheat crunch</p><b>£10</b></li>
+        <li><h3>Scottish Cheese Board</h3><p>Three seasonal cheeses, oatcakes, quince paste</p><b>£15</b></li>
+      </ul>
+    </div>
+  </div>
+  <figure class="plates" aria-hidden="true">
+    <img class="on" data-name="scallop" src="img/scallop.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="sourdough" src="img/sourdough.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="leeks" src="img/leeks.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="ribeye" src="img/ribeye.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="sole" src="img/sole.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="plating" src="img/plating.webp" width="864" height="1152" loading="lazy" alt="">
+    <img data-name="tart" src="img/tart.webp" width="864" height="1152" loading="lazy" alt="">
+  </figure>
+</section>
+
+<figure class="wide" data-progress><img src="img/dining-room.webp" width="1344" height="756" loading="lazy" alt="The dining room at night: stone walls, candlelit tables, and the hearth burning in the open kitchen beyond"></figure>
+
+<section class="cellar" id="cellar" aria-labelledby="h-cellar">
+  <div class="c-stage">
+    <figure class="shot c-vault"><img src="img/cellar.webp" width="864" height="1152" loading="lazy" alt="A vaulted stone cellar with shelves of wine on one side and candlelit barrels on the other"></figure>
+    <p class="label rv">03 / The Cellar</p>
+    <h2 id="h-cellar"><span class="rv">Unfiltered,</span> <span class="rv">unhurried,</span> <span class="rv">alive.</span></h2>
+  </div>
+  <p class="c-copy rv">Our subterranean cellar focuses on minimal-intervention winemakers across Europe—bottles with enough tension, texture, and smoke to stand up to open-fire cooking. Ask the sommelier for the off-menu magnum pouring tonight.</p>
+  <ul class="pours">
+    <li class="rv" data-peek="negroni"><span>Aperitif</span><h3>Cinder Negroni</h3><p>Smoked rosemary gin, bitter aperitivo, sweet vermouth</p><b>£13</b><img src="img/negroni.webp" width="864" height="1152" loading="lazy" alt="A Negroni on the bar with a smoking sprig of rosemary"></li>
+    <li class="rv" data-peek="pour"><span>By the Glass</span><h3>Volcanic Etna Rosso, Sicily</h3><p>Ash, sour cherry, wild herbs</p><b>£12</b><img src="img/pour.webp" width="864" height="1152" loading="lazy" alt="Red wine being poured by candlelight"></li>
+    <li class="rv"><span>Zero-Proof</span><h3>Charred Fig &amp; Verjus Fizz</h3><p>Rosemary smoke, sparkling water</p><b>£7</b></li>
+  </ul>
+</section>
+
+<section class="room" id="private" aria-labelledby="h-room" data-progress>
+  <div class="r-stage">
+    <img class="r-photo" src="img/ember-room.webp" width="1344" height="756" loading="lazy" alt="The Ember Room: a long candlelit table laid for dinner, with a fire burning at the far end">
+    <div class="curtain left" aria-hidden="true"></div>
+    <div class="curtain right" aria-hidden="true"></div>
+    <div class="r-text">
+      <div>
+        <p class="label">04 / Gather</p>
+        <h2 id="h-room">The Ember Room</h2>
+      </div>
+      <div class="r-copy">
+        <p>Tucked behind heavy velvet curtains at the back of the kitchen, our private table seats up to 14 guests directly across from the pass. Ideal for celebrations, tasting menus, and long nights that lose track of time.</p>
+        <button class="btn" type="button" data-book="room">Inquire for Private Dining</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="reserve">
+  <h2 class="rv">Pull up a chair.</h2>
+  <figure class="shot f-shop"><img src="img/shopfront.webp" width="864" height="1152" loading="lazy" alt="The Cinder shopfront at night on a cobbled Edinburgh street, windows glowing"></figure>
+  <div class="f-main">
+    <p class="f-hours rv">Dinner served Wednesday to Sunday, 5:30&nbsp;PM –&nbsp;11:00&nbsp;PM. Walk-ins always welcome at the bar.</p>
+    <button class="btn rv" type="button" data-book="table">Reserve a Table</button>
+    <address class="rv">
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=42+Thistle+Street+Edinburgh+EH2+1EN">42 Thistle Street, New Town, <br>Edinburgh, EH2 1EN</a>
+      <span><a href="mailto:hello@cinderedinburgh.co.uk">hello@cinderedinburgh.co.uk</a><br><a href="tel:+441315550194">+44 (0)131 555 0194</a></span>
+    </address>
+  </div>
+  <div class="f-end">
+    <ul>
+      <li><a href="https://www.instagram.com/">Instagram</a></li>
+      <li><a href="mailto:hello@cinderedinburgh.co.uk?subject=Gift%20Vouchers">Gift Vouchers</a></li>
+      <li><a href="mailto:hello@cinderedinburgh.co.uk?subject=Careers">Careers</a></li>
+      <li><a href="mailto:hello@cinderedinburgh.co.uk?subject=Privacy%20Policy">Privacy Policy</a></li>
+    </ul>
+    <p>© 2026 Cinder Edinburgh.</p>
+  </div>
+</footer>
+
+<dialog class="drawer" id="drawer" aria-labelledby="d-title">
+  <form id="book" novalidate>
+    <header><h2 id="d-title">Reserve a Table</h2><button class="x" type="button" data-close aria-label="Close"></button></header>
+    <div class="d-body">
+      <div class="field guests">
+        <span id="g-label">Guests</span>
+        <div class="step" role="group" aria-labelledby="g-label">
+          <button type="button" data-step="-1" aria-label="One fewer guest">−</button>
+          <output id="guests" aria-live="polite">2</output>
+          <button type="button" data-step="1" aria-label="One more guest">+</button>
+        </div>
+      </div>
+      <fieldset class="field"><legend>Date</legend><div class="days" id="days"></div></fieldset>
+      <fieldset class="field"><legend>Time</legend><div class="times" id="times"></div><p class="err" id="e-time" hidden>Choose a time to continue.</p></fieldset>
+      <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required aria-describedby="e-name"><p class="err" id="e-name" hidden>Tell us whose name the table is under.</p></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email"><p class="err" id="e-email" hidden>Enter an email address like name@example.com.</p></div>
+      <div class="field"><label for="notes">Allergies or requests <small>(optional)</small></label><textarea id="notes" name="notes" rows="2"></textarea></div>
+    </div>
+    <footer><p id="sum" aria-live="polite"></p><button class="btn" type="submit">Request booking</button><p class="err" id="e-send" role="alert" hidden>We could not send your request. Please call +44 (0)131 555 0194.</p></footer>
+  </form>
+  <div class="done" id="done" hidden tabindex="-1">
+    <button class="x" type="button" data-close aria-label="Close"></button>
+    <h2 id="done-title"></h2>
+    <p id="done-sum"></p>
+    <p id="done-note"></p>
+    <button class="btn" type="button" data-close>Back to the site</button>
+  </div>
+</dialog>
+
+<script src="js/embers.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
