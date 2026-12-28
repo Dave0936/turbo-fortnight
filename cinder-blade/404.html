@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Cinder, Edinburgh</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face { font-family: "Alegreya Sans"; src: url(/fonts/alegreya-sans-300.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url(/fonts/alegreya-sans-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 32px; padding: 32px 20px; background: #0b0b0c url(/img/steel.webp) 0 0 / cover; color: #ecebe8; font: 500 18px/24px "Alegreya Sans", "Gill Sans", sans-serif; text-align: center; }
+.cut { position: relative; width: min(64vw, 300px); aspect-ratio: 1; }
+.cut img { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: polygon(0 0, 100% 0, 100% 72.3%, 0 27.7%); translate: -14px -12px; }
+.cut img + img { clip-path: polygon(0 27.7%, 100% 72.3%, 100% 100%, 0 100%); translate: 14px 12px; }
+h1 { font-weight: 300; font-size: clamp(40px, 7vw, 88px); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+a { display: inline-flex; align-items: center; min-height: 52px; padding: 10px 28px; background: #ecebe8; color: #000; text-decoration: none; transition: background-color .3s; }
+a:hover { background: #ffb478; }
+a:focus-visible { outline: 2px solid #ffb478; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="cut"><img src="/img/dishes/coal.webp" width="640" height="640" alt=""><img src="/img/dishes/coal.webp" width="640" height="640" alt=""></div>
+<h1>We cannot find that page.</h1>
+<a href="/">Back to the site</a>
+</body>
+</html>
