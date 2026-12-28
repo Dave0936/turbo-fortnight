@@ -35,7 +35,7 @@
 
   function fold(refocus) { if (!dock.classList.contains('open')) return; dock.classList.remove('open'); if (refocus) $('.d-book').focus(); }
   $('.d-book').addEventListener('click', function () {
-    if (matchMedia('(max-width: 820px)').matches) return open('table');
+    if (matchMedia('(max-width: 820px), (max-height: 500px)').matches) return open('table');
     dock.classList.add('open'); $('select', dock).focus({ preventScroll: true });
   });
   $('.d-close').addEventListener('click', function () { fold(true); });

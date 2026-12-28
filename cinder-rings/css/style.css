@@ -158,8 +158,8 @@ section { position: relative; }
 .tabs button:hover::after { transform: none; }
 .panels { margin: 0 var(--edge); }
 .js .panels { display: grid; }
-.js .dishes { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
-.js .dishes.on { visibility: visible; opacity: 1; }
+.js .dish-set { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.js .dish-set.on { visibility: visible; opacity: 1; }
 .dishes { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px 32px; }
 .dishes li { width: calc((100% - 96px) / 4); display: grid; justify-items: center; align-content: start; text-align: center; }
 .dishes .pic { width: 100%; aspect-ratio: 4 / 5; }
@@ -267,7 +267,7 @@ dialog[open]::backdrop { opacity: 1; }
   @starting-style { .sheet[open] .mark path { stroke-dashoffset: 1; opacity: 0; } }
   @keyframes ripple { 40% { transform: scale(1.07); } }
   .js .words > :not(.mark), .js .facts > div, .js .dishes li, .js .pours li { opacity: 0; transform: translateY(24px); }
-  .js .words.go > :not(.mark), .js .facts > div.go, .js .dishes.on li.go, .js .pours li.go { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+  .js .words.go > :not(.mark), .js .facts > div.go, .js .dish-set.on li.go, .js .pours li.go { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
   .js .tall img, .js .block > .pic img { transform: scale(1.12); }
   .js .tall.go img, .js .block > .pic.go img { transform: none; transition-duration: 1.8s; }
   .js .window .scene { animation: lamp 1.4s var(--ease) backwards; }
@@ -312,7 +312,7 @@ dialog[open]::backdrop { opacity: 1; }
   .window .scene { position: relative; height: min(118vw, 720px); margin-top: -72px; }
   .window .scene::after { background: rgb(33 29 27 / .16); }
   .window { display: flex; flex-direction: column; }
-  .h-text { order: 1; padding: 168px var(--edge) 40px; gap: 20px; }
+  .h-text { order: 1; align-content: center; min-height: 100svh; padding: 152px var(--edge) 112px; gap: 20px; }
   .window .quick { order: 2; z-index: 1; margin: 0 auto; width: min(420px, calc(100% - 2 * var(--edge))); }
   .window .scene { order: 3; }
   h1 { font-size: min(12.9vw, 96px); }
@@ -359,4 +359,22 @@ dialog[open]::backdrop { opacity: 1; }
   .book form > footer { padding: 12px 20px 16px; }
   .book form > footer .btn { width: 100%; }
   .done { height: 100dvh; align-content: center; padding: 24px 20px; }
+}
+
+/* Short laptops, and phones held sideways */
+@media (min-width: 821px) and (max-height: 760px) {
+  .top { padding-top: 16px; padding-bottom: 16px; }
+  .top .mark { width: 60px; height: 60px; }
+  .hero { padding-top: 92px; padding-bottom: 32px; }
+  .window { min-height: calc(100svh - 124px); }
+  .h-text { gap: 16px; padding: 16px 24px 80px; }
+  h1 { font-size: clamp(48px, 9.2svh, 72px); }
+  .sub { max-width: 560px; }
+}
+@media (max-height: 500px) {
+  .dock { height: 48px; bottom: 12px; justify-content: flex-end; }
+  .dock nav { display: none; }
+  .d-more { width: 48px; }
+  .sheet nav a { min-height: 0; padding: 16px 8px; gap: 12px; font-size: 20px; line-height: 24px; }
+  .sheet .mark { width: 72px; }
 }
