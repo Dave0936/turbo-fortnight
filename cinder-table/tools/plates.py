@@ -1,9 +1,11 @@
 """Artwork for the table.
 
-  python3 plates.py cut PHOTO NAME [cx cy rx ry]
-      Cuts a round plate out of an overhead photo and saves img/dishes/NAME.webp.
-      The rim is found automatically; give centre and radii (0 to 1, as shares of
-      the photo's width) if it guesses wrong. Always look at the result. Slightly oval plates are made round.
+  python3 plates.py cut PHOTO NAME [cx cy r] [--over]
+      Cuts the plate out of a photo taken from straight above and saves
+      img/dishes/NAME.webp, plus NAME-s.webp for phones. cx, cy and r are pixels in
+      the photo, measured to the outer edge of the rim. Without them the rim is
+      found automatically, but it often lands a little inside: look at the result.
+      --over keeps food that hangs over the rim, such as a fish tail.
 
   python3 plates.py draw
       Draws the empty glazed plates, the glass and the linen.
@@ -16,7 +18,6 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
-from scipy.optimize import minimize
 
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img')
 
@@ -29,42 +30,52 @@ def save(a, name, q=84):
 
 
 def find_rim(im):
-    """Fit an ellipse to the strongest closed edge near the middle of the photo."""
-    g = np.asarray(im.convert('L').resize((432, round(432 * im.height / im.width))), float)
-    g = nd.gaussian_filter(g, 1.6)
-    gx, gy = nd.sobel(g, 1), nd.sobel(g, 0)
-    t = np.linspace(0, 2 * np.pi, 360, endpoint=False)
+    """Fit a circle to the strongest closed edge near the middle of the photo."""
+    w, t = im.width, np.linspace(0, 2 * np.pi, 360, endpoint=False)
+    g = nd.gaussian_filter(np.asarray(im.convert('L'), float), 1.6)
+    gx, gy, c, s = nd.sobel(g, 1) / 8, nd.sobel(g, 0) / 8, np.cos(t), np.sin(t)
 
-    def score(p):
-        cx, cy, rx, ry = p
-        x, y = cx + rx * np.cos(t), cy + ry * np.sin(t)
-        nx, ny = np.cos(t) / rx, np.sin(t) / ry
-        n = np.hypot(nx, ny)
-        e = np.abs(nd.map_coordinates(gx, [y, x], order=1) * nx + nd.map_coordinates(gy, [y, x], order=1) * ny) / n
-        return -np.mean(np.minimum(e, 16)) * (rx + ry) ** .5
+    def score(cx, cy, r):
+        at = [cy + r * s, cx + r * c]
+        e = np.abs(nd.map_coordinates(gx, at, order=1) * c + nd.map_coordinates(gy, at, order=1) * s)
+        return np.mean(np.minimum(e, 5))
 
-    best = None
-    for r in np.linspace(130, 208, 14):
-        for dx in (-14, 0, 14):
-            for dy in (-34, -12, 10, 30):
-                p = (216 + dx, g.shape[0] / 2 + dy, r, r * .97)
-                s = score(p)
-                if best is None or s < best[0]:
-                    best = (s, p)
-    p = minimize(score, best[1], method='Nelder-Mead', options={'maxiter': 900, 'xatol': .05, 'fatol': 1e-4}).x
-    return [v / 432 for v in p]
+    best = max((score(w / 2 + i, im.height / 2 + j, r), w / 2 + i, im.height / 2 + j, r)
+               for r in range(int(w * .27), int(w * .42), 3) for i in range(-12, 13, 4) for j in range(-12, 13, 4))
+    return best[1:]
 
 
-def cut(photo, name, rim=None, size=760):
+def cut(photo, name, rim=None, over=False, size=720):
     im = Image.open(photo).convert('RGB')
-    cx, cy, rx, ry = [v * im.width for v in (rim or find_rim(im))]
-    print(name, 'rim', [round(v / im.width, 4) for v in (cx, cy, rx, ry)])
-    rx, ry = rx * .992, ry * .992
-    sq = im.transform((size, size), Image.AFFINE, (2 * rx / size, 0, cx - rx, 0, 2 * ry / size, cy - ry), Image.BICUBIC)
-    m = Image.new('L', (size * 4, size * 4), 0)
-    ImageDraw.Draw(m).ellipse((6, 6, size * 4 - 6, size * 4 - 6), fill=255)
-    m = m.resize((size, size), Image.LANCZOS)
-    save(np.dstack([np.asarray(sq), np.asarray(m)]), 'dishes/%s.webp' % name, 82)
+    cx, cy, r = rim or find_rim(im)
+    print(name, 'rim', cx, cy, r)
+    r *= .993
+    k = 1.2 if over else 1                       # room around the plate for the overhang
+    n = round(size * k)
+    f = 2 * r * k / n
+    sq = im.transform((n, n), Image.AFFINE, (f, 0, cx - r * k, 0, f, cy - r * k), Image.BICUBIC)
+    m = Image.new('L', (n * 4, n * 4), 0)
+    e = (n - size) * 2 + 4
+    ImageDraw.Draw(m).ellipse((e, e, n * 4 - e, n * 4 - e), fill=255)
+    a = np.asarray(m.resize((n, n), Image.LANCZOS), float) / 255
+    c = np.asarray(sq, float)
+    if over:                                     # food is warm, the cloth is a cool grey
+        warm = nd.gaussian_filter(c[..., 0] - c[..., 2], 1.2) > 17
+        y, x = np.mgrid[0:n, 0:n]
+        d = np.hypot(x - n / 2, y - n / 2) / (size / 2)
+        lab, _ = nd.label(nd.binary_closing(warm & (d > .96), iterations=3))
+        out = np.bincount(lab[(d > 1.03)], minlength=lab.max() + 1); out[0] = 0
+        bit = nd.binary_fill_holes(nd.binary_opening(lab == out.argmax(), iterations=1))
+        bit = nd.gaussian_filter(bit.astype(float), .8)
+        shade = np.clip(nd.shift(nd.gaussian_filter(bit, 9), (12, 7)) * .85, 0, 1) * (1 - a)
+        food = np.maximum(a, bit)
+        alpha = food + shade * (1 - food)        # its own soft shadow on the cloth
+        c = (c * food[..., None] + np.array([4., 8, 12]) * (shade * (1 - food))[..., None]) / np.maximum(alpha, 1e-6)[..., None]
+        a = alpha
+    full = np.dstack([c, a * 255])
+    save(full, 'dishes/%s.webp' % name, 82)
+    small = Image.fromarray(np.clip(full, 0, 255).astype('uint8')).resize((round(480 * k),) * 2, Image.LANCZOS)
+    save(np.asarray(small), 'dishes/%s-s.webp' % name, 80)
 
 
 def noise(rng, n, s):
@@ -167,12 +178,10 @@ def linen(n=560):
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['cut']:
-        cut(sys.argv[2], sys.argv[3], [float(v) for v in sys.argv[4:8]] or None)
+        cut(sys.argv[2], sys.argv[3], [float(v) for v in sys.argv[4:] if v != '--over'] or None, '--over' in sys.argv)
     elif sys.argv[1:] == ['draw']:
         for i, g in enumerate(GLAZES):
             plate(g, i + 2)
-        for g in ('ash', 'blue', 'moss', 'rust'):
-            plate(g, len(g) + 20, bowl=True)
         glass(); linen()
     else:
         print(__doc__)

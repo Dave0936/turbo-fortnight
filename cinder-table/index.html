@@ -35,10 +35,10 @@
 <section class="hero view unlit" aria-labelledby="h-hero">
   <div class="world">
     <div class="glow"></div>
-    <div class="things" aria-hidden="true"><div class="thing h1" data-dish="scallop"><span class="plate"><img src="img/dishes/scallop.webp" width="760" height="760" alt="" draggable="false"><i></i></span></div><div class="thing h2"><span class="plate"><img src="img/plates/blue.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h3" data-dish="sole"><span class="plate"><img src="img/dishes/sole.webp" width="760" height="760" alt="" draggable="false"><i></i></span></div><div class="thing h4"><span class="plate"><img src="img/plates/ash.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h5" data-dish="leeks"><span class="plate"><img src="img/dishes/leeks.webp" width="760" height="760" alt="" draggable="false"><i></i></span></div><div class="thing h6"><span class="plate"><img src="img/plates/ox.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h7"><span class="plate"><img src="img/plates/moss-bowl.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h8"><span class="plate"><img src="img/plates/rust.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div></div>
+    <div class="things" aria-hidden="true"><div class="thing h1" data-dish="scallop"><span class="plate"><i></i><img src="img/dishes/scallop.webp" srcset="img/dishes/scallop-s.webp 480w, img/dishes/scallop.webp 720w" sizes="(max-width: 760px) 48vw, 26vw" width="720" height="720" alt="" draggable="false"><i></i></span></div><div class="thing h2" data-dish="trout"><span class="plate"><i></i><img src="img/dishes/trout.webp" srcset="img/dishes/trout-s.webp 480w, img/dishes/trout.webp 720w" sizes="(max-width: 760px) 48vw, 26vw" width="720" height="720" alt="" draggable="false"><i></i></span></div><div class="thing h3" data-dish="sole"><span class="plate over"><i></i><img src="img/dishes/sole.webp" srcset="img/dishes/sole-s.webp 576w, img/dishes/sole.webp 864w" sizes="(max-width: 760px) 54vw, 32vw" width="864" height="864" alt="" draggable="false"><i></i></span></div><div class="thing h4"><span class="plate"><i></i><img src="img/plates/ash.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h5" data-dish="leeks"><span class="plate"><i></i><img src="img/dishes/leeks.webp" srcset="img/dishes/leeks-s.webp 480w, img/dishes/leeks.webp 720w" sizes="(max-width: 760px) 48vw, 26vw" width="720" height="720" alt="" draggable="false"><i></i></span></div><div class="thing h6"><span class="plate"><i></i><img src="img/plates/ox.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div><div class="thing h7" data-dish="duck"><span class="plate"><i></i><img src="img/dishes/duck.webp" srcset="img/dishes/duck-s.webp 480w, img/dishes/duck.webp 720w" sizes="(max-width: 760px) 48vw, 26vw" width="720" height="720" alt="" draggable="false"><i></i></span></div><div class="thing h8"><span class="plate"><i></i><img src="img/plates/rust.webp" width="640" height="640" alt="" draggable="false"><i></i></span></div></div>
     <div class="h-text">
       <p>Live-Fire Kitchen &amp; Natural Wine Bar</p>
-      <h1 id="h-hero"><span>Cooked</span> <span>over oak.</span><br> <span>Poured by</span> <span>candlelight.</span></h1>
+      <h1 id="h-hero"><span><span>Cooked</span></span> <span><span>over oak.</span></span><br> <span><span>Poured by</span></span> <span><span>candlelight.</span></span></h1>
       <p class="sub">Seasonal Scottish produce met with open flame, patience, and an unhurried table in the heart of Edinburgh.</p>
       <div class="acts"><button class="btn lit" type="button" data-book="table">Book a Table</button><a class="btn" href="#menu">Explore the Menu</a></div>
     </div>
@@ -49,7 +49,7 @@
 <section class="kitchen wrap" id="kitchen" aria-labelledby="h-kitchen">
   <p class="label">01 / Philosophy</p>
   <h2 id="h-kitchen">Fire is our only clock.</h2>
-  <p class="lead">At Cinder, there is no gas line and no shortcuts. Every evening begins at 2:00&nbsp;PM when we split kiln-dried silver birch and seasoned oak. By the time the first guests sit down, the hearth is a bed of glowing embers—imparting a quiet, unmistakable smoke to hand-dived scallops, aged Highland beef, and humble root vegetables pulled from the soil that morning.</p>
+  <p class="lead">At Cinder, there is no gas line and no shortcuts. Every evening begins at 2:00&nbsp;PM when we split kiln-dried silver birch and seasoned oak. By the time the first guests sit down, the hearth is a bed of glowing <span class="nb">embers—</span>imparting a quiet, unmistakable smoke to hand-dived scallops, aged Highland beef, and humble root vegetables pulled from the soil that morning.</p>
   <figure class="k1"><img src="img/hearth.webp" width="864" height="1152" loading="lazy" alt="A chef turns steaks with long tongs over a brick hearth of glowing embers"></figure>
   <figure class="k2"><img src="img/plating.webp" width="864" height="1152" loading="lazy" alt="A chef finishing a plate with tweezers beside the fire"></figure>
   <figure class="k3"><img src="img/oak.webp" width="864" height="1152" loading="lazy" alt="Split oak and birch stacked in a steel rack beside the fire"></figure>
@@ -68,19 +68,19 @@
         <h3 id="c-small" style="--x:150;--y:34;--mx:34;--my:18">Small Plates</h3>
         <ul>
           <li class="dish" id="d-scallop" style="--x:340;--y:350;--d:350;--mx:112;--my:168;--md:176">
-            <button type="button" aria-labelledby="t-scallop p-scallop" aria-expanded="false" aria-controls="n-scallop"><span class="plate"><img src="img/dishes/scallop.webp" width="760" height="760" loading="lazy" alt="Three scallops in their shells on charcoal and seaweed" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-scallop p-scallop" aria-expanded="false" aria-controls="n-scallop"><span class="plate"><i></i><img src="img/dishes/scallop.webp" srcset="img/dishes/scallop-s.webp 480w, img/dishes/scallop.webp 720w" sizes="(max-width: 760px) 176px, 350px" width="720" height="720" loading="lazy" alt="Three scallops in their shells on charcoal, with seaweed butter" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-scallop">Orkney <span class="nb">Hand-Dived</span> Scallop</h4><span class="price" id="p-scallop">£16</span><p class="note" id="n-scallop">Roasted in shell, seaweed butter, pickled elderflower</p></div>
           </li>
           <li class="dish" id="d-sourdough" style="--x:770;--y:330;--d:320;--mx:316;--my:436;--md:170">
-            <button type="button" aria-labelledby="t-sourdough p-sourdough" aria-expanded="false" aria-controls="n-sourdough"><span class="plate print"><img src="img/sourdough.webp" width="864" height="1152" loading="lazy" alt="A half loaf of charred sourdough with a bowl of whipped butter" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-sourdough p-sourdough" aria-expanded="false" aria-controls="n-sourdough"><span class="plate"><i></i><img src="img/dishes/sourdough.webp" srcset="img/dishes/sourdough-s.webp 480w, img/dishes/sourdough.webp 720w" sizes="(max-width: 760px) 170px, 320px" width="720" height="720" loading="lazy" alt="A thick slice of charred sourdough with a small bowl of butter" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-sourdough">Charred Sourdough &amp; Cultured Butter</h4><span class="price" id="p-sourdough">£7</span><p class="note" id="n-sourdough">Whipped bone marrow, flaky sea salt</p></div>
           </li>
           <li class="dish" id="d-trout" style="--x:590;--y:790;--d:260;--mx:112;--my:440;--md:150">
-            <button type="button" aria-labelledby="t-trout p-trout" aria-expanded="false" aria-controls="n-trout"><span class="plate"><img src="img/plates/ash.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-trout p-trout" aria-expanded="false" aria-controls="n-trout"><span class="plate"><i></i><img src="img/dishes/trout.webp" srcset="img/dishes/trout-s.webp 480w, img/dishes/trout.webp 720w" sizes="(max-width: 760px) 150px, 260px" width="720" height="720" loading="lazy" alt="Slices of smoked trout with green gooseberry and drops of green oil" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-trout">Smoked Trout Crudo</h4><span class="price" id="p-trout">£14</span><p class="note" id="n-trout">Green gooseberry, horseradish oil, charred leek ash</p></div>
           </li>
           <li class="dish" id="d-leeks" style="--x:1150;--y:440;--d:350;--mx:318;--my:160;--md:168">
-            <button type="button" aria-labelledby="t-leeks p-leeks" aria-expanded="false" aria-controls="n-leeks"><span class="plate"><img src="img/dishes/leeks.webp" width="760" height="760" loading="lazy" alt="Charred leeks on orange romesco with hazelnuts and crumbled cheese" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-leeks p-leeks" aria-expanded="false" aria-controls="n-leeks"><span class="plate"><i></i><img src="img/dishes/leeks.webp" srcset="img/dishes/leeks-s.webp 480w, img/dishes/leeks.webp 720w" sizes="(max-width: 760px) 168px, 350px" width="720" height="720" loading="lazy" alt="Charred leeks with orange romesco, hazelnuts and crumbled cheese" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-leeks"><span class="nb">Coal-Roasted</span> Leeks</h4><span class="price" id="p-leeks">£11</span><p class="note" id="n-leeks">Hazelnut romesco, aged Crowdie, crispy shallot</p></div>
           </li>
         </ul>
@@ -88,20 +88,20 @@
       <section class="course" data-course="coals" aria-labelledby="c-coals">
         <h3 id="c-coals" style="--x:1790;--y:34;--mx:473;--my:18">From the Coals</h3>
         <ul>
-          <li class="dish" id="d-ribeye" style="--x:1640;--y:380;--d:360;--mx:546;--my:170;--md:180">
-            <button type="button" aria-labelledby="t-ribeye p-ribeye" aria-expanded="false" aria-controls="n-ribeye"><span class="plate print"><img src="img/ribeye.webp" width="864" height="1152" loading="lazy" alt="A thick ribeye on the grill over burning coals" draggable="false"><i></i></span></button>
+          <li class="dish" id="d-ribeye" style="--x:1640;--y:385;--d:390;--mx:546;--my:170;--md:180">
+            <button type="button" aria-labelledby="t-ribeye p-ribeye" aria-expanded="false" aria-controls="n-ribeye"><span class="plate"><i></i><img src="img/dishes/ribeye.webp" srcset="img/dishes/ribeye-s.webp 480w, img/dishes/ribeye.webp 720w" sizes="(max-width: 760px) 180px, 390px" width="720" height="720" loading="lazy" alt="Charred ribeye, partly sliced to show the pink centre, with roasted garlic" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-ribeye"><span class="nb">45-Day Dry-Aged</span> Ribeye <small>(for two)</small></h4><span class="price" id="p-ribeye">£78</span><p class="note" id="n-ribeye">Roasted garlic head, beef dripping jus</p></div>
           </li>
           <li class="dish" id="d-sole" style="--x:2190;--y:400;--d:390;--mx:756;--my:440;--md:176">
-            <button type="button" aria-labelledby="t-sole p-sole" aria-expanded="false" aria-controls="n-sole"><span class="plate"><img src="img/dishes/sole.webp" width="760" height="760" loading="lazy" alt="A whole grilled sole with capers and half a charred lemon" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-sole p-sole" aria-expanded="false" aria-controls="n-sole"><span class="plate over"><i></i><img src="img/dishes/sole.webp" srcset="img/dishes/sole-s.webp 576w, img/dishes/sole.webp 864w" sizes="(max-width: 760px) 211px, 468px" width="864" height="864" loading="lazy" alt="A whole grilled sole with capers and half a charred lemon" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-sole">Whole Grilled North Sea Lemon Sole</h4><span class="price" id="p-sole">£34</span><p class="note" id="n-sole">Brown butter, capers, charred lemon</p></div>
           </li>
           <li class="dish" id="d-celeriac" style="--x:1590;--y:905;--d:270;--mx:552;--my:446;--md:150">
-            <button type="button" aria-labelledby="t-celeriac p-celeriac" aria-expanded="false" aria-controls="n-celeriac"><span class="plate"><img src="img/plates/moss-bowl.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-celeriac p-celeriac" aria-expanded="false" aria-controls="n-celeriac"><span class="plate"><i></i><img src="img/dishes/celeriac.webp" srcset="img/dishes/celeriac-s.webp 480w, img/dishes/celeriac.webp 720w" sizes="(max-width: 760px) 150px, 270px" width="720" height="720" loading="lazy" alt="A thick roasted slice of celeriac with truffle emulsion, sage and mushrooms" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-celeriac"><span class="nb">Hearth-Baked</span> Celeriac</h4><span class="price" id="p-celeriac">£22</span><p class="note" id="n-celeriac">Black truffle emulsion, crispy sage, mushroom broth</p></div>
           </li>
           <li class="dish" id="d-duck" style="--x:2000;--y:905;--d:290;--mx:762;--my:158;--md:168">
-            <button type="button" aria-labelledby="t-duck p-duck" aria-expanded="false" aria-controls="n-duck"><span class="plate"><img src="img/plates/blue.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-duck p-duck" aria-expanded="false" aria-controls="n-duck"><span class="plate"><i></i><img src="img/dishes/duck.webp" srcset="img/dishes/duck-s.webp 480w, img/dishes/duck.webp 720w" sizes="(max-width: 760px) 168px, 290px" width="720" height="720" loading="lazy" alt="Sliced duck breast with blackberry glaze beside a wedge of radicchio" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-duck">Smoked Duck Breast</h4><span class="price" id="p-duck">£29</span><p class="note" id="n-duck">Blackberry glaze, bitter radicchio, toasted fennel</p></div>
           </li>
         </ul>
@@ -109,16 +109,16 @@
       <section class="course" data-course="sides" aria-labelledby="c-sides">
         <h3 id="c-sides" style="--x:150;--y:960;--mx:916;--my:18">Sides</h3>
         <ul>
-          <li class="dish" id="d-potatoes" style="--x:250;--y:1180;--d:210;--mx:984;--my:164;--md:146">
-            <button type="button" aria-labelledby="t-potatoes p-potatoes" aria-expanded="false" aria-controls="n-potatoes"><span class="plate"><img src="img/plates/rust-bowl.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+          <li class="dish" id="d-potatoes" style="--x:255;--y:1190;--d:250;--mx:984;--my:164;--md:146">
+            <button type="button" aria-labelledby="t-potatoes p-potatoes" aria-expanded="false" aria-controls="n-potatoes"><span class="plate"><i></i><img src="img/dishes/potatoes.webp" srcset="img/dishes/potatoes-s.webp 480w, img/dishes/potatoes.webp 720w" sizes="(max-width: 760px) 146px, 250px" width="720" height="720" loading="lazy" alt="Split, crisp-skinned potatoes under sour cream and chives" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-potatoes"><span class="nb">Ember-Baked</span> Pink Fir Potatoes</h4><span class="price" id="p-potatoes">£7</span><p class="note" id="n-potatoes">Smoked sour cream, chives</p></div>
           </li>
           <li class="dish" id="d-hispi" style="--x:640;--y:1240;--d:280;--mx:1092;--my:440;--md:180">
-            <button type="button" aria-labelledby="t-hispi p-hispi" aria-expanded="false" aria-controls="n-hispi"><span class="plate"><img src="img/plates/ox.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-hispi p-hispi" aria-expanded="false" aria-controls="n-hispi"><span class="plate"><i></i><img src="img/dishes/hispi.webp" srcset="img/dishes/hispi-s.webp 480w, img/dishes/hispi.webp 720w" sizes="(max-width: 760px) 180px, 280px" width="720" height="720" loading="lazy" alt="A charred wedge of hispi cabbage with dressing and golden breadcrumbs" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-hispi">Charred Hispi Cabbage</h4><span class="price" id="p-hispi">£8</span><p class="note" id="n-hispi">Anchovy dressing, pangrattato</p></div>
           </li>
           <li class="dish" id="d-leaves" style="--x:1060;--y:1110;--d:230;--mx:1200;--my:170;--md:156">
-            <button type="button" aria-labelledby="t-leaves p-leaves" aria-expanded="false" aria-controls="n-leaves"><span class="plate"><img src="img/plates/ash-bowl.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-leaves p-leaves" aria-expanded="false" aria-controls="n-leaves"><span class="plate"><i></i><img src="img/plates/coal.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-leaves">Dressed Bitter Leaves</h4><span class="price" id="p-leaves">£6</span><p class="note" id="n-leaves">Aged cider vinaigrette</p></div>
           </li>
         </ul>
@@ -127,15 +127,15 @@
         <h3 id="c-sweet" style="--x:2230;--y:900;--mx:1322;--my:18">Sweet</h3>
         <ul>
           <li class="dish" id="d-tart" style="--x:1560;--y:1350;--d:300;--mx:1396;--my:166;--md:176">
-            <button type="button" aria-labelledby="t-tart p-tart" aria-expanded="false" aria-controls="n-tart"><span class="plate print"><img src="img/tart.webp" width="864" height="1152" loading="lazy" alt="A round burnt honey tart topped with crème fraîche and thyme" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-tart p-tart" aria-expanded="false" aria-controls="n-tart"><span class="plate"><i></i><img src="img/dishes/tart.webp" srcset="img/dishes/tart-s.webp 480w, img/dishes/tart.webp 720w" sizes="(max-width: 760px) 176px, 300px" width="720" height="720" loading="lazy" alt="A whole burnt honey tart with a spoonful of crème fraîche and thyme" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-tart">Burnt Honey Tart</h4><span class="price" id="p-tart">£9</span><p class="note" id="n-tart">Crème fraîche, thyme</p></div>
           </li>
-          <li class="dish" id="d-mousse" style="--x:1950;--y:1380;--d:210;--mx:1540;--my:440;--md:146">
-            <button type="button" aria-labelledby="t-mousse p-mousse" aria-expanded="false" aria-controls="n-mousse"><span class="plate"><img src="img/plates/blue-bowl.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+          <li class="dish" id="d-mousse" style="--x:1955;--y:1390;--d:240;--mx:1540;--my:440;--md:146">
+            <button type="button" aria-labelledby="t-mousse p-mousse" aria-expanded="false" aria-controls="n-mousse"><span class="plate"><i></i><img src="img/dishes/mousse.webp" srcset="img/dishes/mousse-s.webp 480w, img/dishes/mousse.webp 720w" sizes="(max-width: 760px) 146px, 240px" width="720" height="720" loading="lazy" alt="Dark chocolate mousse with olive oil, sea salt and buckwheat" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-mousse">Dark Chocolate Mousse</h4><span class="price" id="p-mousse">£10</span><p class="note" id="n-mousse">Smoked olive oil, sea salt, buckwheat crunch</p></div>
           </li>
           <li class="dish" id="d-cheese" style="--x:2320;--y:1215;--d:330;--mx:1606;--my:168;--md:176">
-            <button type="button" aria-labelledby="t-cheese p-cheese" aria-expanded="false" aria-controls="n-cheese"><span class="plate"><img src="img/plates/coal.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
+            <button type="button" aria-labelledby="t-cheese p-cheese" aria-expanded="false" aria-controls="n-cheese"><span class="plate"><i></i><img src="img/plates/coal.webp" width="640" height="640" loading="lazy" alt="" draggable="false"><i></i></span></button>
             <div class="tag"><h4 class="name" id="t-cheese">Scottish Cheese Board</h4><span class="price" id="p-cheese">£15</span><p class="note" id="n-cheese">Three seasonal cheeses, oatcakes, quince paste</p></div>
           </li>
         </ul>
