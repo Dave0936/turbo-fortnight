@@ -172,9 +172,9 @@
   /* ---------- Menu: every change of dish is a cut ---------- */
   var stage = $('#stage'), plate = $('#plate'), blade = $('.stage .streak'), trail = $('.trail path'), dishes = $$('.dish'), tabs = $$('[role=tab]'), marker = $('.mark'), now = null, cuts = 0, wish = 0;
   function face(d) {
-    var over = 'over' in d.dataset, n = d.dataset.img, one = 'one' in d.dataset, f = document.createElement('div'), i = new Image();
+    var over = 'over' in d.dataset, n = d.dataset.img, f = document.createElement('div'), i = new Image();
     f.className = 'face'; i.alt = d.dataset.alt; i.draggable = false; i.decoding = 'async';
-    if (!one) { i.sizes = '(max-width: 600px) ' + (over ? '112vw' : '94vw') + ', 700px'; i.srcset = 'img/dishes/' + n + '-s.webp ' + (over ? 576 : 480) + 'w, img/dishes/' + n + '.webp ' + (over ? 864 : 720) + 'w'; }
+    i.sizes = '(max-width: 600px) ' + (over ? '112vw' : '94vw') + ', 700px'; i.srcset = 'img/dishes/' + n + '-s.webp ' + (over ? 576 : 480) + 'w, img/dishes/' + n + '.webp ' + (over ? 864 : 720) + 'w';
     i.src = 'img/dishes/' + n + '.webp'; f.appendChild(i); f.over = over; return f;
   }
   function clip(poly, x, y, nx, ny) { // Keep the part of a shape on one side of a line
@@ -263,7 +263,7 @@
   serve(dishes[0]);
   addEventListener('resize', function () { var d = now; show(d.closest('.panel').id.slice(2)); }); if (document.fonts) document.fonts.ready.then(function () { show(now.closest('.panel').id.slice(2)); });
   new IntersectionObserver(function (es, me) { // Have the next plates ready before they are asked for
-    if (!es[0].isIntersecting) return; me.disconnect(); (window.requestIdleCallback || setTimeout)(function () { dishes.forEach(function (d) { if (!('one' in d.dataset)) face(d); }); });
+    if (!es[0].isIntersecting) return; me.disconnect(); (window.requestIdleCallback || setTimeout)(function () { dishes.forEach(face); });
   }, { rootMargin: '30%' }).observe(stage);
 
   /* ---------- Dates and times ---------- */
