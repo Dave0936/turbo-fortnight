@@ -10,7 +10,7 @@ const fmt = d => d.toLocaleDateString('en-CA', { weekday: 'short', day: 'numeric
 const key = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 export function initBooking() {
-  const s = { cabin: 'hearth', month: 0, from: null, to: null, mode: 'stay' };
+  const s = { cabin: 'hearth', month: 0, from: null, to: null, mode: 'stay', name: '', email: '' };
   try { Object.assign(s, JSON.parse(sessionStorage.getItem('driftwood') || '{}')); s.from = s.from && new Date(s.from); s.to = s.to && new Date(s.to); if (s.from < today) s.from = s.to = null; } catch { /* storage unavailable */ }
   const save = () => { try { sessionStorage.setItem('driftwood', JSON.stringify(s)); } catch { /* storage unavailable */ } };
   let note = '', focus = null;
@@ -54,7 +54,8 @@ export function initBooking() {
     note = '';
     if (!s.from || s.to || d <= s.from) { if (isBooked(s.cabin, d)) return; s.from = d; s.to = null; }
     else if (clear(s.from, d)) s.to = d;
-    else note = 'Those dates cross a booked night. Choose an earlier checkout, or a new first night.', s.from = null;
+    // Start again from the picked day, so a later first night is never out of reach.
+    else { s.from = d; note = `A booked night falls in between, so your stay now starts ${fmt(d)}. Choose your checkout day.`; }
     reset(); draw();
   };
   const parse = el => new Date(...el.dataset.d.split('-').map(Number));
@@ -79,6 +80,8 @@ export function initBooking() {
     $('form-go').textContent = mode === 'stay' ? 'Send request' : 'Join the waitlist'; $('f-name').focus();
   };
   $('secure').onclick = () => open('stay'); $('waitlist').onclick = () => open('wait');
+  // A half-typed form survives a reload in this tab.
+  for (const f of ['name', 'email']) { $(`f-${f}`).value = s[f]; $(`f-${f}`).addEventListener('input', e => { s[f] = e.target.value; save(); }); }
   $('form').addEventListener('submit', e => {
     e.preventDefault(); const name = $('f-name'), mail = $('f-email');
     const badName = !name.value.trim(), badMail = !/^\S+@\S+\.\S{2,}$/.test(mail.value.trim());
@@ -89,7 +92,7 @@ export function initBooking() {
     $('form').hidden = true; $('done').hidden = false;
     $('done').textContent = s.mode === 'stay' ? `This is where ${name.value.trim()} would get a confirmation for ${NAMES[s.cabin]}. Nothing has been sent, because this preview has no booking system connected.`
       : `This is where ${name.value.trim()} would join the 2027 waitlist for ${NAMES[s.cabin]}. Nothing has been sent, because this preview has no mailing list connected.`;
-    e.target.reset();
+    e.target.reset(); s.name = s.email = ''; save();
   });
   draw();
   return { setCabin };
