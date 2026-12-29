@@ -1,0 +1,64 @@
+---
+import Photo from './Photo.astro';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import { headings, tub, powertrain } from '../content';
+---
+<section class="structure" id="monocoque" aria-labelledby="str-h">
+  <div class="studio" data-tone="ink" data-ground="studio">
+    <h2 id="str-h">{headings.structure}</h2>
+    <figure>
+      <Photo src={tubPhoto} sizes="(max-width: 860px) 130vw, 80vw"
+        alt="Bare carbon-fiber tub in a white studio, front suspension exposed: pushrods, inboard springs and dampers, and vented brake discs." />
+    </figure>
+    <div class="notes">
+      <h3>Carbon monocoque</h3>
+      <p>The wheel loads travel up pushrods to springs and dampers mounted inside the nose, a geometry derived from Formula 1.</p>
+      <dl class="spec">{tub.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </div>
+
+  <div class="bay on-dark" data-tone="paper" data-ground="cabin">
+    <figure class="frame" style="--ratio:4/3;--tone:#1b1b1d">
+      <Photo src={engine} sizes="(max-width: 860px) 100vw, 80vw"
+        alt="Engine bay with twin carbon-fiber intake plenums marked Aetheris V12, gold foil on the bulkhead, inboard rear dampers and heat-colored titanium exhausts." />
+    </figure>
+    <div class="notes">
+      <h3>Mid-mounted V12 hybrid</h3>
+      <p>The V12 breathes without turbochargers. Two electric motors on the front axle fill in beneath it.</p>
+    </div>
+    <dl class="spec">{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div>
+</section>
+
+<style>
+  .studio { background: var(--studio) linear-gradient(#ebebec, #dfe0e0 70%, #d9d9d8); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: clamp(96px, 11vw, 168px) 0 clamp(72px, 9vw, 136px); position: relative; }
+  .studio h2 { grid-column: 7 / 13; grid-row: 1; padding-right: var(--gutter); z-index: 1; }
+  .studio figure { grid-column: 1 / 9; grid-row: 1 / 3; margin-top: clamp(56px, 9vw, 152px); }
+  .studio figure :global(img) {
+    width: 100%; height: auto; aspect-ratio: 4 / 3;
+    mask-image: linear-gradient(90deg, #000 93%, transparent), linear-gradient(transparent, #000 9%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+  .studio .notes { grid-column: 9 / 13; grid-row: 2; align-self: end; padding: 0 var(--gutter) 0 24px; z-index: 1; }
+  .notes p { margin: 14px 0 28px; max-width: 26em; }
+
+  .bay { background: var(--cabin); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .bay .frame { grid-column: 1 / 13; aspect-ratio: 16 / 9.6; }
+  .bay .frame :global(img) { object-position: 50% 62%; }
+  .bay .notes { grid-column: 1 / 6; padding: clamp(32px, 4vw, 56px) 0 0 var(--gutter); }
+  .bay .spec { grid-column: 7 / 13; margin: clamp(36px, 4.4vw, 62px) var(--gutter) 0 0; align-self: start; }
+
+  @media (max-width: 860px) {
+    .studio, .bay { display: block; }
+    .studio { padding: 88px 0 64px; }
+    .studio h2 { padding: 0 var(--gutter); }
+    .studio figure { margin: 24px 0 8px; overflow: hidden; }
+    .studio figure :global(img) { width: 124%; max-width: none; }
+    .studio .notes { padding: 0 var(--gutter); }
+    .bay .frame { aspect-ratio: 1; }
+    .bay .frame :global(img) { object-position: 58% 50%; }
+    .bay .notes { padding: 32px var(--gutter) 0; }
+    .bay .spec { margin: 0 var(--gutter); }
+  }
+</style>

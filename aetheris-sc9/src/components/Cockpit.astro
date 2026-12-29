@@ -1,0 +1,122 @@
+---
+import Photo from './Photo.astro';
+import cockpit from '../assets/watermarked_img_16781624656676741281.jpg';
+import telemetry from '../assets/watermarked_img_12667661491084140973.jpg';
+import { headings } from '../content';
+
+// Tachometer geometry: 0 to 11.5 thousand over 240 degrees, limit zone from 10.5.
+const R = 200, CX = 600, CY = 268, FROM = 150, SWEEP = 240, MAX = 11.5;
+const at = (k: number, r: number) => {
+  const a = ((FROM + (SWEEP * k) / MAX) * Math.PI) / 180;
+  return [CX + r * Math.cos(a), CY + r * Math.sin(a)].map((n) => +n.toFixed(2));
+};
+const arc = (a: number, b: number, r: number) => {
+  const [x1, y1] = at(a, r), [x2, y2] = at(b, r);
+  return `M${x1} ${y1}A${r} ${r} 0 ${(SWEEP * (b - a)) / MAX > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+};
+const ticks = Array.from({ length: 24 }, (_, i) => i / 2);
+---
+<section class="cockpit on-dark" id="telemetry" data-tone="paper" data-ground="cabin" aria-labelledby="cab-h">
+  <div class="head">
+    <h2 id="cab-h">{headings.cockpit}</h2>
+    <p>The carbon yoke carries its own rotary dials, so every setting is a thumb away. The canopy wraps forward like a fighter's and leaves the road in full view.</p>
+  </div>
+
+  <figure class="wide">
+    <Photo src={cockpit} sizes="(max-width: 860px) 190vw, 100vw"
+      alt="Driver's view of the cockpit: rectangular carbon yoke with a built-in display and dials, instrument binnacle, and a race track through the wraparound screen." />
+  </figure>
+
+  <div class="lower">
+    <div class="copy">
+      <h3>Telemetry</h3>
+      <p>Engine speed, road speed, g-force and active aero level share one screen. Run a launch and the cluster climbs from standstill to 342 km/h in real time.</p>
+      <button class="action" type="button" data-launch>Run the launch</button>
+      <p class="split" data-split aria-live="polite"></p>
+    </div>
+
+    <figure class="screen"><div class="zoom" data-screen>
+      <Photo src={telemetry} sizes="(max-width: 860px) 150vw, 62vw" position="50% 50%"
+        alt="Center display above three knurled dials set in forged carbon fiber." />
+      <i class="patch" aria-hidden="true"></i>
+      <!-- The cluster is live vector, mapped onto the display in the photograph. -->
+      <div class="glass" data-glass>
+        <svg viewBox="0 0 1200 560" role="img" aria-label="Instrument cluster reading 11,500 rpm, 342 km/h, active aero level 3.">
+          <g class="g-meter" transform="translate(205 285)">
+            <circle r="110" /><circle r="73" /><circle r="37" />
+            <path d="M-128 0H128M0-128V128" />
+            <text y="-142">1.5 g</text>
+            <circle class="dot" r="11" data-g />
+          </g>
+          <path class="track" d={arc(0, 10.5, R)} />
+          <path class="limit" d={arc(10.5, 11.5, R)} />
+          <path class="sweep" d={arc(0, MAX, R)} pathLength="1" data-sweep />
+          {ticks.map((k) => { const major = Number.isInteger(k); const [x1, y1] = at(k, R - 20), [x2, y2] = at(k, R - (major ? 40 : 30)); return <path class={k >= 10.5 ? 'tick hot' : 'tick'} d={`M${x1} ${y1}L${x2} ${y2}`} />; })}
+          {ticks.filter(Number.isInteger).map((k) => { const [x, y] = at(k, R - 62); return <text class={k >= 10.5 ? 'num hot' : 'num'} x={x} y={y + 8}>{k}</text>; })}
+          <text class="speed" x={CX} y="296" data-kmh>342</text>
+          <text class="unit" x={CX} y="334">km/h</text>
+          <text class="rpm" x={CX} y="452" data-rpm>11,500 rpm</text>
+          <g class="aero" transform="translate(905 180)">
+            <text x="0" y="0">Active aero</text>
+            <text class="level" x="0" y="62">Level <tspan data-level>3</tspan></text>
+            {[0, 1, 2].map((i) => <rect x={i * 66} y="92" width="54" height="12" data-bar />)}
+            <text x="0" y="180">Gear</text>
+            <text class="level" x="0" y="242" data-gear>7</text>
+          </g>
+        </svg>
+      </div>
+    </div></figure>
+  </div>
+</section>
+
+<style>
+  .cockpit { background: var(--cabin); overflow: hidden; }
+  .head { padding: clamp(96px, 11vw, 168px) var(--gutter) 0; display: grid; grid-template-columns: 7fr 5fr; gap: 24px clamp(24px, 6vw, 96px); align-items: end; position: relative; z-index: 1; }
+  .head h2 { max-width: 7.4em; }
+  .wide { margin-top: clamp(8px, 2vw, 32px); }
+  .wide :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+
+  .lower { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: -11vw; padding-bottom: clamp(88px, 10vw, 152px); }
+  .copy { grid-column: 1 / 5; align-self: end; padding-left: var(--gutter); padding-right: 24px; }
+  .copy p { margin: 14px 0 28px; }
+  .copy .split { margin: 14px 0 0; min-height: 1.55em; }
+  .screen { grid-column: 5 / 13; position: relative; overflow: hidden; aspect-ratio: 864 / 536; background: #14181a; }
+  /* The full 3:4 photograph, shifted to frame the display and dials. */
+  .zoom > :global(picture > img) { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transform: translateY(-25%); }
+  .zoom { position: relative; width: 100%; container-type: inline-size; aspect-ratio: 864 / 536; }
+  .patch { position: absolute; left: 83.6%; top: calc(100cqw * .5683); width: 4%; aspect-ratio: 2.3; background: #0b0c0d; border-radius: 50%; transform: rotate(-9deg); }
+
+  .glass { position: absolute; left: 0; top: 0; width: 1200px; height: 560px; transform-origin: 0 0; border-radius: 26px 26px 26px 48px; background: linear-gradient(104deg, #0b0e11 62%, #171b1e 88%, #101316); visibility: hidden; }
+  .glass svg { width: 100%; height: 100%; font-family: var(--display); fill: var(--paper); text-anchor: middle; }
+  .g-meter circle, .g-meter path { fill: none; stroke: #7d858a; stroke-width: 1.5; }
+  .g-meter .dot { fill: #f0a13c; stroke: none; }
+  .g-meter text, .aero text { font-size: 28px; fill: #b9bfc2; }
+  .aero { text-anchor: start; }
+  .aero .level { font-size: 46px; font-weight: 480; fill: var(--paper); }
+  .aero rect { fill: #3a4045; }
+  .aero rect.on { fill: #f0a13c; }
+  .track, .limit, .sweep { fill: none; stroke-width: 22; }
+  .track { stroke: #30363a; } .limit { stroke: #6d1d17; }
+  .sweep { stroke: var(--paper); stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  .glass[data-hot] .sweep { stroke: #e2402f; }
+  .tick { stroke: #c9cfd1; stroke-width: 2.5; } .tick.hot { stroke: #e2402f; }
+  .num { font-size: 25px; font-weight: 480; } .num.hot { fill: #f0604f; }
+  .speed { font-size: 116px; font-weight: 520; letter-spacing: -4px; }
+  .unit { font-size: 24px; fill: #b9bfc2; }
+  .rpm { font-size: 36px; font-weight: 480; }
+
+  @media (max-width: 860px) {
+    .head { grid-template-columns: 1fr; padding-top: 88px; }
+    .wide { overflow: hidden; }
+    .wide :global(img) { width: 190%; max-width: none; margin-left: -50%; }
+    .lower { display: flex; flex-direction: column; margin-top: 0; gap: 36px; padding-bottom: 80px; }
+    .copy { padding: 0 var(--gutter); }
+    .screen { order: -1; margin: -12px 0 0; aspect-ratio: 864 / 700; }
+    .zoom { width: 136%; margin-left: -17%; }
+  }
+</style>
+
+<script>
+  import { mountCluster } from '../scripts/cluster';
+  mountCluster(document.querySelector('[data-screen]')!, document.querySelector('[data-launch]')!, document.querySelector('[data-split]')!);
+</script>

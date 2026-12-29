@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import '../styles/global.css';
+import pavilion from '../assets/watermarked_img_10222494839514447307.jpg';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import { figures, tub, powertrain } from '../content';
+const chassis = [...tub, ['Front brakes', '410 mm carbon-ceramic, six-piston'], ['Wheels', 'Forged carbon-magnesium, center lock'], ['Drive', 'Torque-vectoring all-wheel drive']];
+const body = [['Rear wing', 'Active, automatic pitch'], ['Diffuser', 'Venturi'], ['Downforce', '820 kg at 250 km/h'], ['Side vents', 'Functional carbon fiber']];
+const back = process.env.PREVIEW === '1' ? 'index.html' : '/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9 technical dossier</title>
+    {process.env.PREVIEW === '1' && <meta name="claude:search" content="Printable three-page technical dossier for the fictional Aetheris SC-9 hypercar, with performance figures, aerodynamics, chassis and powertrain tables beside studio photographs." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <a class="back" href={back}>Back to the SC-9</a>
+    <article class="page cover">
+      <Image src={pavilion} alt="The SC-9 in graphite under a concrete pavilion by the sea." widths={[1344]} sizes="100vw" loading="eager" format="jpg" quality={86} />
+      <div><h1>AETHERIS<br />SC-9</h1><p>Technical dossier<br />Edition of 24</p></div>
+    </article>
+    <article class="page plan">
+      <Image src={overhead} alt="The SC-9 from overhead." widths={[864]} sizes="40vw" loading="eager" format="jpg" quality={86} />
+      <div>
+        <h2>Performance</h2>
+        <dl class="spec">{figures.map((f) => <div><dt>{f.term}</dt><dd>{f.value} {f.unit}</dd></div>)}</dl>
+        <h2>Aerodynamics</h2>
+        <dl class="spec">{body.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </article>
+    <article class="page twin">
+      <div><Image src={tubPhoto} alt="Bare carbon-fiber tub with front suspension." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Chassis</h2><dl class="spec">{chassis.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      <div><Image src={engine} alt="V12 engine bay." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Powertrain</h2><dl class="spec">{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+    </article>
+  </body>
+</html>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  body { background: #d4d3cf; }
+  .back { display: inline-block; padding: 20px var(--gutter); font: 480 1rem/1 var(--display); }
+  .page { background: #ebebe8; margin: 0 auto 24px; max-width: 297mm; min-height: 209.8mm; }
+  h2 { font-size: 1.75rem; margin: 0 0 14px; }
+  .spec { font-size: .95rem; } .spec dd, .spec dt { font-size: .95rem; } .spec > div { padding: 8px 0; }
+  .cover { position: relative; color: var(--paper); overflow: hidden; }
+  .cover :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover div { position: absolute; inset: auto 0 0; padding: 120px 14mm 12mm; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: end; background: linear-gradient(to top, rgb(20 23 25 / .85), transparent); }
+  .cover h1 { font: 540 clamp(2.5rem, 7vw, 4.5rem)/.9 var(--display); font-stretch: 150%; letter-spacing: -.035em; }
+  .cover p { text-align: right; }
+  .plan { display: grid; grid-template-columns: 2fr 3fr; }
+  .plan :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .plan > div { padding: 14mm; align-self: center; } .plan dl + h2 { margin-top: 12mm; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: 12mm 14mm; }
+  .twin :global(img) { width: 100%; height: 78mm; object-fit: cover; margin-bottom: 7mm; }
+  @media (max-width: 700px) { .plan, .twin { grid-template-columns: 1fr; } .twin { padding: 24px 20px; } .plan > div { padding: 32px 20px; } .cover div { padding: 80px 20px 24px; } .cover p { text-align: left; } }
+  @media print { body { background: none; } .back { display: none; } .page { margin: 0; break-after: page; height: 209.8mm; } .page:last-child { break-after: auto; } }
+</style>

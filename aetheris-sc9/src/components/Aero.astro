@@ -1,0 +1,146 @@
+---
+import Photo from './Photo.astro';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import vent from '../assets/watermarked_img_743438892240379632.jpg';
+import rear from '../assets/watermarked_img_16022820108864434701.jpg';
+import { headings, aeroPoints } from '../content';
+---
+<section class="aero on-dark" id="aerodynamics" data-tone="paper" aria-labelledby="aero-h">
+  <h2 id="aero-h" class="sr">{headings.aero.join(' ')}</h2>
+
+  <div class="plan" data-plan data-progress="pass">
+    <div class="car">
+      <Photo src={overhead} sizes="(max-width: 860px) 124vw, 900px"
+        alt="The SC-9 from directly overhead, nose at the top, showing the hood outlets, narrowing canopy, dorsal intake and rear wing." />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <p class="say nose" aria-hidden="true">{headings.aero[0]}</p>
+    <p class="say tail" aria-hidden="true">{headings.aero[1]}</p>
+    <ul class="points">
+      {aeroPoints.map((pt) => (
+        <li class={pt.side} style={`--x:${pt.x};--y:${pt.y}`}>
+          <i aria-hidden="true"></i>
+          <div><strong>{pt.name}</strong><p>{pt.text}</p></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <form class="tunnel" data-tunnel onsubmit="return false">
+    <label for="airspeed">Airspeed</label>
+    <input id="airspeed" type="range" min="0" max="250" step="1" value="250" />
+    <output for="airspeed"><span><b data-v>250</b> km/h</span><span><b data-n>820</b> kg downforce</span></output>
+  </form>
+
+  <div class="tableau">
+    <figure class="rear">
+      <div class="frame" style="--ratio:4/3;--tone:#4e4d50">
+        <Photo src={rear} sizes="(max-width: 860px) 100vw, 76vw"
+          alt="Rear view with the active wing raised on twin pylons, two titanium exhausts between the tail lamps and a deep carbon-fiber diffuser below." />
+      </div>
+      <figcaption>
+        <h3>Active rear wing and venturi diffuser</h3>
+        <p>The wing trims its own pitch. Together with the diffuser it presses the car into the road with 820 kg at 250 km/h.</p>
+      </figcaption>
+    </figure>
+    <figure class="vent">
+      <div class="frame" style="--ratio:3/4;--tone:#2b2d30">
+        <Photo src={vent} sizes="(max-width: 860px) 74vw, 32vw"
+          alt="Side vent behind the front wheel: stacked carbon-fiber blades and a metal plate engraved Aetheris SC-9." />
+      </div>
+      <figcaption>
+        <h3>Side vents</h3>
+        <p>Functional carbon-fiber blades manage the boundary layer and shed the high pressure that builds inside the wheel wells.</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .aero { background: var(--slab); position: relative; }
+
+  .plan { position: relative; --cw: min(100vw, 960px); height: calc(var(--cw) * 1.3333); max-width: 1520px; margin: 0 auto; }
+  .car { position: absolute; left: 50%; width: var(--cw); height: 100%; transform: translateX(-50%); }
+  .car :global(img) {
+    width: 100%; height: 100%; object-fit: cover;
+    mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(transparent, #000 9%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+  canvas { position: absolute; top: 0; left: 50%; width: min(100vw, 1520px); height: 100%; transform: translateX(-50%); pointer-events: none; }
+
+  .say {
+    position: absolute; font: 430 clamp(2.5rem, 1rem + 4.6vw, 5.5rem)/.98 var(--display); font-stretch: 108%;
+    letter-spacing: -0.03em; max-width: 4.4em;
+  }
+  .nose { left: var(--gutter); top: 9%; }
+  .tail { right: var(--gutter); bottom: 5%; text-align: right; }
+
+  .points li { position: absolute; top: calc(var(--y) * 1%); --px: calc(50% - var(--cw) / 2 + var(--cw) * var(--x) / 100); }
+  .points i { position: absolute; top: 0; height: 1px; background: currentColor; }
+  .points i::after { content: ''; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .points .left { left: 0; width: var(--px); }
+  .points .right { right: 0; left: var(--px); }
+  .points .left i { right: 0; left: calc(var(--gutter) + 15.5rem); }
+  .points .left i::after { right: -3px; }
+  .points .right i { left: 0; right: calc(var(--gutter) + 15.5rem); }
+  .points .right i::after { left: -3px; }
+  .points div { position: absolute; top: -.72em; width: 14.5rem; background: var(--slab); box-shadow: 0 0 10px 12px var(--slab); }
+  .points .left div { left: var(--gutter); }
+  .points .right div { right: var(--gutter); }
+  .points strong { display: block; font: 520 1.125rem/1.3 var(--display); }
+  .points p { font-size: 1.0625rem; line-height: 1.45; margin-top: 4px; }
+
+  .tunnel {
+    position: sticky; bottom: 0; z-index: 3;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 2.4vw, 36px);
+    padding: 14px var(--gutter); background: var(--slab); border-top: 1px solid rgb(243 243 240 / .28);
+    font: 480 1rem/1.2 var(--display);
+  }
+  output { display: flex; gap: clamp(16px, 2.4vw, 36px); align-items: baseline; }
+  output b { font-weight: 480; font-size: 1.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.1em; text-align: right; }
+  input[type='range'] { appearance: none; width: 100%; height: 44px; margin: 0; background: none; color: inherit; cursor: ew-resize; }
+  input[type='range']::-webkit-slider-runnable-track { height: 1px; background: currentColor; }
+  input[type='range']::-moz-range-track { height: 1px; background: currentColor; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 12px; height: 32px; margin-top: -16px; background: var(--paper); border: 0; border-radius: 0; }
+  input[type='range']::-moz-range-thumb { width: 12px; height: 32px; background: var(--paper); border: 0; border-radius: 0; }
+
+  .tableau {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
+    padding: clamp(80px, 9vw, 144px) 0 clamp(80px, 9vw, 144px);
+  }
+  .rear { grid-column: 4 / 13; grid-row: 1; }
+  .rear figcaption { padding: 28px var(--gutter) 0 calc(16.7vw + 32px); }
+  .vent { grid-column: 1 / 6; grid-row: 1; margin: 23vw 0 0 var(--gutter); z-index: 1; }
+  .vent figcaption { padding-top: 24px; max-width: 27rem; }
+  figcaption p { margin-top: 12px; }
+
+  @media (max-width: 1180px) {
+    .points .left i { left: calc(var(--gutter) + 11.5rem); }
+    .points .right i { right: calc(var(--gutter) + 11.5rem); }
+    .points div { width: 11rem; }
+    .nose { top: 7%; }
+  }
+  @media (max-width: 860px) {
+    .plan { --cw: 124vw; height: auto; padding-top: 88px; display: flex; flex-direction: column; overflow: hidden; }
+    .car { position: relative; flex: none; height: calc(var(--cw) * 1.3333); }
+    .say { order: -1; position: static; max-width: none; padding: 0 var(--gutter); text-align: left; font-size: 2.625rem; }
+    .points { padding: 0 var(--gutter); display: grid; gap: 24px; margin: 8px 0 40px; }
+    .points li, .points li.left, .points li.right { position: static; width: auto; }
+    .points i { display: none; }
+    .points div { position: static; width: auto; box-shadow: none; }
+    .tunnel { grid-template-columns: 1fr; gap: 0; padding-block: 10px; }
+    .tunnel label { position: absolute; opacity: 0; pointer-events: none; }
+    output { justify-content: space-between; order: -1; }
+    output b { min-width: 0; font-size: 1.5rem; }
+    input[type='range'] { height: 40px; }
+    .tableau { display: block; padding: 72px 0 80px; }
+    .rear figcaption { padding: 20px var(--gutter) 0; }
+    .vent { margin: 64px var(--gutter) 0; }
+    .vent .frame { width: 100%; }
+  }
+</style>
+
+<script>
+  import { mountTunnel } from '../scripts/tunnel';
+  mountTunnel(document.querySelector('[data-plan]')!, document.querySelector('[data-tunnel]')!);
+</script>

@@ -1,0 +1,103 @@
+---
+import { nav } from '../content';
+---
+<header class="nav" data-nav>
+  <a class="mark" href="#sc-9" aria-label="Aetheris, back to top">AETHERIS</a>
+  <nav aria-label="Main">
+    <ul>
+      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="commission" href="#commission">Commission</a>
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <ul>
+    {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    <li><a href="#commission">Commission</a></li>
+  </ul>
+</div>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto; z-index: 20;
+    display: grid; grid-template-columns: 1fr max-content 1fr; align-items: center;
+    height: 72px; padding: 0 var(--gutter);
+    color: var(--paper);
+    transition: transform .5s var(--settle), color .3s linear, background-color .3s linear;
+  }
+  .nav[data-tone='ink'] { color: var(--ink); --bar: var(--haze); }
+  /* Clear over the opening shot only. Further down it returns over text and photographs, so it brings its own ground. */
+  .nav[data-solid] { background-color: var(--ground, var(--bar, var(--slab))); }
+  .nav[data-away] { transform: translateY(-100%); }
+  .nav:focus-within { transform: none; }
+  .mark { font: 560 1.125rem/1 var(--display); font-stretch: 150%; letter-spacing: -0.01em; text-decoration: none; justify-self: start; }
+  .nav ul { display: flex; gap: clamp(20px, 2.6vw, 40px); }
+  .nav ul a, .commission, .toggle { font: 480 1rem/1 var(--display); text-decoration: none; padding: 14px 0; }
+  .nav ul a:hover, .commission:hover, .nav a[aria-current] { text-decoration: underline; }
+  .commission { justify-self: end; }
+  .toggle { display: none; background: none; border: 0; color: inherit; justify-self: end; cursor: pointer; }
+
+  .menu { position: fixed; inset: 0; z-index: 19; background: var(--slab); color: var(--paper); padding: 112px var(--gutter) 32px; overflow-y: auto; }
+  .menu a { display: block; padding: 12px 0; font: 440 2.5rem/1.1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .nav { grid-template-columns: 1fr max-content; height: 64px; }
+    .nav nav, .commission { display: none; }
+    .toggle { display: block; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-nav]')!;
+  const menu = document.getElementById('menu')!;
+  const toggle = bar.querySelector<HTMLButtonElement>('.toggle')!;
+
+  // Hide on the way down, return on the way up.
+  let last = scrollY;
+  const solid = () => bar.toggleAttribute('data-solid', scrollY > 120 && menu.hidden);
+  solid();
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    solid();
+    if (Math.abs(y - last) < 6) return;
+    bar.toggleAttribute('data-away', y > last && y > 120 && menu.hidden);
+    last = y;
+  }, { passive: true });
+
+  const pinned = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)');
+  // The bar takes its colour from whatever section sits behind it.
+  const tone = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting && menu.hidden && !(pinned.matches && e.target.closest('[data-hero]'))) {
+      const { tone, ground } = (e.target as HTMLElement).dataset;
+      bar.dataset.tone = tone;
+      if (ground) bar.style.setProperty('--ground', `var(--${ground})`); else bar.style.removeProperty('--ground');
+    }
+  }, { rootMargin: '-36px 0px -100% 0px' });
+  document.querySelectorAll('[data-tone]:not([data-nav])').forEach((s) => tone.observe(s));
+
+  // Mark the section being read.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a[href^="#"]:not(.mark)')];
+  const here = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const a = links.find((l) => l.hash === '#' + e.target.id);
+      if (e.isIntersecting) a?.setAttribute('aria-current', 'true');
+      else a?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) here.observe(t); });
+
+  function setMenu(open: boolean) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) { bar.dataset.was = bar.dataset.tone ?? ''; bar.dataset.tone = 'paper'; }
+    else bar.dataset.tone = bar.dataset.was ?? '';
+    solid();
+  }
+  toggle.addEventListener('click', () => setMenu(menu.hidden));
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); toggle.focus(); } });
+</script>

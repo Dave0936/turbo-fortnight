@@ -1,0 +1,151 @@
+---
+import Photo from './Photo.astro';
+import { Image } from 'astro:assets';
+import pavilion from '../assets/watermarked_img_10222494839514447307.jpg';
+import roofline from '../assets/hero-roofline.png';
+import fascia from '../assets/watermarked_img_16695033509752193212.jpg';
+import { figures } from '../content';
+---
+<section class="hero" id="sc-9" data-progress="pin" data-hero>
+  <div class="pin">
+    <div class="pavilion" data-tone="paper">
+      <!-- The stage keeps the photograph's own coordinates, so the marque can stand behind the car. -->
+      <div class="stage">
+        <Photo src={pavilion} eager sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+          alt="The SC-9 in graphite, three-quarter front view, parked under a cast concrete pavilion above a misty coastline." />
+        <h1><span class="marque">AETHERIS</span> <span class="sr">SC-9</span></h1>
+        <Image class="roofline" src={roofline} alt="" widths={[768]} sizes="58vw" format="webp" quality={88} loading="eager" />
+      </div>
+      <div class="intro">
+        <p class="model" aria-hidden="true">SC-9</p>
+        <p class="line">The aerodynamic apex of atmospheric performance.</p>
+        <div class="actions">
+          <a class="action solid" href="#aerodynamics">Explore aerodynamics</a>
+          <a class="action" href="#commission">Request commission</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="fascia" data-tone="ink" data-ground="concrete">
+      <div class="figures">
+        <p>A V12 hybrid hyper-GT with active aerodynamics and a carbon-fiber monocoque. Twenty-four will be built.</p>
+        <dl>
+          {figures.map((f) => (
+            <div><dt>{f.term}</dt><dd>{f.value}<small> {f.unit}</small></dd></div>
+          ))}
+        </dl>
+      </div>
+      <figure class="frame" style="--ratio:3/4;--tone:#a19f9b">
+        <Photo src={fascia} sizes="(max-width: 860px) 100vw, 56vw" position="60% 62%"
+          alt="Front fascia close up: a blade-shaped running lamp above a deep carbon-fiber splitter and ducted intakes." />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { height: 230svh; color: var(--paper); }
+  .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--floor); }
+
+  .pavilion { position: absolute; inset: 0; overflow: hidden; }
+  /* Shade under the roof, so the navigation reads over the clerestory glass. */
+  .pavilion { isolation: isolate; }
+  .pavilion::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 200px; background: linear-gradient(rgb(26 30 33 / .82) 24%, rgb(26 30 33 / 0)); pointer-events: none; }
+  .stage {
+    --w: max(100vw, 177.78svh, 996px);
+    position: absolute; top: 50%; left: 50%;
+    width: var(--w); aspect-ratio: 1344 / 756;
+    container-type: inline-size;
+    transform-origin: 46% 62%;
+    transform: translate(-50%, -50%) scale(calc(1 + var(--p, 0) * .22));
+  }
+  .stage :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage :global(.roofline) { left: 25%; top: 42.857%; width: 57.143%; height: 21.429%; inset-block-end: auto; inset-inline-end: auto; }
+
+  /* Right edge follows the visible part of the stage, so the word never clips. */
+  h1 { position: absolute; right: max(6.4%, 50% - 50vw + var(--gutter)); top: 34.1%; margin: 0; line-height: 1; }
+  .marque {
+    display: block; white-space: nowrap; color: #15181a;
+    font: 540 min(9.3cqw, (100vw - 2 * var(--gutter)) / 7.2)/1 var(--display); font-stretch: 150%; letter-spacing: -0.035em;
+    animation: open 1.6s var(--settle) .1s backwards;
+  }
+  @keyframes open { from { font-stretch: 50%; letter-spacing: .02em; opacity: 0; } 30% { opacity: 1; } }
+
+  .intro {
+    position: absolute; inset: auto 0 0; padding: 96px var(--gutter) clamp(24px, 4.4vh, 44px);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: clamp(24px, 3vw, 48px);
+    background: linear-gradient(to top, rgb(34 37 39 / .78), rgb(34 37 39 / 0));
+  }
+  .model { font: 540 clamp(3.5rem, 7.2vw, 7rem)/.76 var(--display); font-stretch: 150%; letter-spacing: -0.04em; white-space: nowrap; }
+  .line { font-size: clamp(1.25rem, 1.05rem + .7vw, 1.625rem); line-height: 1.25; max-width: 15em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .solid { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+  .solid:hover { background: transparent; color: var(--paper); border-color: var(--paper); }
+
+  /* Second state: a shutter cut at the angle of the running lamp. */
+  .fascia {
+    --q: clamp(0, (var(--p, 0) - .22) / .5, 1);
+    position: absolute; inset: 0; background: var(--concrete); color: var(--ink);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    clip-path: polygon(calc(124% - var(--q) * 148%) 0, 100% 0, 100% 100%, calc(100% - var(--q) * 124%) 100%);
+  }
+  .fascia .frame { aspect-ratio: auto; height: 100%; }
+  .figures { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 104px var(--gutter) clamp(28px, 5vh, 48px); }
+  .figures p { font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); line-height: 1.35; max-width: 19em; }
+  .figures dl > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: clamp(10px, 1.7vh, 18px) 0; border-top: 1px solid rgb(23 25 27 / .35);
+  }
+  .figures dd { font: 460 clamp(2.5rem, 4.6vw, 4.25rem)/.95 var(--display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .figures small { font-size: 1.125rem; letter-spacing: 0; }
+
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    .fascia .frame :global(img) { transform: scale(calc(1.14 - var(--q) * .14)); }
+  }
+
+  @media (min-width: 861px) and (max-width: 1180px) {
+    .intro { grid-template-columns: 1fr max-content; row-gap: 18px; }
+    .model { grid-column: 1 / -1; font-size: 4.5rem; }
+    .line { max-width: none; }
+  }
+
+  /* Small screens and reduced motion: no pin, the fascia simply follows. */
+  @media (max-width: 860px) {
+    .hero { height: auto; }
+    .pin { position: static; height: auto; overflow: visible; }
+    .pavilion { position: relative; height: 100svh; min-height: 600px; background: var(--floor); }
+    .stage {
+      --w: calc(66svh * 1.7778);
+      top: 0; left: 0; transform: translateX(calc(var(--w) * -.232));
+      mask-image: linear-gradient(to top, transparent, #000 16%);
+    }
+    h1 { right: auto; left: 24.7%; top: 35.6%; }
+    .marque { font-size: calc((100vw - 40px) / 7.35); }
+    .intro { grid-template-columns: 1fr; row-gap: 16px; background: none; padding-bottom: 28px; }
+    .model { font-size: 4rem; }
+    .actions .action { flex: 1 1 100%; }
+    .fascia { position: static; clip-path: none; display: block; }
+    .fascia .frame { aspect-ratio: var(--ratio); }
+    .figures { padding: 64px var(--gutter) 40px; }
+  }
+  @media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+    .hero { height: auto; }
+    .pin { position: static; height: auto; }
+    .pavilion, .fascia { position: relative; height: 100svh; min-height: 560px; clip-path: none; }
+    .stage { transform: translate(-50%, -50%); }
+  }
+</style>
+
+<script>
+  import { onProgress } from '../scripts/progress';
+  // While pinned, both states share the top of the screen: report the visible one.
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const bar = document.querySelector<HTMLElement>('[data-nav]')!;
+  const pinned = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)');
+  onProgress(hero, (p) => {
+    if (!pinned.matches || hero.getBoundingClientRect().bottom <= 36) return;
+    const wiped = p > 0.62;
+    bar.dataset.tone = wiped ? 'ink' : 'paper';
+    if (wiped) bar.style.setProperty('--ground', 'var(--concrete)'); else bar.style.removeProperty('--ground');
+  });
+</script>

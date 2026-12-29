@@ -1,0 +1,18 @@
+{
+  "name": "aetheris-sc9",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "dossier": "node scripts/make-dossier.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/stix-two-text": "^6.0.1",
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Aero from '../components/Aero.astro';
+import Kinetic from '../components/Kinetic.astro';
+import Structure from '../components/Structure.astro';
+import Cockpit from '../components/Cockpit.astro';
+import Commission from '../components/Commission.astro';
+import display from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+
+const description = 'The Aetheris SC-9 is a 1,250 hp V12 hybrid hyper-GT with active aerodynamics and a carbon-fiber monocoque, limited to 24 cars.';
+const base = process.env.PREVIEW === '1' ? '.' : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9</title>
+    {process.env.PREVIEW === '1' && <meta name="claude:search" content="Landing page for the Aetheris SC-9, a fictional V12 hybrid hypercar limited to 24 cars. Scroll through full-width photography, drag an airspeed slider to change the streamlines and downforce, and run a live launch on the instrument cluster. Light concrete tones moving to dusk blue. Car website, supercar product page." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="Aetheris SC-9" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#2e3134" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="preload" href={display.replace(/^\/(?=assets)/, `${base}/`)} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#aerodynamics">Skip to content</a>
+    <Nav />
+    <main>
+      <Hero />
+      <Aero />
+      <Kinetic />
+      <Structure />
+      <Cockpit />
+    </main>
+    <Commission />
+    <script>
+      import { startProgress } from '../scripts/progress';
+      startProgress();
+    </script>
+  </body>
+</html>

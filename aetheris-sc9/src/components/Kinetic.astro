@@ -1,0 +1,69 @@
+---
+import Photo from './Photo.astro';
+import track from '../assets/watermarked_img_8947335265740509425.jpg';
+import wheel from '../assets/watermarked_img_12727385955935126239.jpg';
+import { headings } from '../content';
+---
+<section class="kinetic" id="dynamics" aria-labelledby="kin-h">
+  <div class="pan" data-progress="pass" data-tone="ink" data-ground="asphalt">
+    <Photo src={track} sizes="(max-width: 860px) 230vw, 122vw"
+      alt="The SC-9 sliding through a coastal bend at low sun, tire smoke trailing from the rear wheels." />
+    <h2 id="kin-h">{headings.kinetic}</h2>
+    <p class="on-dark">Torque-vectoring all-wheel drive reads the corner continuously and adapts to every apex in real time.</p>
+  </div>
+
+  <div class="brakes" data-tone="ink" data-ground="asphalt">
+    <div class="copy">
+      <h3>Carbon-ceramic brakes</h3>
+      <p>Six-piston monobloc calipers clamp the front rotors, behind forged carbon-magnesium wheels held on by a single center lock.</p>
+    </div>
+    <figure class="frame" style="--ratio:3/4;--tone:#7d776f" data-measure>
+      <Photo src={wheel} sizes="(max-width: 860px) 100vw, 58vw"
+        alt="Front wheel close up: Y-spoke carbon wheel with center lock, drilled carbon-ceramic rotor and a bronze Aetheris caliper." />
+    </figure>
+    <!-- Drawn to the rotor's own edges in the photograph -->
+    <p class="gauge"><span>410 mm</span><small>front rotor diameter</small></p>
+  </div>
+</section>
+
+<style>
+  .kinetic { background: var(--asphalt); }
+  .pan { position: relative; height: 112svh; min-height: 620px; overflow: hidden; background: #6a5f55; }
+  .pan :global(img) {
+    position: absolute; top: 0; left: 0; height: 100%; width: max(122vw, 199svh); max-width: none; object-fit: cover;
+    transform: translateX(calc((max(122vw, 199svh) - 100vw) * -1 * (.12 + var(--p, .5) * .76)));
+  }
+  .pan h2 { position: absolute; left: var(--gutter); top: clamp(96px, 13svh, 136px); max-width: 8.4em; }
+  .pan p { position: absolute; right: var(--gutter); bottom: clamp(32px, 6svh, 64px); max-width: 21em; font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); line-height: 1.35; }
+
+  .brakes { position: relative; display: grid; grid-template-columns: 5fr 7fr; }
+  .copy { padding: clamp(80px, 11vw, 168px) var(--gutter) 0; }
+  .copy p { margin-top: 16px; max-width: 24em; }
+  .brakes .frame { grid-column: 2; }
+
+  /* The rotor runs from 27.1% to 74.6% of the frame's height. */
+  .gauge {
+    position: absolute; right: calc(100% * 7 / 12); width: 25%;
+    --fh: calc(100vw * 7 / 12 * 4 / 3); top: calc(var(--fh) * .271); height: calc(var(--fh) * .475);
+    max-width: none; display: flex; flex-direction: column; justify-content: flex-end; padding-right: 40px; text-align: right;
+    font-family: var(--display);
+  }
+  .gauge span { font-size: clamp(3rem, 6.2vw, 6rem); line-height: .9; font-weight: 440; letter-spacing: -0.04em; white-space: nowrap; }
+  .gauge small { font-size: 1rem; margin-top: 12px; }
+  .gauge::before { content: ''; position: absolute; right: 16px; top: 0; bottom: 0; width: 9px; border: solid var(--ink); border-width: 1px 0; background: linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat; }
+  .brakes .frame::before, .brakes .frame::after { content: ''; position: absolute; z-index: 1; left: 0; height: 1px; width: 46%; background: linear-gradient(90deg, var(--paper) 40%, transparent); }
+  .brakes .frame::before { top: 27.1%; }
+  .brakes .frame::after { top: 74.6%; }
+
+  @media (max-width: 860px) {
+    .pan { height: 92svh; }
+    .pan :global(img) { width: calc(92svh * 1.7778); transform: translateX(calc((92svh * 1.7778 - 100vw) * -1 * (.36 + var(--p, .5) * .3))); }
+    .pan h2 { top: 72px; }
+    .pan p { right: var(--gutter); left: var(--gutter); }
+    .brakes { display: flex; flex-direction: column; }
+    .copy { padding: 72px var(--gutter) 0; }
+    .gauge { position: relative; right: auto; top: auto; width: auto; height: auto; order: 1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 16px; padding: 28px var(--gutter) 24px; text-align: left; }
+    .gauge::before { display: none; }
+    .brakes .frame { order: 2; }
+  }
+</style>
