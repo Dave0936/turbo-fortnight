@@ -1,0 +1,52 @@
+/* The sheet is drawn in units: 100u is its full height. Every block sits at --x / --y with width --w.
+   Flat (reduced motion, no script, short windows): each spread is a poster as wide as the window.
+   Folded (html.fold): strip.js cuts the spreads at --folds and stands the panels up. */
+@media (min-width: 1001px) {
+  .stage { container-type: inline-size }
+  .spread { --u: calc(100cqw / var(--sw)); position: relative; height: calc(100 * var(--u)); overflow: clip; background: var(--paper) }
+  .spread + .spread, section + section { border-top: 2px solid var(--pink) }
+  .it { position: absolute; left: calc((var(--x) - var(--o, 0)) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)) }
+  .fig, .bg, .poster, .pleats { height: calc(var(--h) * var(--u)) }
+  .bar { position: sticky; top: 0; z-index: 20; padding: 0 1.6rem; background: var(--pink) }
+  .it.poster { font-size: calc(var(--fs) * var(--u)); line-height: 1; pointer-events: none }
+  .poster span { position: absolute; left: calc(var(--lx) * var(--u)); top: calc(var(--ly) * var(--u)); white-space: nowrap }
+  .to-order { margin-left: auto }
+  /* Flat, the back cover fills the space beside the coupon. */
+  html:not(.fold) footer .spread { width: calc(100% * 62 / 186); margin: calc(-100 * var(--u)) 0 0 auto }
+}
+.track { display: none }
+.floor, .tags { display: none }
+
+html.fold { --H: calc(100vh - 128px); --u: calc(var(--H) / 100); --top: 30px }
+html.fold .track { display: block }
+html.fold .stage { container-type: normal; position: fixed; inset: 0; overflow: clip; perspective: calc(var(--H) * 2.4); perspective-origin: 50% 24%; cursor: grab; touch-action: pan-y }
+html.fold.pull, html.fold.pull * { cursor: grabbing !important; user-select: none }
+html.fold .strip, html.fold main, html.fold section, html.fold footer, html.fold .spread { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; background: none; border: 0; transform-style: preserve-3d }
+html.fold .strip { top: var(--top); outline: 0 }
+html.fold .spread { --u: calc(var(--H) / 100) }
+html.fold .pn { position: absolute; left: 0; top: 0; width: calc(var(--pw) * var(--u)); height: calc(100 * var(--u)); overflow: clip; background: var(--paper); transform-origin: 0 0; backface-visibility: hidden; will-change: transform }
+html.fold .sh { position: absolute; inset: 0; pointer-events: none; background: #4a0626; opacity: 0; will-change: opacity }
+html.fold .sh.lit { background: #fff }
+html.fold .pn::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .13), rgb(255 255 255 / .16) 2px, transparent 9px, transparent calc(100% - 16px), rgb(0 0 0 / .1)) }
+html.fold .edge { position: absolute; inset: 0 0 auto; height: calc(3.6 * var(--u)); overflow: clip; white-space: nowrap; font-size: 14px; line-height: calc(3.4 * var(--u)); font-style: italic; pointer-events: none; background: var(--paper) }
+html.fold .edge span { display: inline-block }
+html.fold .dark .edge { background: var(--ink); color: #fff } html.fold .pink .edge { background: var(--pink) }
+html.fold .floor { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+html.fold .floor path { fill: #cf1c66 }
+html.fold .bar { position: fixed; inset: auto 0 0; z-index: 20; background: none; padding: 0 3.5vw 10px; font-size: clamp(1.125rem, 1.25vw, 1.6rem) }
+html.fold .fold-btn { display: inline-flex !important }
+html.fold body { overflow-y: scroll }
+
+/* Folded up: the archive index */
+html.fold .tags { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; font-weight: 700; font-size: 1.35rem }
+html.fold.shut .tags { opacity: 1 }
+html.fold .tags span { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 100% }
+html.fold.shut .pn { cursor: pointer }
+html.fold.shut .pn > * { pointer-events: none }
+
+/* Pleats */
+html.fold .slice { position: absolute; top: 0; left: calc(var(--sx) * var(--u) * -1); width: calc(var(--sw2) * var(--u)); height: calc(100 * var(--u)) }
+html.fold .slice img { width: 100%; height: 100%; object-position: 50% 40% }
+html.fold .slice.pl-b img { object-position: 50% 42% }
+html.fold .slice b { display: block; position: absolute; left: 0; right: 0; bottom: calc(1.5 * var(--u)); text-align: center; color: #fff; font-size: calc(.255 * var(--sw2) * var(--u)); line-height: 1; white-space: nowrap }
+html.fold .slice.pl-b b { font-size: calc(.345 * var(--sw2) * var(--u)); color: var(--pink); font-family: 'Redaction 70', var(--serif) }

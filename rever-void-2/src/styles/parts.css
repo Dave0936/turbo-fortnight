@@ -1,0 +1,114 @@
+.bg.ink, .pn.ink { background: var(--ink) } .bg.pk { background: var(--pink) }
+.on-ink { color: #fff }
+@media (min-width: 1001px) {
+  .it { font-size: max(15px, calc(2.35 * var(--u))); line-height: 1.32 }
+  .it p + p, .it p + ul, .it ul + p { margin-top: .75em }
+  .big { font-size: max(17px, calc(3.5 * var(--u))); line-height: 1.16 }
+  .h-xl { font-size: calc(11.4 * var(--u)); line-height: .95; margin-bottom: .22em }
+  .h-l { font-size: calc(7.2 * var(--u)); line-height: .95; margin-bottom: .3em }
+  .h-m { font-size: calc(5.2 * var(--u)); line-height: 1; margin-bottom: .5em; text-wrap: balance }
+  .fig { overflow: clip }
+  .sign { font-size: calc(6.5 * var(--u)); line-height: 1; margin-bottom: .3em; white-space: nowrap; font-weight: 700 }
+  .dispatch .it:not(.poster) { font-size: max(15px, calc(2.6 * var(--u))) }
+  .it[data-form] { font-size: max(16px, calc(2.75 * var(--u))) }
+  [data-form] .h-l { font-size: calc(7.3 * var(--u)); white-space: nowrap }
+  [data-form] fieldset, [data-form] .field { margin-top: .75em }
+  [data-form] .field input, [data-form] .field select { min-height: max(42px, calc(7.4 * var(--u))) }
+  [data-form] .seg span { min-height: max(38px, calc(5.8 * var(--u))) }
+  [data-form] .ticks label { min-height: max(34px, calc(5.8 * var(--u))) }
+  [data-form] [type=submit] { margin-top: .9em; min-height: 42px }
+  .it.tracks button { min-height: max(38px, calc(5.6 * var(--u))) }
+  .perf { height: calc(var(--h) * var(--u)); border: 3px dashed var(--ink) }
+
+  h1 { font-size: calc(13.2 * var(--u)); line-height: .92; margin: 0 0 .22em -.03em }
+  h1 span { display: block; white-space: nowrap }
+  .meta { font-style: italic }
+  .cover-text { display: flex; flex-direction: column; height: calc(86 * var(--u)) }
+  .cover-text .big { margin-top: auto }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .7em; font-weight: 700 }
+  .cover-text .acts { margin-top: 1.1em }
+  .pleats { display: flex }
+  .pl-a { flex: 100 } .pl-b { flex: 50 }
+  .pleats figure { position: relative; overflow: clip }
+  .pleats img { object-position: 50% 50% } .pl-b img { object-position: 50% 0; scale: 1.32; transform-origin: 50% 32% }
+  .pleats b { display: none }
+
+  .lab-lead { line-height: 1.12 }
+  .slip { background: var(--paper); padding: calc(1.6 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) }
+  .slip h3 { font-size: calc(4.9 * var(--u)); line-height: 1.05 }
+  .loose { transform: rotate(-3.2deg); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), calc(1.2 * var(--u)) calc(1.4 * var(--u)) 0 var(--pink-d) }
+  .staple { height: calc(5 * var(--u)); background: linear-gradient(90deg, #8d8b90, #e8e8ec 40%, #77757a); box-shadow: 1px 1px 0 rgb(0 0 0 / .5) }
+  .drop { font-size: calc(15 * var(--u)) !important; font-style: italic; line-height: 1 !important }
+  .cuts { display: grid; grid-template-columns: 1fr 1fr; gap: 1em calc(2 * var(--u)); line-height: 1.15 }
+  .cuts figure { height: calc(19 * var(--u)); margin-bottom: .35em }
+  .cuts.tall { grid-template-columns: 1fr; gap: .8em }
+  .cuts.tall figure { height: calc(21 * var(--u)) }
+}
+/* A crop shows one real detail of the photo: centre --cx/--cy in percent, --cz times enlarged. */
+.crop { position: relative; overflow: clip }
+.crop img { position: absolute; left: 50%; top: 50%; width: calc(100% * var(--cz)); height: auto; max-width: none; transform: translate(calc(var(--cx) * -1%), calc(var(--cy) * -1%)) }
+
+.wave { position: relative; height: calc(24 * var(--u, 6px)); cursor: ew-resize; touch-action: pan-y }
+.wave canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.ctl { display: flex; align-items: center; gap: 1.2em; margin-top: 1em }
+.play { min-width: 5.6em; justify-content: center }
+.mute { min-height: 46px; min-width: 5em; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: .16em; text-align: left }
+.mute[aria-pressed=true] { text-decoration-line: line-through }
+.time { margin-left: auto; font-variant-numeric: tabular-nums }
+.tracks li { border-top: 1px solid #6d6a6c }
+.tracks li:last-child { border-bottom: 1px solid #6d6a6c }
+.tracks button { display: flex; justify-content: space-between; align-items: baseline; width: 100%; min-height: 46px; padding: .3em 0; border: 0; background: none; font-weight: 700; font-size: 1.4em; line-height: 1.1; text-align: left }
+.tracks button:hover, .tracks [aria-current] { color: var(--pink) }
+.tracks p { margin-top: 1em }
+
+table { width: 100%; border-collapse: collapse; margin-top: 1em }
+div > table:first-child { margin-top: 0 }
+caption { text-align: left; font-size: 1.35em; padding-bottom: .2em }
+th, td { padding: .32em .8em .38em 0; border-top: 1px solid var(--ink); text-align: left; vertical-align: baseline; font-weight: 400 }
+tbody th { font-weight: 700 }
+td:last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums }
+
+/* Coupon */
+fieldset, .field { margin-top: 1em }
+legend, .field label { display: block; margin-bottom: .3em }
+.ticks label { display: flex; gap: .7em; align-items: center; min-height: 44px; border-top: 1px solid var(--ink); font-weight: 400; line-height: 1.15; cursor: pointer }
+.ticks input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--ink); background: #fff; cursor: pointer }
+.ticks input:checked { background: linear-gradient(to top right, transparent 44%, var(--ink) 45% 55%, transparent 56%), linear-gradient(to top left, transparent 44%, var(--ink) 45% 55%, transparent 56%), #fff }
+.seg { display: block }
+.seg label { display: inline-block; margin-right: -2px }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.seg span { display: flex; align-items: center; min-height: 46px; padding: 0 .8em .1em; border: 2px solid var(--ink); cursor: pointer; font-weight: 700 }
+.seg input:checked + span { background: var(--ink); color: #fff }
+.seg input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; position: relative; z-index: 1 }
+.field input, .field select, .field textarea { display: block; width: 100%; min-height: 48px; padding: .35em .5em; border: 2px solid var(--ink); background: #fff; font-size: max(16px, 1em) }
+.field textarea { resize: none }
+.field [aria-invalid=true] { border-width: 4px }
+.err { font-weight: 700; margin-top: .3em; padding: .15em .5em .25em; background: #fff }
+[type=submit] { margin-top: 1.2em }
+.docket pre { font: 400 1.15em/1.35 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; padding: 1em 1.1em 1.2em }
+.docket p { margin-top: 1em }
+.docket:focus { outline: 0 }
+
+.back h2 { font-size: 1.35em; margin: .7em 0 .1em }
+.back li { border-top: 1px solid var(--ink) }
+.back li a { display: flex; align-items: center; min-height: max(24px, calc(5.2 * var(--u, 0px))); text-decoration: none; font-weight: 700 }
+.back li a:hover { text-decoration: underline }
+.back .txt { margin-right: 1.4em }
+.credit { font-size: max(14px, .85em); line-height: 1.35 }
+
+.sign { font-weight: 700 }
+[tabindex='-1']:focus { outline: 0 }
+
+@media (min-width: 1001px) and (pointer: coarse) { [data-form] .seg span, [data-form] .ticks label, .tracks button { min-height: 44px } }
+
+@media (min-width: 1001px) {
+  html:not(.fold) .cuts figure { height: calc(16.6 * var(--u)) }
+  html:not(.fold) .cuts.tall figure { height: calc(18 * var(--u)) }
+}
+@media (min-width: 1001px) and (pointer: coarse) { html:not(.fold) .tracks p { display: none } }
+#docket-status { text-wrap: pretty }
+.time { white-space: nowrap }
+@media (min-width: 1001px) {
+  html:not(.fold) :is(section, .spread, .it) { scroll-margin-top: 50px }
+  html:not(.fold) .cuts ~ .btn { white-space: nowrap; padding-inline: .7em }
+}

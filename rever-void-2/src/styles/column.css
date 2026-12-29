@@ -1,0 +1,64 @@
+@media (max-width: 1000px) {
+  :root { --pad: 5vw }
+  .bar { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; justify-content: space-between; padding: 0 var(--pad); background: var(--pink); line-height: 1 }
+  .bar .mark, .to-order { min-height: 50px }
+  .bar nav { order: 3; width: 100%; gap: 0; justify-content: space-between; border-top: 2px solid var(--ink) }
+  .bar nav a { min-width: 48px }
+  .only-wide { display: none }
+  section, .fig, .spread > [id] { scroll-margin-top: 98px }
+
+  .it { position: relative; padding: 9vw var(--pad); background: var(--paper) }
+  .it p + p, .it p + ul, .it ul + p { margin-top: .8em }
+  .it p { max-width: 34em }
+  .fig { padding: 0; aspect-ratio: var(--ar); overflow: clip }
+  .big { font-size: clamp(1.3rem, 5.6vw, 2rem); line-height: 1.16 }
+  .h-xl { font-size: 17vw } .h-l { font-size: clamp(2.5rem, 12.5vw, 6rem) } .h-m { font-size: clamp(2rem, 9vw, 4rem) }
+  .sign { font-size: 11.4vw; line-height: 1; margin-bottom: .3em; white-space: nowrap }
+  .h-xl, .h-l, .h-m { line-height: .95; margin-bottom: .35em; text-wrap: balance }
+
+  h1 { font-size: 23.6vw; line-height: .9; margin: 0 0 .2em -.03em }
+  h1 span { display: block; white-space: nowrap }
+  .cover-text { padding-top: 6vw }
+  .meta { font-style: italic; margin-bottom: .6em }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .7em; font-weight: 700; margin-top: 1.1em }
+  .acts a { min-height: 46px; display: inline-flex; align-items: center }
+
+  .pleats { padding: 0; display: grid; grid-template-columns: 2fr 1fr; aspect-ratio: 1/1; overflow: clip }
+  .pleats figure { position: relative; overflow: clip }
+  .pleats img { position: absolute; inset: 0 }
+  .pleats b { display: none }
+  .pl-b img { object-position: 50% 0; scale: 1.3; transform-origin: 50% 30% } .face .pl-b img { scale: 1.42; object-position: 50% 0; transform-origin: 50% 34% }
+  .pleats.cut { display: block; background: var(--pink); touch-action: pan-y; aspect-ratio: 1/1.06 }
+  .pleats.cut > figure { position: absolute; inset: 0; opacity: 0 }
+  .face { position: absolute; left: 0; top: 0; height: calc(100% - 2.4vw); overflow: clip; transform-origin: 0 0; will-change: transform }
+  .face figure { position: absolute; top: 0; height: 100% }
+  .face i { position: absolute; inset: 0; background: #4a0626; will-change: opacity }
+  .face b { display: block; position: absolute; left: 0; right: 0; bottom: 2vw; text-align: center; color: #fff; font-size: 25vw; line-height: 1; white-space: nowrap }
+  .face .pl-b b { color: var(--pink); font-family: 'Redaction 70', var(--serif); font-size: 34vw }
+
+  .poster { font-size: 14.2vw; line-height: .98; overflow: clip }
+  .poster span { display: block; white-space: nowrap }
+  #h-lab { font-size: 14vw } #h-lab span:nth-child(2) { margin-left: 13vw } #h-lab span:nth-child(3) { font-size: 1.45em } #h-lab span:nth-child(4) { margin-left: 4vw; font-size: 1.24em }
+  #h-garments { font-size: 11.9vw; background: var(--ink) } #h-dispatch { font-size: 11.4vw } #h-sound { font-size: 11.2vw; padding-bottom: 3vw }
+  .lab-lead { padding-top: 0 }
+  .slip { padding-top: 5vw }
+  .loose { background: var(--pink); padding: 9vw 12vw; aspect-ratio: auto }
+  .loose img { height: auto; rotate: -3deg; box-shadow: 1.6vw 1.9vw 0 var(--pink-d) }
+  .on-pk { background: var(--pink) } .on-ink { background: var(--ink) }
+  .loose + .on-pk { padding-top: 2vw }
+  .cuts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1em 4vw; line-height: 1.2; margin-top: .4em }
+  .cuts figure { aspect-ratio: 1; margin-bottom: .4em }
+  .wave { height: 30vw }
+  .player { padding-top: 4vw } .tracks { padding-top: 0 }
+  .field input, .field select, .field textarea { max-width: 34rem }
+  .c1 { padding-bottom: 0 } .c2 { padding-top: 0 }
+  .c1::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 3px dashed var(--ink) }
+  .back li a { min-height: 46px }
+
+  /* Hanging */
+  .hang .strip { perspective: 1100px }
+  .hang main, .hang section, .hang .spread, .hang footer { transform-style: preserve-3d }
+  .hang .it { transform-origin: 50% 0; backface-visibility: hidden }
+  .hang .it::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #4a0626; opacity: var(--shade, 0) }
+}
+@media (min-width: 560px) and (max-width: 1000px) { body { font-size: 1.25rem } .cuts:not(.tall) { grid-template-columns: repeat(4, 1fr) } .wave { height: 20vw } }
