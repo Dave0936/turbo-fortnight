@@ -1,0 +1,240 @@
+---
+import '../styles/global.css';
+import Print from '../components/Print.astro';
+import pavilion from '../assets/watermarked_img_10222494839514447307.jpg';
+import fascia from '../assets/watermarked_img_16695033509752193212.jpg';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import rear from '../assets/watermarked_img_16022820108864434701.jpg';
+import vent from '../assets/watermarked_img_743438892240379632.jpg';
+import track from '../assets/watermarked_img_8947335265740509425.jpg';
+import wheel from '../assets/watermarked_img_12727385955935126239.jpg';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import cockpit from '../assets/watermarked_img_16781624656676741281.jpg';
+import telemetry from '../assets/watermarked_img_12667661491084140973.jpg';
+import villa from '../assets/watermarked_img_16392397668774515035.jpg';
+import cutFont from '../fonts/commissioner-cut.woff2?url';
+import textFont from '../fonts/commissioner-text.woff2?url';
+import { glyph } from '../scripts/glyph';
+import { rooms } from '../rooms';
+import { aeroPoints, figures, headings, ledger, nav, powertrain, tub } from '../content';
+
+const description = 'The Aetheris SC-9 is a 1,250 hp V12 hybrid hyper-GT with active aerodynamics and a carbon-fiber monocoque, limited to 24 cars.';
+const portable = process.env.PREVIEW === '1', base = portable ? '.' : '';
+const dossier = portable ? 'dossier.html' : '/aetheris-sc9-technical-dossier.pdf';
+const endpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT ?? '';
+const tint = (i: number) => `--wall:${rooms[i].wall};--ink:${rooms[i].ink};--lit:${rooms[i].lit}`;
+---
+<!doctype html>
+<html lang="en" data-room="0">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9</title>
+    {portable && <meta name="claude:search" content="Third design for the Aetheris SC-9, a fictional V12 hybrid hypercar limited to 24 cars. A walk through a pavilion of painted rooms: scroll to move through the doorways, the name is cut through the roof and falls on the wall as sunlight, and each room's light answers a control for airspeed, engine speed or a launch. Car website, supercar product page, 3D gallery." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="Aetheris SC-9" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content={rooms[0].wall} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    {[cutFont, textFont].map((f) => <link rel="preload" href={f.replace(/^\/(?=assets)/, `${base}/`)} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>{ let lost = 0; try { lost = +sessionStorage.lost || 0; } catch {} const c = document.documentElement.classList; c.add('js'); if (lost < 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.WebGL2RenderingContext) { c.add('walk'); addEventListener('load', () => setTimeout(() => { if (!('ready' in document.documentElement.dataset)) c.remove('walk'); }, 5000)); } }</script>
+  </head>
+  <body>
+    <a class="skip" href="#sc-9">Skip to content</a>
+    <header class="bar">
+      <a class="mark" href="#top">Aetheris SC-9</a>
+      <nav aria-label="Main">
+        <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+        <a class="btn" href="#request">Commission</a>
+      </nav>
+    </header>
+    <main>
+      <div class="walk-way" data-walk>
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+
+          <section class="room entrance" id="top" style={tint(0)}>
+            <div class="panel" data-side="c" data-key="top">
+              <h1 data-light="letters"><span data-line>AETHERIS</span> <span data-line>SC-9</span></h1>
+              <p class="line">The aerodynamic apex of atmospheric performance.</p>
+              <div class="acts"><a class="btn" href="#request">Request commission</a><a class="link" href="#aerodynamics">Explore aerodynamics</a></div>
+            </div>
+          </section>
+
+          <section class="room" id="sc-9" style={tint(1)} aria-label="Aetheris SC-9">
+            <div class="panel wide" data-side="l" data-key="sc-9">
+              <i class="sun band" data-light="box"></i>
+              <Print src={pavilion} ratio="16/9" sizes="(max-width: 760px) 100vw, 68vw" eager
+                alt="The SC-9 in bare carbon fiber, parked under a concrete pavilion that opens onto a misty coastline." />
+            </div>
+            <div class="panel split" id="figures" data-side="r" data-key="figures">
+              <Print src={fascia} ratio="3/4" sizes="(max-width: 760px) 100vw, 34vw"
+                alt="Front three-quarter view from above: a pointed nose, slim headlamps and deep carbon-fiber intakes." />
+              <dl class="figures">{figures.map((f) => <div><dt>{f.term}</dt><dd>{f.value} <span>{f.unit}</span></dd></div>)}</dl>
+            </div>
+          </section>
+
+          <section class="room" id="aerodynamics" style={tint(2)} aria-labelledby="aero-h">
+            <div class="panel split" data-side="l" data-key="aerodynamics">
+              <i class="sun slab" data-light="box"></i>
+              <div class="copy">
+                <h2 id="aero-h">{headings.aero.map((l) => <span>{l} </span>)}</h2>
+                <ul class="points">{aeroPoints.map((p) => <li><strong>{p.name}</strong><p>{p.text}</p></li>)}</ul>
+              </div>
+              <Print src={overhead} ratio="3/4" sizes="(max-width: 760px) 100vw, 34vw"
+                alt="The SC-9 from directly overhead on asphalt, showing the hood outlets, narrowing canopy, dorsal intake and rear wing." />
+            </div>
+            <div class="panel wing" id="wing" data-side="r" data-key="wing">
+              <Print src={rear} ratio="4/3" sizes="(max-width: 760px) 100vw, 50vw"
+                alt="Rear view with the active wing raised on twin pylons, two titanium exhausts between the tail lamps and a deep carbon-fiber diffuser below." />
+              <div class="copy">
+                <div class="patch" data-light="blades" data-n="7"></div>
+                <h3>Active rear wing and venturi diffuser</h3>
+                <p>The wing trims its own pitch. Together with the diffuser it presses the car into the road with 820 kg at 250 km/h.</p>
+                <form data-speed onsubmit="return false">
+                  <label for="airspeed">Airspeed</label>
+                  <input id="airspeed" type="range" min="0" max="250" step="1" value="250" />
+                  <output for="airspeed"><span><b data-v>250</b> km/h</span><span><b data-n>820</b> kg downforce</span></output>
+                </form>
+              </div>
+            </div>
+            <div class="panel split narrow" id="vent" data-side="r" data-key="vent">
+              <Print src={vent} ratio="3/4" sizes="(max-width: 760px) 100vw, 34vw"
+                alt="Side vent behind the front wheel: stacked carbon-fiber blades and a metal plate engraved Aetheris SC-9." />
+              <div class="copy"><h3>Side vents</h3>
+                <p>Functional carbon-fiber blades manage the boundary layer and shed the high pressure that builds inside the wheel wells.</p></div>
+            </div>
+          </section>
+
+          <section class="room" id="dynamics" style={tint(3)} aria-labelledby="kin-h">
+            <div class="panel stack" data-side="l" data-key="dynamics">
+              <i class="sun lane" data-light="run"></i>
+              <h2 id="kin-h">{headings.kinetic}</h2>
+              <Print src={track} ratio="16/9" sizes="(max-width: 760px) 100vw, 54vw"
+                alt="The SC-9 sliding through a coastal bend at low sun, tire smoke trailing from the rear wheels." />
+              <div class="copy">
+                <p>Torque-vectoring all-wheel drive reads the corner continuously and adapts to every apex in real time.</p>
+                <p class="read" aria-hidden="true"><b data-t>2.1</b> s <b class="k" data-k>100</b> km/h</p>
+                <p class="note">The bar of sunlight crosses this wall in 2.1 seconds, the time the car takes to reach 100 km/h.</p>
+                <button class="btn" type="button" data-again>Run it again</button>
+              </div>
+            </div>
+            <div class="panel split" id="brakes" data-side="r" data-key="brakes">
+              <i class="sun rotor" data-light="disc"></i>
+              <Print src={wheel} ratio="3/4" sizes="(max-width: 760px) 100vw, 34vw"
+                alt="Front wheel close up: Y-spoke carbon wheel with center lock, drilled carbon-ceramic rotor and a bronze Aetheris caliper." />
+              <div class="copy">
+                <p class="big">410 <span>mm front rotor diameter</span></p>
+                <h3>Carbon-ceramic brakes</h3>
+                <p>Six-piston monobloc calipers clamp the front rotors, behind forged carbon-magnesium wheels held on by a single center lock.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="room" id="monocoque" style={tint(4)} aria-labelledby="str-h">
+            <div class="panel split" data-side="l" data-key="monocoque">
+              <i class="sun window" data-light="panes"></i>
+              <div class="copy">
+                <h2 id="str-h">{headings.structure}</h2>
+                <h3>Carbon monocoque</h3>
+                <p>The wheel loads travel up pushrods to springs and dampers mounted inside the nose, a geometry derived from Formula 1.</p>
+                <dl class="spec">{tub.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              </div>
+              <Print src={tubPhoto} ratio="4/3" sizes="(max-width: 760px) 100vw, 46vw"
+                alt="Bare carbon-fiber tub in a white studio, front suspension exposed: pushrods, inboard springs and dampers, and vented brake discs." />
+            </div>
+            <div class="panel engine" id="v12" data-side="r" data-key="v12">
+              <Print src={engine} ratio="4/3" sizes="(max-width: 760px) 100vw, 44vw"
+                alt="Engine bay with twin carbon-fiber intake plenums marked Aetheris V12, gold foil on the bulkhead, inboard rear dampers and heat-colored titanium exhausts." />
+              <div class="copy">
+                <div class="patch" data-light="discs"></div>
+                <h3>Mid-mounted V12 hybrid</h3>
+                <p>The V12 breathes without turbochargers. Two electric motors on the front axle fill in beneath it.</p>
+                <p class="rev"><button class="btn" type="button" data-throttle>Hold to rev</button> <span><b data-rpm>11,500</b> rpm</span></p>
+                <dl class="spec">{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              </div>
+            </div>
+          </section>
+
+          <section class="room" id="cockpit" style={tint(5)} aria-labelledby="cab-h">
+            <div class="panel stack" data-side="l" data-key="cockpit">
+              <i class="sun visor" data-light="box"></i>
+              <h2 id="cab-h">{headings.cockpit}</h2>
+              <Print src={cockpit} ratio="16/9" sizes="(max-width: 760px) 100vw, 54vw"
+                alt="Driver's view of the cockpit: rectangular carbon yoke with a built-in display and dials, instrument binnacle, and a race track through the wraparound screen." />
+              <div class="copy"><p>The carbon yoke carries its own rotary dials, so every setting is a thumb away. The canopy wraps forward like a fighter's and leaves the road in full view.</p></div>
+            </div>
+            <div class="panel split" id="telemetry" data-side="r" data-key="telemetry">
+              <Print src={telemetry} ratio="3/4" sizes="(max-width: 760px) 100vw, 36vw" class="screen" alt="Center display above three knurled dials set in forged carbon fiber.">
+                <div class="zoom" data-zoom><i class="patch-dot" aria-hidden="true"></i>
+                  <div class="glass" data-glass>
+                    <svg viewBox="0 0 1200 560" role="img" aria-label="Display reading 342 km/h at 11,500 rpm in seventh gear, active aero level 3.">
+                      {[0, 1, 2].map((i) => <path class="digit" data-digit transform={`translate(${52 + i * 212} 46)`} d={glyph('342'[i], 190, 330, 46)} />)}
+                      {Array.from({ length: 12 }, (_, i) => <rect class="on" data-rev x={724 + i * 36} y={286 - i * 22} width="26" height={90 + i * 22} />)}
+                      <text x="52" y="492">km/h</text><text x="284" y="492" data-rpm-live>11,500 rpm</text>
+                      <text x="724" y="446">Gear <tspan data-gear>7</tspan></text><text x="724" y="516"><tspan data-g>0.1</tspan> g</text>
+                      <text x="904" y="446">Aero <tspan data-level>3</tspan></text>
+                    </svg>
+                  </div>
+                </div>
+              </Print>
+              <div class="copy">
+                <h3>Telemetry</h3>
+                <p>Engine speed, road speed, g-force and active aero level share one screen. Run a launch and the cluster climbs from standstill to 342 km/h in real time.</p>
+                <button class="btn" type="button" data-launch>Run the launch</button>
+                <p class="split-time" data-split aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="room" id="commission" style={tint(6)} aria-labelledby="com-h">
+            <div class="panel wide" data-side="c" data-key="commission">
+              <Print src={villa} ratio="16/9" sizes="(max-width: 760px) 100vw, 70vw"
+                alt="The SC-9 from behind at dusk, tail lamps lit, parked beside a pool in front of a concrete house above the sea." />
+            </div>
+            <div class="panel ask" id="request" data-side="r" data-key="request">
+              <div class="copy">
+                <h2 id="com-h">{headings.commission}</h2>
+                <p>Each car is tailored to individual specification through Aetheris Bespoke. Delivery commences in Q3.</p>
+                <a class="link" href={dossier} download={portable ? undefined : ''}>{portable ? 'Open technical dossier' : 'Download technical dossier'}</a>
+              </div>
+              <form novalidate data-form data-endpoint={endpoint} aria-labelledby="form-h">
+                <h3 id="form-h">Request a private viewing</h3>
+                <div><label for="enq-name">Name</label>
+                  <input id="enq-name" name="name" autocomplete="name" required data-msg="Enter your name." /><p class="err" id="enq-name-e"></p></div>
+                <div><label for="enq-email">Email</label>
+                  <input id="enq-email" name="email" type="email" autocomplete="email" required data-msg="Enter an email address we can reply to." /><p class="err" id="enq-email-e"></p></div>
+                <fieldset><legend>Where would you like to see the car?</legend>
+                  <label><input type="radio" id="enq-geneva" name="atelier" value="Geneva" checked /><span>Geneva</span></label>
+                  <label><input type="radio" id="enq-modena" name="atelier" value="Modena" /><span>Modena</span></label>
+                </fieldset>
+                <div><label for="enq-note">Anything we should prepare (optional)</label><textarea id="enq-note" name="note" rows="2"></textarea></div>
+                <button class="btn" type="submit">Send request</button>
+                <p class="status" role="status"></p>
+              </form>
+            </div>
+          </section>
+
+          <nav class="plan" aria-label="Floor plan">
+            <svg viewBox="0 0 182 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              {rooms.map((r, i) => <><rect x={i * 26 + 1} y={i ? 2 : 7} width="24" height={i ? 36 : 26} fill={r.wall} />{i < 6 && <rect x={i * 26 + 25} y="16" width="2" height="8" fill={r.wall} />}</>)}
+              <g data-dot transform="translate(8 20)"><path d="M0 0h0.01" /><path d="M0 0h0.01" /></g>
+            </svg>
+            <ol>{rooms.map((r) => <li><a href={r.href}><span>{r.name}</span></a></li>)}</ol>
+          </nav>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <dl class="ledger" aria-label="Technical specifications">{ledger.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="foot">
+        <p>Aetheris Automotive<br />Bespoke atelier, Geneva and Modena</p>
+        <ul><li>Legal</li><li>Carbon-neutral manufacturing certification</li><li>Configuration portal</li><li>Press colophon</li></ul>
+        <a class="link" href="#top">Back to the entrance</a>
+      </div>
+    </footer>
+    <script>import '../scripts/main';</script>
+  </body>
+</html>
