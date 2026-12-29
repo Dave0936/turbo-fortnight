@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import '../styles/global.css';
+import pavilion from '../assets/watermarked_img_10222494839514447307.jpg';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import { rosette } from '../rosette';
+import { figures, tub, powertrain } from '../content';
+const chassis = [...tub, ['Front brakes', '410 mm carbon-ceramic, six-piston'], ['Wheels', 'Forged carbon-magnesium, center lock'], ['Drive', 'Torque-vectoring all-wheel drive']];
+const body = [['Rear wing', 'Active, automatic pitch'], ['Diffuser', 'Venturi'], ['Downforce', '820 kg at 250 km/h'], ['Side vents', 'Functional carbon fiber']];
+const portable = process.env.PREVIEW === '1';
+const twelve = rosette({ lobes: 6, depth: 0.2, third: 0.02, inner: 70, outer: 490, rings: 34 });
+const eight = rosette({ lobes: 8, depth: 0.15, third: -0.02, inner: 90, outer: 490, rings: 30 });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9 technical dossier</title>
+    {portable && <meta name="claude:search" content="Printable three-page technical dossier for the fictional Aetheris SC-9 hypercar, with engraved rosettes, performance figures, aerodynamics, chassis and powertrain tables beside photographs." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <nav aria-label="Dossier"><a class="back link" href={portable ? 'index.html' : '/'}>Back to the SC-9</a></nav>
+    <main>
+      <article class="page cover">
+        <h1><span>AETHERIS</span> <span>SC-9</span></h1>
+        <Image src={pavilion} alt="The SC-9 in bare carbon fiber under a concrete pavilion by the sea." widths={[1344]} sizes="100vw" loading="eager" format="jpg" quality={86} />
+        <div><svg viewBox="-500 -500 1000 1000" aria-hidden="true"><path d={twelve} /></svg><p>Technical dossier<br />Edition of 24</p></div>
+      </article>
+      <article class="page over">
+        <Image src={overhead} alt="The SC-9 from overhead." widths={[864]} sizes="40vw" loading="eager" format="jpg" quality={86} />
+        <div>
+          <h2>Performance</h2>
+          <dl class="spec">{figures.map((f) => <div><dt>{f.term}</dt><dd>{f.value} {f.unit}</dd></div>)}</dl>
+          <h2>Aerodynamics</h2>
+          <dl class="spec">{body.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+        <svg viewBox="-500 -500 1000 1000" aria-hidden="true"><path d={eight} /></svg>
+      </article>
+      <article class="page twin">
+        <div><Image src={tubPhoto} alt="Bare carbon-fiber tub with front suspension." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Chassis</h2><dl class="spec">{chassis.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+        <div><Image src={engine} alt="V12 engine bay." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Powertrain</h2><dl class="spec">{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      </article>
+    </main>
+  </body>
+</html>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  html { background: #dfe6e2; } body { background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main { overflow: visible; } .back { margin: 8px 20px; }
+  .page { position: relative; margin: 0 auto 24px; max-width: 297mm; min-height: 209.8mm; background: var(--paper); overflow: hidden; }
+  .page h2 { font-size: clamp(1.9rem, 9vw, 2.3rem); margin: 0 0 10px; }
+  svg path { fill: none; stroke-width: 2.1; stroke: #0b5f8e; }
+  .cover { padding: 12mm; }
+  .cover h1 { display: flex; justify-content: space-between; font-size: min(30mm, 10vw); line-height: 0.9; white-space: nowrap; }
+  .cover :global(img) { width: 185mm; height: 139mm; object-fit: cover; object-position: 60% 50%; position: absolute; left: 12mm; bottom: 12mm; }
+  .cover > div { position: absolute; right: 12mm; bottom: 12mm; width: 76mm; height: 139mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover svg { width: 100%; } .cover p { font: 700 1.5rem/1.3 var(--text); margin-bottom: -0.3em; }
+  .over { display: grid; grid-template-columns: 2fr 3fr; padding: 12mm; gap: 14mm; }
+  .over :global(img) { width: 100%; height: 100%; object-fit: cover; } .over svg { position: absolute; width: 74mm; right: -26mm; top: -26mm; } .over path { stroke: #b0305a; }
+  .over > div { align-self: end; } .over dl + h2 { margin-top: 12mm; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; padding: 12mm; }
+  .twin :global(img) { width: 100%; height: 84mm; object-fit: cover; margin-bottom: 7mm; }
+  @media (max-width: 760px) {
+    .page { min-height: 0; } .cover, .over, .twin { padding: 20px; gap: 24px; } .cover :global(img) { position: static; width: 100%; height: 60vw; margin-top: 20px; }
+    .cover > div { position: static; width: auto; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; margin-top: 20px; } .cover svg { width: 110px; } .over svg { display: none; }
+    .over, .twin { grid-template-columns: minmax(0, 1fr); } .twin :global(img) { height: auto; }
+  }
+  @media print { .back { display: none; } .page { margin: 0; break-after: page; height: 209.8mm; } .page:last-of-type { break-after: auto; } }
+</style>

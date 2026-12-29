@@ -1,0 +1,18 @@
+---
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+interface Props {
+  src: ImageMetadata; alt: string; sizes: string; ratio: string; name: string;
+  /** Darkest and lightest lightness in the photograph, so it can be engraved with its full range. */
+  range: string;
+  /** Centre of the ring or flow pattern, as shares of the width and height. */
+  hub?: string;
+  /** How far the engraving fades into the bare sheet at the top, right, bottom and left. */
+  feather?: string;
+  /** How the photograph develops: 0 all at once, 1 left to right, 2 outward from the hub. */
+  front?: 0 | 1 | 2;
+  eager?: boolean; class?: string;
+}
+const { src, alt, sizes, ratio, name, range, hub, feather, front = 0, eager, class: cls } = Astro.props;
+---
+<figure class:list={['plate', cls]} style={`--ratio:${ratio}`} data-plate={name} data-range={range} data-hub={hub} data-feather={feather} data-front={front}><Photo {src} {alt} {sizes} {eager} /><slot /></figure>
