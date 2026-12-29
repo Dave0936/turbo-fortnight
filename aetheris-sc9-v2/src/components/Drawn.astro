@@ -1,0 +1,12 @@
+---
+import { glyph, NOMINAL } from '../scripts/glyph';
+interface Props { text: string; class?: string; label?: string; [k: string]: unknown }
+const { text, class: cls, label = text, ...rest } = Astro.props;
+const { w, h, s } = NOMINAL;
+---
+<span class:list={['drawn', cls]} data-text={text} {...rest}>
+  {label && <span class="sr">{label}</span>}
+  {[...text].map((ch) => (
+    <svg data-ch={ch} class:list={{ pt: /[.,]/.test(ch) }} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={glyph(ch, w, h, s)} /></svg>
+  ))}
+</span>

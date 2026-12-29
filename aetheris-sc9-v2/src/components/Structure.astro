@@ -1,0 +1,105 @@
+---
+import Photo from './Photo.astro';
+import Drawn from './Drawn.astro';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import { getImage } from 'astro:assets';
+import { headings, tub, powertrain } from '../content';
+const shot = await getImage({ src: engine, format: 'webp', quality: 84, width: 1152 });
+---
+<section class="tub on-yellow" id="monocoque" data-tone="yellow" aria-labelledby="str-h">
+  <figure><Photo src={tubPhoto} sizes="(max-width: 760px) 118vw, 74vw"
+    alt="Bare carbon-fiber tub in a white studio, front suspension exposed: pushrods, inboard springs and dampers, and vented brake discs." /></figure>
+  <h2 id="str-h">{headings.structure.split(' ').map((w) => <span>{w} </span>)}</h2>
+  <div class="notes">
+    <h3>Carbon monocoque</h3>
+    <p>The wheel loads travel up pushrods to springs and dampers mounted inside the nose, a geometry derived from Formula 1.</p>
+  </div>
+  <dl class="spec">{tub.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+</section>
+
+<section class="v12 on-ink" id="v12" data-tone="ink" aria-labelledby="v12-h">
+  <p class="count"><Drawn text="11,500" label="11,500 rpm" data-rpm /><span aria-hidden="true">rpm</span></p>
+  <div class="grid">
+    <!-- One photograph, cut into the twelve cylinders of the engine it shows. -->
+    <div class="block" data-block role="img" aria-label="Engine bay with twin carbon-fiber intake plenums marked Aetheris V12, gold foil on the bulkhead, inboard rear dampers and heat-colored titanium exhausts.">
+      {Array.from({ length: 12 }, (_, i) => <span style={`--i:${i}`}><img src={shot.src} width="1152" height="864" alt="" loading="lazy" decoding="async" /></span>)}
+    </div>
+    <div class="notes">
+      <h3 id="v12-h">Mid-mounted V12 hybrid</h3>
+      <p>The V12 breathes without turbochargers. Two electric motors on the front axle fill in beneath it.</p>
+      <button class="btn" type="button" data-throttle>Hold to rev</button>
+    </div>
+  </div>
+  <dl class="spec">{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+</section>
+<style>
+  .tub { position: relative; overflow: clip; padding-top: calc(var(--bar) + clamp(24px, 4vw, 64px)); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  /* The white studio prints as the page colour, so the tub stands on it without a box. */
+  .tub figure { grid-column: 1 / 10; grid-row: 1 / 3; aspect-ratio: 4 / 3; overflow: hidden; }
+  .tub figure :global(img) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) brightness(1.28) contrast(1.12); -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+  .tub h2 { grid-column: 8 / 13; grid-row: 1; padding-right: var(--gut); text-align: right; z-index: 1; font-size: clamp(4rem, 12.6vw, 13rem); }
+  .tub h2 span { display: block; }
+  .tub .notes { grid-column: 9 / 13; grid-row: 2; align-self: end; padding: 0 var(--gut) 24px 0; }
+  .notes p { margin-top: 16px; }
+  .tub .spec { grid-column: 1 / 13; padding: 28px var(--gut) clamp(56px, 6vw, 96px); }
+
+  .v12 { padding-block: calc(var(--bar) + 20px) clamp(64px, 7vw, 112px); }
+  .count { display: flex; height: clamp(140px, 27svh, 300px); padding-inline: var(--gut); margin-bottom: clamp(20px, 2.4vw, 40px); }
+  .count :global(.drawn) { flex: 1; }
+  .count > span:last-child { font: 800 clamp(3rem, 7.6vw, 7.5rem)/0.6 var(--head); color: var(--yellow); align-self: end; padding-left: 0.14em; }
+  .block { grid-column: 1 / 9; display: flex; gap: var(--gap); aspect-ratio: 3 / 2; padding-block: 3.2%; container-type: inline-size; }
+  .block span { flex: 1 1 0; position: relative; overflow: hidden; transform: translateY(calc(var(--y, 0) * 1%)); }
+  .block img { position: absolute; top: 50%; left: calc(var(--i) * -100cqw / 12); width: 100cqw; max-width: none; height: auto; transform: translateY(-52%); }
+  .v12 .notes { grid-column: 9 / 13; padding-left: clamp(8px, 1.6vw, 28px); align-self: center; }
+  .btn { margin-top: 28px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-width: 200px; }
+  .btn[data-held] { background: var(--ink); color: var(--yellow); }
+  .v12 .spec { padding: clamp(20px, 2.4vw, 40px) var(--gut) 0; }
+
+  @media (max-width: 760px) {
+    .tub { display: flex; flex-direction: column; }
+    .tub h2 { text-align: left; padding: 0 var(--gut); font-size: 25vw; }
+    .tub figure { order: 1; width: 118vw; margin-top: -8vw; }
+    .tub .notes { order: 2; padding: 16px var(--gut) 0; }
+    .tub .spec { order: 3; }
+    .v12 .grid { display: flex; flex-direction: column; gap: 24px; }
+    .count { height: 38vw; --s: clamp(9px, 3.5vw, 24px); } .count > span:last-child { font-size: 15vw; }
+    .block { margin-inline: calc(var(--gut) * -1); aspect-ratio: 1; } .block img { width: 128cqw; left: calc(var(--i) * -100cqw / 12 - 14cqw); }
+    .v12 .notes { padding: 0; }
+    .btn { width: 100%; }
+  }
+</style>
+<script>
+  import { lift, still } from '../scripts/motion';
+  import { write } from '../scripts/drawn';
+  const word = document.querySelector<HTMLElement>('[data-rpm]')!;
+  const slits = [...document.querySelectorAll<HTMLElement>('[data-block] span')];
+  const button = document.querySelector<HTMLButtonElement>('[data-throttle]')!;
+  const LIMIT = 11500;
+  let rpm = 0, theta = 0.7, swing = 0, held = false, raf = 0, prev = 0;
+
+  function frame(now: number) {
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    rpm += ((held ? LIMIT * 1.03 : -900) - rpm) * (1 - Math.exp(-dt * (held ? 2.3 : 1.5)));
+    rpm = Math.min(LIMIT, Math.max(0, rpm));
+    write(word, (Math.round(rpm / 100) * 100).toLocaleString('en-US'));
+    if (!still.matches) {
+      // At the limiter the real crank turns 192 times a second. This one stays under two, so it can be watched.
+      theta += dt * (1 + 10 * (rpm / LIMIT)); swing = rpm / LIMIT;
+      slits.forEach((s, i) => s.style.setProperty('--y', (-4.6 * swing * lift(i, theta)).toFixed(2)));
+    }
+    raf = held || rpm > 0 ? requestAnimationFrame(frame) : 0;
+  }
+  const hold = (on: boolean) => {
+    if (on === held) return;
+    held = on; button.toggleAttribute('data-held', on);
+    if (on && !raf) { prev = performance.now(); raf = requestAnimationFrame(frame); }
+  };
+  button.addEventListener('pointerdown', (e) => { if (e.button === 0) { button.setPointerCapture(e.pointerId); hold(true); } });
+  for (const x of ['pointerup', 'pointercancel', 'blur', 'lostpointercapture']) button.addEventListener(x, () => hold(false));
+  button.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } });
+  button.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') hold(false); });
+  // Once the engine is out of sight the number goes back to stating the limit.
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && !raf) write(word, '11,500'); }).observe(word);
+  button.addEventListener('contextmenu', (e) => e.preventDefault());
+</script>

@@ -1,0 +1,124 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { glyph, NOMINAL } from '../scripts/glyph';
+import { PHASE } from '../scripts/phase';
+import { cylinders } from '../content';
+const full = import.meta.glob<{ default: ImageMetadata }>('../assets/watermarked_img_*.jpg', { eager: true });
+const duo = import.meta.glob<{ default: ImageMetadata }>('../assets/duo/*.webp', { eager: true });
+const REST = 0.7; // crank angle the hero settles at, in radians
+const cols = await Promise.all(cylinders.map(async (c, i) => ({
+  ...c,
+  crown: (0.52 - 0.13 * Math.cos(REST + (PHASE[i] * Math.PI) / 180)).toFixed(4),
+  print: duo[`../assets/duo/${c.photo}.webp`].default,
+  small: await getImage({ src: duo[`../assets/duo/${c.photo}.webp`].default, format: 'webp', quality: 60, width: Math.round(320 * duo[`../assets/duo/${c.photo}.webp`].default.width / duo[`../assets/duo/${c.photo}.webp`].default.height) }),
+  colour: await getImage({ src: full[`../assets/watermarked_img_${c.id}.jpg`].default, format: 'webp', quality: 80, width: full[`../assets/watermarked_img_${c.id}.jpg`].default.width > 1200 ? 1152 : 864 }),
+})));
+const { w, h, s } = NOMINAL;
+---
+<section class="hero on-yellow" id="top" data-tone="yellow" data-hero>
+  <h1 class="sr">AETHERIS SC-9</h1>
+  <ul class="stage" aria-label="Twelve photographs of the SC-9">
+    {cols.map((c) => (
+      <li class="cyl" style={`--c:${c.crown}`}>
+        <a href={c.href} aria-label={c.label}>
+          <svg data-ch={c.ch} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={glyph(c.ch, w, h, s)} /></svg>
+          <span class="piston" style={`--x:${c.x}%`}>
+            <picture><source media="(max-width: 760px)" srcset={c.small.src} /><img src={c.print.src} width={c.print.width} height={c.print.height} alt="" decoding="async" /></picture>
+            <img class="colour" data-src={c.colour.src} alt="" decoding="async" />
+            <b>{c.label}</b>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="foot">
+    <p class="line">The aerodynamic apex of atmospheric performance.</p>
+    <div class="acts">
+      <a class="link" href="#aerodynamics">Explore aerodynamics</a>
+      <a class="btn" href="#request">Request commission</a>
+    </div>
+  </div>
+</section>
+<style>
+  .hero { height: 100svh; min-height: 560px; padding-top: calc(var(--bar) + 4px); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .stage { display: flex; gap: var(--gap); padding-inline: var(--gut); min-height: 0; }
+  .cyl { flex: 1 1 0; min-width: 0; height: 100%; container-type: size; overflow: hidden; transition: flex-grow 0.9s var(--out); }
+  .cyl:nth-child(8) { margin-right: clamp(8px, 1.5vw, 28px); }
+  .cyl a { position: absolute; inset: 0; color: var(--ink); text-decoration: none; }
+  .cyl { position: relative; }
+  .cyl svg { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--c) * 100cqh - clamp(6px, 1cqh, 10px)); overflow: visible; }
+  .piston { position: absolute; left: 0; top: 0; width: 100%; height: 66cqh; overflow: hidden; transform: translateY(calc(var(--c) * 100cqh)); }
+  .piston img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--x) 50%; }
+  .colour { opacity: 0; transition: opacity 0.35s; }
+  .piston b { position: absolute; left: 0; top: 0; padding: 7px 12px 9px; background: var(--ink); color: var(--yellow); font: 700 1.0625rem/1 var(--text); white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+  .cyl a:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
+  @media (min-width: 761px) {
+    .cyl:has(a:focus-visible) { flex-grow: 4.6; }
+    .cyl:has(a:focus-visible) :is(b, .colour[src]) { opacity: 1; }
+  }
+  @media (hover: hover) and (min-width: 761px) {
+    .cyl:hover { flex-grow: 4.6; }
+    .cyl:hover :is(b, .colour[src]) { opacity: 1; }
+  }
+  .foot { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: clamp(16px, 2.4svh, 26px) var(--gut) clamp(16px, 2.6svh, 28px); }
+  .line { font: 800 clamp(2.25rem, 3.7vw, 3.75rem)/0.88 var(--head); max-width: 12.5em; text-wrap: balance; }
+  .acts { display: flex; align-items: center; gap: 28px; flex: none; }
+
+  @media (max-width: 760px) {
+    .hero { padding-top: var(--bar); min-height: 620px; --s: clamp(15px, 4.7vw, 30px); }
+    .stage { flex-wrap: wrap; align-content: stretch; gap: 10px var(--gap); }
+    .cyl { flex: 0 0 calc((100% - 3 * var(--gap)) / 4); height: calc((100% - 20px) / 3); }
+    .cyl:nth-child(8) { margin-right: 0; }
+    .foot { display: block; }
+    .line { font-size: clamp(2rem, 9.6vw, 3rem); }
+    .acts { flex-flow: row-reverse wrap; justify-content: flex-end; gap: 0 18px; margin-top: 14px; }
+    .acts .btn { padding-inline: 16px; }
+    .acts .btn, .acts .link { font-size: 1rem; white-space: nowrap; min-height: 52px; }
+  }
+</style>
+<script>
+  import { lift, still } from '../scripts/motion';
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const cyls = [...hero.querySelectorAll<HTMLElement>('.cyl')];
+  const wide = matchMedia('(min-width: 761px)');
+  const REST = 0.7;
+
+  // Colour photographs are only fetched once someone reaches for a column.
+  let coloured = false;
+  const colour = () => { if (coloured) return; coloured = true; cyls.forEach((c) => { const i = c.querySelector<HTMLImageElement>('.colour')!; i.src = i.dataset.src!; }); };
+  hero.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && wide.matches) colour(); });
+  hero.addEventListener('focusin', () => { if (wide.matches) colour(); });
+
+  // Every letter is a combustion chamber and every photograph its piston.
+  // The crank turns once on arrival, then only when the page is scrolled.
+  const open = cyls.map(() => 0), goal = cyls.map(() => 0);
+  let theta = REST, spin = still.matches ? 0 : -Math.PI * 2.4, raf = 0, seen = true;
+  const target = () => REST + (still.matches ? 0 : scrollY * 0.0085);
+
+  function frame() {
+    raf = 0;
+    spin *= 0.952; if (Math.abs(spin) < 0.002) spin = 0;
+    const want = target(); theta += (want - theta) * (still.matches ? 1 : 0.16);
+    let busy = spin !== 0 || Math.abs(want - theta) > 0.002;
+    cyls.forEach((c, i) => {
+      const d = goal[i] - open[i];
+      open[i] = still.matches || Math.abs(d) < 0.002 ? goal[i] : open[i] + d * 0.13;
+      if (open[i] !== goal[i]) busy = true;
+      const y = 0.52 - 0.13 * lift(i, theta + spin);
+      c.style.setProperty('--c', (y + (0.345 - y) * open[i]).toFixed(4));
+    });
+    if (busy && seen) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && seen) raf = requestAnimationFrame(frame); };
+  cyls.forEach((c, i) => {
+    const set = (v: number) => () => { goal[i] = wide.matches ? v : 0; wake(); };
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(1)(); });
+    c.addEventListener('pointerleave', set(0));
+    c.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) set(1)(); });
+    c.addEventListener('focusout', set(0));
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(hero);
+  addEventListener('scroll', wake, { passive: true });
+  wake();
+</script>

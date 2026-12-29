@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import '../styles/global.css';
+import Drawn from '../components/Drawn.astro';
+import pavilion from '../assets/watermarked_img_10222494839514447307.jpg';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import tubPhoto from '../assets/watermarked_img_17433878795772787644.jpg';
+import engine from '../assets/watermarked_img_4398728065405539376.jpg';
+import { figures, tub, powertrain } from '../content';
+const chassis = [...tub, ['Front brakes', '410 mm carbon-ceramic, six-piston'], ['Wheels', 'Forged carbon-magnesium, center lock'], ['Drive', 'Torque-vectoring all-wheel drive']];
+const body = [['Rear wing', 'Active, automatic pitch'], ['Diffuser', 'Venturi'], ['Downforce', '820 kg at 250 km/h'], ['Side vents', 'Functional carbon fiber']];
+const portable = process.env.PREVIEW === '1';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9 technical dossier</title>
+    {portable && <meta name="claude:search" content="Printable three-page technical dossier for the fictional Aetheris SC-9 hypercar in yellow and black, with performance figures, aerodynamics, chassis and powertrain tables beside photographs." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <a class="back link" href={portable ? 'index.html' : '/'}>Back to the SC-9</a>
+    <article class="page cover on-yellow">
+      <h1><Drawn text="AETHERISSC-9" label="AETHERIS SC-9" /></h1>
+      <Image src={pavilion} alt="The SC-9 in graphite under a concrete pavilion by the sea." widths={[1344]} sizes="100vw" loading="eager" format="jpg" quality={86} />
+      <p><span>Technical dossier</span><span>Edition of 24</span></p>
+    </article>
+    <article class="page plan on-ink">
+      <Image src={overhead} alt="The SC-9 from overhead." widths={[864]} sizes="40vw" loading="eager" format="jpg" quality={86} />
+      <div>
+        <h2>Performance</h2>
+        <dl>{figures.map((f) => <div><dt>{f.term}</dt><dd>{f.value} {f.unit}</dd></div>)}</dl>
+        <h2>Aerodynamics</h2>
+        <dl>{body.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </article>
+    <article class="page twin on-yellow">
+      <div><Image src={tubPhoto} alt="Bare carbon-fiber tub with front suspension." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Chassis</h2><dl>{chassis.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      <div><Image src={engine} alt="V12 engine bay." widths={[1152]} sizes="50vw" loading="eager" format="jpg" quality={86} /><h2>Powertrain</h2><dl>{powertrain.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+    </article>
+    <script>
+      import { start } from '../scripts/drawn';
+      start();
+    </script>
+  </body>
+</html>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  body { background: var(--white); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .back { margin-inline: var(--gut); }
+  .page { margin: 0 auto 24px; max-width: 297mm; min-height: 209.8mm; --s: 7mm; --gap: 1.2mm; }
+  h2 { font-size: 3.25rem; margin: 0 0 8px; }
+  dl > div { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; padding: 5px 0; align-items: baseline; }
+  dt { font-size: 1rem; line-height: 1.3; }
+  dd { font: 800 1.5rem/1 var(--head); color: var(--fg); }
+  .cover { display: flex; flex-direction: column; padding: 8mm; gap: 4mm; }
+  .cover h1 { height: 66mm; } .cover h1 :global(.drawn) { height: 100%; }
+  .cover h1 :global(svg:nth-of-type(8)) { margin-right: 5mm; }
+  .cover :global(img) { width: 100%; height: 106mm; object-fit: cover; object-position: 50% 62%; }
+  .cover p { display: flex; justify-content: space-between; font: 800 2rem/1 var(--head); }
+  .plan { display: grid; grid-template-columns: 2fr 3fr; }
+  .plan :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .plan > div { padding: 12mm; align-self: center; } .plan dl + h2 { margin-top: 10mm; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; padding: 8mm; }
+  .twin :global(img) { width: 100%; height: 88mm; object-fit: cover; margin-bottom: 5mm; }
+  @media (max-width: 700px) {
+    .page { --s: 3.2vw; --gap: 3px; min-height: 0; }
+    .cover { padding: 16px; } .cover h1 { height: 40vw; } .cover :global(img) { height: 60vw; }
+    .plan, .twin { grid-template-columns: 1fr; } .twin { padding: 16px; } .plan > div { padding: 32px 16px; }
+  }
+  @media print { .back { display: none; } .page { margin: 0; break-after: page; height: 209.8mm; } .page:last-of-type { break-after: auto; } }
+</style>

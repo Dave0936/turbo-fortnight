@@ -1,0 +1,83 @@
+---
+import Photo from './Photo.astro';
+import cockpit from '../assets/watermarked_img_16781624656676741281.jpg';
+import telemetry from '../assets/watermarked_img_12667661491084140973.jpg';
+import { glyph } from '../scripts/glyph';
+import { headings } from '../content';
+---
+<section class="cockpit on-white" id="cockpit" data-tone="white" aria-labelledby="cab-h">
+  <!-- The headline straddles the edge of the photograph and changes ink where it crosses. -->
+  <h2 id="cab-h">{headings.cockpit}</h2>
+  <figure>
+    <Photo src={cockpit} sizes="(max-width: 760px) 200vw, 100vw"
+      alt="Driver's view of the cockpit: rectangular carbon yoke with a built-in display and dials, instrument binnacle, and a race track through the wraparound screen." />
+    <p class="echo" aria-hidden="true">{headings.cockpit}</p>
+  </figure>
+  <p class="lead">The carbon yoke carries its own rotary dials, so every setting is a thumb away. The canopy wraps forward like a fighter's and leaves the road in full view.</p>
+</section>
+
+<section class="telemetry on-white grid" id="telemetry" data-tone="white" aria-labelledby="tel-h">
+  <div class="copy">
+    <h3 id="tel-h">Telemetry</h3>
+    <p>Engine speed, road speed, g-force and active aero level share one screen. Run a launch and the cluster climbs from standstill to 342 km/h in real time.</p>
+    <button class="btn" type="button" data-launch>Run the launch</button>
+    <p class="split" data-split aria-live="polite"></p>
+  </div>
+  <figure>
+    <div class="zoom" data-zoom>
+      <Photo src={telemetry} sizes="(max-width: 760px) 130vw, 66vw" alt="Center display above three knurled dials set in forged carbon fiber." />
+      <i class="patch" aria-hidden="true"></i>
+      <div class="glass" data-glass>
+        <svg viewBox="0 0 1200 560" role="img" aria-label="Display reading 342 km/h at 11,500 rpm in seventh gear, active aero level 3.">
+          {[0, 1, 2].map((i) => <path class="digit" data-digit transform={`translate(${52 + i * 212} 46)`} d={glyph('342'[i], 190, 330, 46)} />)}
+          {Array.from({ length: 12 }, (_, i) => <rect class="on" data-rev x={724 + i * 36} y={286 - i * 22} width="26" height={90 + i * 22} />)}
+          <text x="52" y="492">km/h</text>
+          <text x="284" y="492" data-rpm>11,500 rpm</text>
+          <text x="724" y="446">Gear <tspan data-gear>7</tspan></text>
+          <text x="724" y="516"><tspan data-g>0.1</tspan> g</text>
+          <text x="900" y="446">Aero level <tspan data-level>3</tspan></text>
+        </svg>
+      </div>
+    </div>
+  </figure>
+</section>
+<style>
+  .cockpit { --fs: min(11.6vw, 26svh); padding-top: calc(var(--bar) + clamp(40px, 6vw, 104px)); }
+  h2, .echo { font: 800 var(--fs)/0.82 var(--head); letter-spacing: -0.012em; white-space: nowrap; margin: 0 var(--gut); }
+  h2 { height: calc(var(--fs) * 0.46); }
+  figure { position: relative; }
+  .cockpit figure { overflow: hidden; z-index: 1; aspect-ratio: 16 / 9; max-height: calc(100svh - var(--bar)); width: 100%; background: #17181a; }
+  .cockpit figure :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .echo { position: absolute; left: 0; top: calc(var(--fs) * -0.46); color: var(--yellow); }
+  .cockpit .lead { margin: 26px var(--gut) 0; max-width: 40em; padding: 0 20px clamp(48px, 6vw, 96px) 0; }
+
+  .telemetry { padding-block: calc(var(--bar) + 16px) 0; align-items: end; }
+  .copy { grid-column: 1 / 5; padding: 0 clamp(8px, 2vw, 32px) clamp(24px, 5vw, 80px) 0; }
+  .copy p { margin-top: 16px; } .copy .btn { margin-top: 26px; }
+  .copy .split { min-height: 1.5em; font-weight: 650; }
+  .telemetry figure { grid-column: 5 / 13; overflow: hidden; aspect-ratio: 864 / 640; margin-right: calc(var(--gut) * -1); background: #1b1d1f; }
+  .zoom { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 4; container-type: inline-size; transform: translateY(-22%); }
+  .zoom > :global(picture img) { width: 100%; height: 100%; object-fit: cover; }
+  .patch { position: absolute; left: 83.6%; top: calc(100cqw * 0.9016); width: 4%; aspect-ratio: 2.3; background: #0b0c0d; border-radius: 50%; transform: rotate(-9deg); }
+  .glass { position: absolute; left: 0; top: 0; width: 1200px; height: 560px; transform-origin: 0 0; border-radius: 26px 26px 26px 48px; background: var(--yellow); visibility: hidden; }
+  .glass svg { width: 100%; height: 100%; font: 800 66px var(--head); fill: var(--ink); overflow: hidden; }
+  .digit { fill: none; stroke: var(--ink); stroke-width: 46; }
+  rect { fill: none; stroke: var(--ink); stroke-width: 4; } rect.on { fill: var(--ink); }
+
+  @media (max-width: 760px) {
+    .cockpit { --fs: 25vw; }
+    h2, .echo { white-space: normal; max-width: 3.4em; text-wrap: wrap; }
+    h2 { height: calc(var(--fs) * 1.7); }
+    .echo { top: calc(var(--fs) * -1.7); }
+    .cockpit figure { aspect-ratio: 4 / 5; }
+    .cockpit figure :global(img) { object-position: 46% 50%; }
+    .telemetry { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+    .copy { padding-right: 0; } .copy .btn { width: 100%; }
+    .telemetry figure { margin-inline: calc(var(--gut) * -1); aspect-ratio: 1; }
+    .zoom { width: 118%; left: -4%; transform: translateY(-24%); }
+  }
+</style>
+<script>
+  import { mountCluster } from '../scripts/cluster';
+  mountCluster(document.querySelector('[data-zoom]')!, document.querySelector('[data-launch]')!, document.querySelector('[data-split]')!);
+</script>

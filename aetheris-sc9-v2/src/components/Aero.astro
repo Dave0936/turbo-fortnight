@@ -1,0 +1,182 @@
+---
+import Photo from './Photo.astro';
+import Drawn from './Drawn.astro';
+import cutout from '../assets/overhead-cutout.png';
+import overhead from '../assets/watermarked_img_2084714504997360556.jpg';
+import vent from '../assets/watermarked_img_743438892240379632.jpg';
+import rear from '../assets/watermarked_img_16022820108864434701.jpg';
+import { getImage } from 'astro:assets';
+import { headings, aeroPoints } from '../content';
+const car = await getImage({ src: cutout, format: 'webp', quality: 80, width: 1500 });
+---
+<section class="aero on-yellow" id="aerodynamics" data-tone="yellow" aria-labelledby="aero-h">
+  <div class="scene" data-scene>
+    <h2 id="aero-h">{headings.aero.map((l) => <span>{l} </span>)}</h2>
+    <!-- The car crosses the headline, and the letters change ink along its outline. -->
+    <div class="car">
+      <img src={car.src} width="1500" height="769" loading="lazy" decoding="async"
+        alt="The SC-9 from directly overhead, nose to the left, showing the hood outlets, narrowing canopy, dorsal intake and rear wing." />
+      <div class="cut" style={`--mask:url("${car.src}")`} aria-hidden="true"><div class="echo"><p>{headings.aero.map((l) => <span>{l} </span>)}</p></div></div>
+    </div>
+    <ul class="points">
+      {aeroPoints.map((p) => <li data-at={((p.y - 13.02) / 74.13).toFixed(3)}><strong>{p.name}</strong><p>{p.text}</p></li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="wing on-white grid" id="wing" data-tone="white" aria-labelledby="wing-h">
+  <div class="press" data-press>
+    <figure>
+      <Photo src={rear} sizes="(max-width: 760px) 100vw, 64vw"
+        alt="Rear view with the active wing raised on twin pylons, two titanium exhausts between the tail lamps and a deep carbon-fiber diffuser below." />
+    </figure>
+    <Drawn text="820" label="" data-load />
+  </div>
+  <div class="copy">
+    <h3 id="wing-h">Active rear wing and venturi diffuser</h3>
+    <p>The wing trims its own pitch. Together with the diffuser it presses the car into the road with 820 kg at 250 km/h.</p>
+    <form data-speed onsubmit="return false">
+      <label for="airspeed">Airspeed</label>
+      <input id="airspeed" type="range" min="0" max="250" step="1" value="250" />
+      <output for="airspeed"><span><b data-v>250</b> km/h</span><span><b data-n>820</b> kg downforce</span></output>
+    </form>
+  </div>
+</section>
+
+<section class="vent on-white grid" id="vent" data-tone="white" aria-labelledby="vent-h">
+  <div class="copy">
+    <h3 id="vent-h">Side vents</h3>
+    <p class="lead">Functional carbon-fiber blades manage the boundary layer and shed the high pressure that builds inside the wheel wells.</p>
+  </div>
+  <figure class="slot" data-slot>
+    <div class="frame" style="--ratio:3/4;--tone:#2b2d30">
+      <Photo src={vent} sizes="(max-width: 760px) 100vw, 50vw"
+        alt="Side vent behind the front wheel: stacked carbon-fiber blades and a metal plate engraved Aetheris SC-9." />
+    </div>
+  </figure>
+  <figure class="plan">
+    <div class="frame" style="--ratio:3/4;--tone:#4a4b4c">
+      <Photo src={overhead} sizes="(max-width: 760px) 50vw, 25vw" alt="The same overhead view as photographed, on asphalt with low sun crossing the car." />
+    </div>
+  </figure>
+</section>
+<style>
+  .aero { --fs: min(21vw, (100svh - var(--bar) - 230px) / 1.86); --cw: calc(var(--fs) * 3.7); --top: calc(var(--bar) + 2svh); }
+  .scene { position: relative; height: 100svh; min-height: 600px; overflow: clip; --x: calc(50vw - var(--cw) * 0.56); }
+  h2, .echo p { position: absolute; top: 0; left: var(--gut); font: 800 var(--fs)/0.86 var(--head); letter-spacing: -0.015em; white-space: nowrap; margin: 0; }
+  h2 { top: var(--top); }
+  h2 span, .echo span { display: block; }
+  .car { position: absolute; left: 0; top: calc(var(--top) + var(--fs) * -0.1); width: var(--cw); aspect-ratio: 1500 / 769; transform: translate3d(var(--x), 0, 0); will-change: transform; }
+  .car img { width: 100%; height: 100%; }
+  .cut { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; }
+  .echo { position: absolute; left: 0; top: calc(var(--fs) * 0.1); width: 100vw; transform: translate3d(calc(var(--x) * -1), 0, 0); color: var(--yellow); }
+  .points { position: absolute; inset: auto var(--gut) clamp(18px, 3svh, 32px); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap) clamp(16px, 2vw, 36px); align-items: start; }
+  .points li { padding-top: 40px; position: relative; }
+  .points li::before { content: ''; position: absolute; left: 0; right: 0; top: 22px; height: 6px; background: var(--ink); transform-origin: 50% 100%; transition: transform 0.6s var(--out); }
+  .points li[data-on]::before { transform: scaleY(4.4); }
+  .points strong { font: 800 clamp(1.75rem, 2.3vw, 2.25rem)/1 var(--head); }
+  .points p { line-height: 1.35; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .aero { height: 270svh; }
+    :global(.js) .scene { position: sticky; top: 0; --x: 100vw; }
+  }
+
+  .wing { padding-top: calc(var(--bar) + 8px); }
+  .press { grid-column: 1 / 9; display: flex; flex-direction: column; height: min(calc(100svh - var(--bar) - 32px), 62vw); min-height: 420px; }
+  /* The photograph is the press: it comes down on the number as the load rises with the square of speed. */
+  .press figure { height: calc(58% + 24% * var(--load, 1)); overflow: hidden; background: #4e4d50; }
+  .press figure :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; min-height: 100%; object-fit: cover; }
+  .press :global(.drawn) { flex: 1; min-height: 0; margin-top: var(--gap); --s: clamp(12px, 3vw, 58px); }
+  .wing .copy { grid-column: 9 / 13; padding-left: clamp(8px, 1.6vw, 28px); display: flex; flex-direction: column; gap: 20px; }
+  form { margin-top: auto; }
+  label { font-weight: 650; }
+  input[type='range'] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 56px; margin: 6px 0 10px; background: linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 6px no-repeat; cursor: ew-resize; }
+  input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 56px; background: var(--yellow); border: 4px solid var(--ink); border-radius: 0; }
+  input::-moz-range-thumb { width: 20px; height: 48px; background: var(--yellow); border: 4px solid var(--ink); border-radius: 0; }
+  output { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  output b { font: 800 clamp(3rem, 5vw, 5rem)/0.8 var(--head); font-variant-numeric: tabular-nums; }
+
+  .vent { padding-block: clamp(72px, 9vw, 150px) 0; align-items: end; row-gap: 40px; }
+  .vent .copy { grid-column: 1 / 5; padding-bottom: clamp(24px, 4vw, 64px); }
+  .vent .copy p { margin-top: 20px; }
+  .slot { grid-column: 5 / 10; container-type: inline-size; }
+  .slot .frame { width: 100%; }
+  .slot .frame :global(img) { width: 100cqw; max-width: none; margin-left: 50%; transform: translateX(-50%); }
+  /* The vent opens from a slit to its full width. */
+  :global(.js) .slot .frame { aspect-ratio: auto; height: calc(100cqw * 4 / 3); transition: width 1.2s var(--out); }
+  :global(.js) .slot:not([data-in]) .frame { width: 14%; }
+  .plan { grid-column: 10 / 13; }
+
+  /* Phones, upright tablets and very short windows: nothing is pinned, the car simply drives through. */
+  @media (max-width: 760px), (orientation: portrait), (max-height: 560px) {
+    .aero { --cw: calc(var(--fs) * 3.7); --fs: 15.5vw; --deep: 2.05; }
+    .scene, :global(.js) .scene { position: relative; height: auto; min-height: 0; padding-top: calc(var(--top) + var(--fs) * var(--deep)); --x: -10vw; }
+    :global(.js) .aero { height: auto; }
+    .points { position: static; padding: 24px var(--gut) 64px; }
+  }
+  @media (max-width: 760px), (orientation: portrait) {
+    .aero { --fs: min(27vw, 20svh); --cw: 168vw; --deep: 3.75; }
+    h2 span, .echo span { white-space: normal; width: min-content; min-width: 2.9em; }
+    .car { top: calc(var(--top) + var(--fs) * 0.1); }
+    .echo { top: calc(var(--fs) * -0.1); }
+  }
+
+  @media (max-width: 760px) {
+    .points { grid-template-columns: 1fr; gap: 22px; }
+    .points li { padding-top: 16px; } .points li::before { top: 0; }
+    .wing, .vent { display: flex; flex-direction: column; align-items: stretch; }
+    .press { height: 91vw; min-height: 0; margin-inline: calc(var(--gut) * -1); }
+    .press :global(.drawn) { margin-inline: var(--gut); --s: clamp(16px, 5.4vw, 40px); }
+    .wing .copy { padding: 28px 0 0; }
+    form { margin-top: 12px; }
+    .slot { margin-inline: calc(var(--gut) * -1); }
+    .plan { width: 62%; margin-left: auto; margin-right: calc(var(--gut) * -1); }
+  }
+</style>
+<script>
+  import { clamp, onScroll, onceSeen, still } from '../scripts/motion';
+  import { write } from '../scripts/drawn';
+
+  const section = document.querySelector<HTMLElement>('.aero')!;
+  const scene = section.querySelector<HTMLElement>('[data-scene]')!;
+  const car = scene.querySelector<HTMLElement>('.car')!;
+  const points = [...scene.querySelectorAll<HTMLElement>('.points li')];
+  if (!still.matches) onScroll(section, () => {
+    const box = section.getBoundingClientRect(), W = scene.clientWidth, cw = car.offsetWidth;
+    const pinned = getComputedStyle(scene).position === 'sticky';
+    const p = pinned ? clamp(-box.top / (box.height - innerHeight)) : clamp((innerHeight - box.top) / (innerHeight + scene.offsetHeight * 0.75));
+    const start = W - cw * 0.16; // the nose is already in the frame
+    const x = start - p * (start - W / 2 + cw * 0.93);
+    scene.style.setProperty('--x', `${x.toFixed(1)}px`);
+    // The part of the car now at the middle of the screen is the one being described.
+    const at = (W / 2 - x) / cw + 0.07;
+    let on = -1; points.forEach((li, i) => { if (+li.dataset.at! <= at) on = i; });
+    points.forEach((li, i) => li.toggleAttribute('data-on', pinned && i === on));
+  });
+
+  const press = document.querySelector<HTMLElement>('[data-press]')!;
+  const load = press.querySelector<HTMLElement>('[data-load]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-speed]')!;
+  const range = form.querySelector('input')!, v = form.querySelector('[data-v]')!, n = form.querySelector('[data-n]')!;
+  const show = (speed: number) => {
+    const share = (speed / 250) ** 2, kg = String(Math.round(820 * share));
+    press.style.setProperty('--load', share.toFixed(4));
+    v.textContent = String(Math.round(speed)); n.textContent = kg; write(load, kg);
+  };
+  let raf = 0;
+  range.addEventListener('input', () => { cancelAnimationFrame(raf); show(range.valueAsNumber); });
+  if (!still.matches) {
+    range.value = '0'; show(0);
+    onceSeen(press, () => {
+      const from = performance.now();
+      const run = (now: number) => {
+        const t = clamp((now - from) / 1900), speed = 250 * (1 - (1 - t) ** 2.2);
+        range.value = String(speed); show(speed);
+        if (t < 1) raf = requestAnimationFrame(run);
+      };
+      raf = requestAnimationFrame(run);
+    }, 0.55);
+  }
+  const slot = document.querySelector('[data-slot]')!;
+  onceSeen(slot, () => slot.setAttribute('data-in', ''), 0.3);
+</script>

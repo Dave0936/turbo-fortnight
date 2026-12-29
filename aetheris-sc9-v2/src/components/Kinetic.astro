@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
+import Drawn from './Drawn.astro';
+import track from '../assets/watermarked_img_8947335265740509425.jpg';
+import print from '../assets/duo/track.webp';
+import wheel from '../assets/watermarked_img_12727385955935126239.jpg';
+import { headings } from '../content';
+// Equal time steps at constant acceleration: distance grows with the square, so the cuts fall at i² / 144.
+const cuts = Array.from({ length: 11 }, (_, i) => (((i + 1) ** 2 / 144) * 100).toFixed(3));
+---
+<section class="kinetic on-ink" id="dynamics" data-tone="ink" aria-labelledby="kin-h">
+  <div class="grid top">
+    <h2 id="kin-h">{headings.kinetic}</h2>
+    <p class="lead">Torque-vectoring all-wheel drive reads the corner continuously and adapts to every apex in real time.</p>
+  </div>
+  <figure class="run" data-run>
+    <div class="strip">
+      <Image src={print} alt="" widths={[768, 1344]} sizes="(max-width: 760px) 180vw, 100vw" format="webp" quality={70} loading="lazy" />
+      <div class="live"><Photo src={track} sizes="(max-width: 760px) 180vw, 100vw"
+        alt="The SC-9 sliding through a coastal bend at low sun, tire smoke trailing from the rear wheels." /></div>
+      {cuts.map((x) => <i style={`left:${x}%`} aria-hidden="true"></i>)}
+    </div>
+    <figcaption class="grid">
+      <p class="note">Twelve equal moments of a 2.1-second run to 100 km/h, each as wide as the ground it covers at constant acceleration.</p>
+      <p class="read" aria-hidden="true"><span><b data-t>2.1</b> s</span><span><b data-k>100</b> km/h</span></p>
+      <button class="btn" type="button" data-again>Run it again</button>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="brakes on-ink" id="brakes" data-tone="ink" aria-labelledby="brk-h">
+  <figure class="size" data-size>
+    <Drawn text="410" label="Front rotor diameter: 410 mm" />
+    <div class="hub"><Photo src={wheel} sizes="(max-width: 760px) 90vw, 50vw" position="50% 46%"
+      alt="Front wheel close up: Y-spoke carbon wheel with center lock, drilled carbon-ceramic rotor and a bronze Aetheris caliper." /></div>
+  </figure>
+  <div class="grid copy">
+    <p class="mm" aria-hidden="true">mm front rotor diameter</p>
+    <h3 id="brk-h"><span>Carbon-ceramic</span> brakes</h3>
+    <p>Six-piston monobloc calipers clamp the front rotors, behind forged carbon-magnesium wheels held on by a single center lock.</p>
+  </div>
+</section>
+<style>
+  .kinetic { padding-top: calc(var(--bar) + clamp(56px, 8vw, 128px)); }
+  .top { align-items: end; row-gap: 24px; }
+  h2 { grid-column: 1 / 10; }
+  .top p { grid-column: 10 / 13; }
+  .run { margin-top: clamp(28px, 3.4vw, 56px); }
+  .strip { position: relative; aspect-ratio: 16 / 9; max-height: calc(100svh - var(--bar) - 130px); width: 100%; overflow: hidden; }
+  .strip :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .live { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--done, 1) * 100%) 0 0); }
+  .strip i { position: absolute; top: 0; bottom: 0; width: var(--gap); margin-left: calc(var(--gap) / -2); background: var(--ink); }
+  figcaption { padding-top: 18px; align-items: end; row-gap: 20px; }
+  .note { grid-column: 1 / 6; font-size: 1.0625rem; line-height: 1.4; }
+  .read { grid-column: 6 / 11; display: flex; gap: clamp(20px, 3vw, 56px); color: var(--yellow); font: 800 clamp(1.5rem, 2.4vw, 2.5rem)/0.8 var(--head); }
+  .read b { font-size: clamp(4rem, 7.6vw, 7.5rem); font-variant-numeric: tabular-nums; }
+  .run .btn { grid-column: 11 / 13; }
+
+  .brakes { padding: clamp(80px, 11vw, 176px) 0 clamp(72px, 9vw, 144px); overflow: hidden; }
+  .size { position: relative; container-type: inline-size; margin-inline: var(--gut); height: min(72svh, 56vw); --s: clamp(16px, 3.4vw, 64px); }
+  .size :global(.drawn) { height: 100%; }
+  .size :global(.drawn svg:last-of-type) { flex-grow: 4.2; transition: flex-grow 1.2s var(--out); }
+  /* The wheel sits in the counter of the nought: 4.2 parts of 6.2, less the gaps and the stroke. */
+  .hub { position: absolute; top: calc(var(--s) + var(--gap)); bottom: calc(var(--s) + var(--gap)); right: calc(var(--s) + var(--gap)); width: calc((100% - 2 * var(--gap)) * 4.2 / 6.2 - 2 * (var(--s) + var(--gap))); border-radius: calc(var(--s) * 0.34); overflow: hidden; background: #7d776f; clip-path: inset(0 0 0 0); transition: clip-path 1.2s var(--out); }
+  .hub :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  :global(.js) .size:not([data-in]) :global(.drawn svg:last-of-type) { flex-grow: 2.8; }
+  :global(.js) .size:not([data-in]) .hub { clip-path: inset(0 0 0 9.5cqw); }
+  .copy { margin-top: 24px; row-gap: 16px; }
+  .mm { grid-column: 1 / 5; font: 800 clamp(2rem, 3.2vw, 3.25rem)/0.9 var(--head); color: var(--white); max-width: 6em; }
+  .copy h3 span { white-space: nowrap; }
+  .copy h3 { grid-column: 5 / 9; }
+  .copy p:last-child { grid-column: 9 / 13; }
+
+  @media (max-width: 760px) {
+    .top, figcaption, .copy { display: flex; flex-direction: column; align-items: flex-start; }
+    .strip { aspect-ratio: 1; }
+    .strip :global(img) { object-position: 66% 50%; }
+    .read { order: -1; } .read b { font-size: 22vw; }
+    .size { height: 104vw; --s: clamp(16px, 6vw, 44px); }
+    .size :global(.drawn svg:last-of-type) { flex-grow: 3.4; }
+    .hub { width: calc((100% - 2 * var(--gap)) * 3.4 / 5.4 - 2 * (var(--s) + var(--gap))); }
+    :global(.js) .size:not([data-in]) .hub { clip-path: inset(0 0 0 4.7cqw); }
+    .mm { max-width: none; margin-bottom: 18px; }
+  }
+</style>
+<script>
+  import { clamp, onceSeen, still } from '../scripts/motion';
+  const run = document.querySelector<HTMLElement>('[data-run]')!;
+  const live = run.querySelector<HTMLElement>('.live')!;
+  const t = run.querySelector('[data-t]')!, k = run.querySelector('[data-k]')!;
+  const again = run.querySelector<HTMLButtonElement>('[data-again]')!;
+  let raf = 0;
+  // Plays in real time: 2.1 seconds, no easing beyond the physics.
+  function go() {
+    cancelAnimationFrame(raf);
+    const from = performance.now();
+    const step = (now: number) => {
+      const s = clamp((now - from) / 1000, 0, 2.1), f = s / 2.1;
+      live.style.setProperty('--done', String(f * f));
+      t.textContent = s.toFixed(1); k.textContent = String(Math.round(f * 100));
+      if (f < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  if (still.matches) again.hidden = true;
+  else { live.style.setProperty('--done', '0'); t.textContent = '0.0'; k.textContent = '0'; onceSeen(run.querySelector('.strip')!, go, 0.6); }
+  again.addEventListener('click', go);
+  const size = document.querySelector('[data-size]')!;
+  onceSeen(size, () => size.setAttribute('data-in', ''), 0.45);
+</script>

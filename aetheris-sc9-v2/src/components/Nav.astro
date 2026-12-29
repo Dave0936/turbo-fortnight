@@ -1,0 +1,83 @@
+---
+import Drawn from './Drawn.astro';
+import { nav } from '../content';
+---
+<header class="bar" data-bar>
+  <a class="mark" href="#top" aria-label="Aetheris SC-9, back to top"><Drawn text="AETHERISSC-9" label="" data-mark /></a>
+  <nav aria-label="Main"><ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
+  <a class="go" href="#request">Commission</a>
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<div class="menu on-ink" id="menu" hidden>
+  <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="#request">Commission</a></li></ul>
+</div>
+<style>
+  .bar { --bg: var(--yellow); --fg: var(--ink); position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); padding-inline: var(--gut); display: flex; align-items: center; gap: 28px; background: var(--bg); color: var(--fg); transition: background-color 0.2s, color 0.2s; }
+  .bar a, .toggle { font: 650 1.0625rem/1 var(--text); color: inherit; text-decoration: none; }
+  .mark { display: block; padding: 14px 0; }
+  .mark :global(.drawn) { --s: 3.4px; --gap: 3px; width: 164px; height: 28px; color: inherit; align-items: flex-start; }
+  .mark :global(svg:nth-of-type(8)) { margin-right: 6px; }
+  nav { margin-left: auto; }
+  ul { display: flex; gap: 6px; }
+  nav a, .go { display: inline-flex; align-items: center; height: 44px; padding: 0 12px 2px; }
+  nav a:hover, nav a[aria-current] { box-shadow: inset 0 -5px 0 var(--fg); }
+  .go { background: var(--fg); color: var(--bg) !important; padding-inline: 18px; border: 3px solid var(--fg); transition: background-color 0.18s, color 0.18s; }
+  .go:hover { background: var(--bg); color: var(--fg) !important; }
+  .toggle { display: none; height: 44px; padding: 0 16px 2px; border: 3px solid var(--fg); background: none; cursor: pointer; }
+  .menu { position: fixed; z-index: 19; inset: 0; padding: calc(var(--bar) + 24px) var(--gut) 24px; overflow: auto; }
+  .menu[hidden] { display: none; }
+  .menu ul { flex-direction: column; gap: 4px; }
+  .menu a { display: block; font: 800 clamp(3.5rem, 19vw, 6rem)/0.95 var(--head); color: var(--fg); text-decoration: none; }
+  @media (max-width: 860px) {
+    nav, .go { display: none; }
+    .toggle { display: block; margin-left: auto; margin-right: -4px; }
+    .mark :global(.drawn) { width: 148px; }
+  }
+</style>
+<script>
+  import { lift, still } from '../scripts/motion';
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const menu = document.getElementById('menu')!;
+  const toggle = bar.querySelector<HTMLButtonElement>('.toggle')!;
+  const letters = [...bar.querySelectorAll<SVGElement>('[data-mark] svg')];
+
+  // The bar is always a solid block of the colour behind it, so its text never crosses a photograph.
+  const paint = (tone: string) => {
+    bar.style.setProperty('--bg', tone === 'ink' ? 'var(--ink)' : `var(--${tone})`);
+    bar.style.setProperty('--fg', tone === 'ink' ? 'var(--yellow)' : 'var(--ink)');
+  };
+  let tone = 'yellow';
+  const under = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { tone = (e.target as HTMLElement).dataset.tone!; if (menu.hidden) paint(tone); }
+  }, { rootMargin: '-28px 0px -100% 0px' });
+  document.querySelectorAll('[data-tone]').forEach((s) => under.observe(s));
+
+  // The small wordmark runs on the same crank as the hero.
+  if (!still.matches) {
+    let queued = false;
+    const turn = () => { queued = false; letters.forEach((l, i) => { l.style.height = `${(0.78 - 0.22 * lift(i, scrollY * 0.006 + 0.7)) * 100}%`; }); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(turn); } }, { passive: true });
+    turn();
+  }
+
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const here = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const a = links.find((l) => l.hash === '#' + e.target.id);
+      if (e.isIntersecting) a?.setAttribute('aria-current', 'true'); else a?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) here.observe(t); });
+
+  function set(open: boolean) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    paint(open ? 'ink' : tone);
+  }
+  toggle.addEventListener('click', () => set(menu.hidden));
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); toggle.focus(); } });
+  matchMedia('(min-width: 861px)').addEventListener('change', () => { if (!menu.hidden) set(false); });
+</script>

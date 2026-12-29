@@ -1,0 +1,19 @@
+{
+  "name": "aetheris-sc9-v2",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "bake": "node scripts/make-duo.mjs",
+    "dossier": "node scripts/make-dossier.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6"
+  }
+}

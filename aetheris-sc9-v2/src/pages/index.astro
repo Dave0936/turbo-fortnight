@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Figures from '../components/Figures.astro';
+import Aero from '../components/Aero.astro';
+import Kinetic from '../components/Kinetic.astro';
+import Structure from '../components/Structure.astro';
+import Cockpit from '../components/Cockpit.astro';
+import Commission from '../components/Commission.astro';
+import text from '@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url';
+import head from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
+
+const description = 'The Aetheris SC-9 is a 1,250 hp V12 hybrid hyper-GT with active aerodynamics and a carbon-fiber monocoque, limited to 24 cars.';
+const portable = process.env.PREVIEW === '1', base = portable ? '.' : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aetheris SC-9</title>
+    {portable && <meta name="claude:search" content="Second design for the Aetheris SC-9, a fictional V12 hybrid hypercar limited to 24 cars. A yellow and black poster page: the name is drawn as twelve tall letters that move like pistons above twelve photo strips, a car drives through the headline, and you can press the airspeed slider, hold to rev the V12 or run a launch. Car website, supercar product page." />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content="Aetheris SC-9" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#ffc51f" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    {[head, text].map((f) => <link rel="preload" href={f.replace(/^\/(?=assets)/, `${base}/`)} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline>document.documentElement.classList.toggle('js', !matchMedia('(prefers-reduced-motion: reduce)').matches);</script>
+  </head>
+  <body>
+    <a class="skip" href="#sc-9">Skip to content</a>
+    <Nav />
+    <main>
+      <Hero /><Figures /><Aero /><Kinetic /><Structure /><Cockpit /><Commission />
+    </main>
+    <script>
+      import { start } from '../scripts/drawn';
+      start();
+    </script>
+  </body>
+</html>
