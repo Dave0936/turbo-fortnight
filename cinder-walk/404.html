@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Cinder, Edinburgh</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#45070c">
+<style>
+@font-face { font-family: "Grenze Gotisch"; src: url(/fonts/grenze-gotisch-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Grenze; src: url(/fonts/grenze-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100svh; display: grid; grid-template-rows: 1fr auto 18svh; justify-items: center; background: linear-gradient(#45070c 82svh, #2c0407 0); color: #ffe8d6; font: 600 20px/24px Grenze, Georgia, serif; text-align: center; overflow-x: hidden; }
+.words { align-self: center; padding: 32px 20px; }
+h1 { font: 700 clamp(52px, 8vw, 124px)/.9 "Grenze Gotisch", Georgia, serif; text-wrap: balance; }
+a { display: inline-flex; align-items: center; min-height: 54px; padding: 8px 26px 10px; margin-top: 30px; background: #ff5a2c; color: #2a0306; text-decoration: none; transition: background-color .3s; }
+a:hover { background: #ffe8d6; } a:focus-visible { outline: 2px solid #ffe8d6; outline-offset: 4px; }
+.door { position: relative; width: 25svh; height: 42svh; background: #ff8a4a; box-shadow: 0 0 60px 4px rgb(255 120 50 / .3); }
+.leaf { position: absolute; inset: 3px 3px 7px; background: #360509; } .leaf::before { content: ""; position: absolute; inset: 7% 11%; background: linear-gradient(#2a0407, #2a0407) 0 0 / 100% 46% no-repeat, linear-gradient(#2a0407, #2a0407) 0 100% / 100% 48% no-repeat; } .leaf::after { content: ""; position: absolute; right: 5%; top: 49%; width: 8px; height: 30px; border-radius: 4px; background: #c9854a; }
+.door::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 5svh; background: linear-gradient(rgb(255 140 70 / .55), transparent); clip-path: polygon(0 0, 100% 0, 112% 100%, -12% 100%); }
+</style>
+</head>
+<body>
+<div class="words"><h1>We cannot find that page.</h1><a href="/">Back to the site</a></div>
+<div class="door" aria-hidden="true"><i class="leaf"></i></div>
+</body>
+</html>
