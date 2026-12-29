@@ -1,0 +1,68 @@
+.zines{background:var(--riso);padding-top:clamp(28px,4vw,64px)}
+.fit-zines{--k:7.5}
+.issue{display:grid;grid-template-columns:minmax(240px,3.2fr) 8.8fr;gap:var(--gut) calc(var(--gut)*1.5);align-items:start;padding-block:clamp(28px,4vw,64px) clamp(32px,4vw,64px)}
+.issue-text{display:grid;gap:12px;align-content:start}
+.issue-text h3{margin-top:10px}
+.lab-lead{max-width:30ch;margin-top:clamp(20px,2.4vw,40px);font-size:clamp(20px,2.1vw,32px)}
+.cover{aspect-ratio:689/977;overflow:hidden}
+/* The supplied file has a black surround, so the frame shows only the printed sheet inside it. */
+.cover img{max-width:none;width:125.4%;height:auto;margin:-12.63% 0 0 -12.63%}
+.issue-text .block{margin-top:8px}
+/* Book: five leaves in real 3D, each one a front and a back. */
+html:not(.js) :is(.book-area,.pens){display:none}
+.book-area{perspective:2600px;display:grid;gap:18px}
+.book{position:relative;width:100%;aspect-ratio:1680/1190;transform:translateX(calc(var(--shift,-1)*25%)) ;transform-style:preserve-3d;touch-action:pan-y;user-select:none;cursor:grab}
+.book:active{cursor:grabbing}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(calc(var(--a,0)*-180deg))}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#ebe6dc}
+.leaf>div:last-child{transform:rotateY(180deg)}
+.leaf img{pointer-events:none}
+.leaf>div::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000003d,#0000000f 7%,transparent 16%)}
+.leaf>div:last-child::after{background:linear-gradient(270deg,#0000003d,#0000000f 7%,transparent 16%)}
+.leaf>div::before{content:'';position:absolute;inset:0;z-index:1;background:#000;opacity:var(--shade,0);pointer-events:none}
+.staple{position:absolute;left:calc(50% - 1.5px);width:3px;height:6%;background:linear-gradient(90deg,#8d8d8a,#efefec 50%,#7c7c79);transform:translateZ(2px);opacity:var(--open,0);z-index:20}
+.staple:nth-last-child(1){top:22%}.staple:nth-last-child(2){top:72%}
+.book-ctl{display:flex;justify-content:flex-end;gap:2px}
+.book-ctl button{min-height:52px;padding:0 22px;background:var(--ink);color:#fff;font-weight:700;transition:background-color var(--quick) var(--out),color var(--quick) var(--out)}
+.book-ctl button:hover:not(:disabled){background:#fff;color:var(--ink)}
+.book-ctl button:disabled{background:transparent;color:var(--ink);cursor:default}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr}
+.supp{background:#fff;display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,2fr);align-items:end}
+.sheet{position:relative;aspect-ratio:3/4}
+.sheet canvas{mix-blend-mode:multiply;pointer-events:auto;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M4 26 8 14 22 2l6 6L16 20z' fill='%23121110' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M4 26 8 14l8 6z' fill='%23c6f21a' stroke='%23121110'/%3E%3C/svg%3E") 4 26,crosshair}
+.sheet canvas.ink{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M4 26 8 14 22 2l6 6L16 20z' fill='%23fff' stroke='%23121110' stroke-width='1.5'/%3E%3Cpath d='M4 26 8 14l8 6z' fill='%23121110' stroke='%23fff'/%3E%3C/svg%3E") 4 26,crosshair}
+.supp-text{padding:var(--gut);display:grid;gap:12px}
+.pens{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.pens button{min-height:44px;padding:0 13px;font-weight:700;background:#e7e7e3}
+.pens [data-pen=lime][aria-pressed=true]{background:var(--lime)}
+.pens [data-pen=ink][aria-pressed=true]{background:var(--ink);color:#fff}
+.pens button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.shop{position:relative}
+.shop figure{position:absolute;inset:0}
+.shop img{object-position:22% 50%}
+.hl{position:absolute;left:0;bottom:0;right:22%;font-size:clamp(18px,1.4vw,21px);font-weight:600}
+.hl span{background:var(--riso);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:3px 12px 5px var(--gut)}
+.hl h3{font-size:clamp(28px,2.7vw,42px);line-height:1.2}
+.hl p{line-height:1.62;padding-bottom:var(--gut)}
+@media (max-width:1180px){.supp{grid-template-columns:1fr;align-content:start}}
+@media (max-width:760px){
+  .fit-zines{--k:4.2}
+  .fit-zines .ln{font-stretch:100%}
+  .fit-zines .ln>span{display:block;font-stretch:calc(var(--m)*1%)}
+  .fit-zines .ln>span+span{margin-top:.02em}
+  .issue{grid-template-columns:1fr}
+  .cover{width:72%}
+  .book-area{margin-inline:calc(var(--gut)*-1);overflow:hidden;padding-block:12px}
+    .issue-text h3{margin-top:10px}
+  .book-ctl{padding-inline:var(--gut)}
+  .book-ctl button{flex:1}
+  .tiles{grid-template-columns:1fr}
+  .shop{aspect-ratio:4/5}
+  .hl{right:10%}
+}
+@media (min-width:520px) and (max-width:760px){
+  .issue-text{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px}
+  .cover{width:auto;grid-row:1/4}
+  .issue-text h3{margin-top:0}
+}

@@ -1,0 +1,82 @@
+/* Colours are sampled from the photographs: poster orange, marker lime, carton kraft. */
+@font-face{font-family:Archivo;src:url(/fonts/archivo-latin-wdth.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  color-scheme:light;
+  --paper:#f6f6f4;--ink:#121110;--riso:#f35a2c;--lime:#c6f21a;--kraft:#c69c68;
+  --gut:clamp(16px,2.2vw,36px);
+  --out:cubic-bezier(.16,1,.3,1);   /* measured on dazed100.dazed.me and indigo-laboratory.it */
+  --quick:360ms;                    /* median hover duration on dazed100.dazed.me */
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:52px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:450 17px/1.42 Archivo,'Helvetica Neue',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,figure,fieldset,table{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+h3{font-size:clamp(23px,2vw,30px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.lead{font-size:clamp(20px,1.75vw,26px);line-height:1.22;font-weight:600;letter-spacing:-.012em;text-wrap:pretty}
+.wrap{padding-inline:var(--gut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:0;top:-80px;z-index:99;background:var(--ink);color:#fff;padding:14px 18px}
+.skip:focus{top:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+::selection{background:var(--ink);color:var(--lime)}
+
+/* Headlines: every line is stretched along the width axis until it fills the sheet.
+   --k is the container width in ems, --d / --m the matching width-axis value on desktop / mobile.
+   The ratio is constant, so no script is needed. */
+.fit{container-type:inline-size;font-weight:900;--ls:-.035em}
+.fit .ln{display:block;word-spacing:.06em;letter-spacing:var(--ls);white-space:nowrap;font-size:calc(100cqi/var(--k));line-height:.8;font-stretch:calc(var(--d)*1%)}
+.fit .ln+.ln{margin-top:.02em}
+
+/* Solid block button: the label widens on hover inside a slot already sized for the wide cut. */
+.block{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;background:var(--ink);color:#fff;font-weight:700;text-align:left;transition:background-color var(--quick) var(--out),color var(--quick) var(--out)}
+.block:hover{background:#fff;color:var(--ink)}
+.link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;min-height:32px;font-weight:600}
+[data-t]>span{transition:font-stretch var(--quick) var(--out)}
+[data-t]::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-stretch:125%}
+[data-t]:is(:hover,:focus-visible)>span{font-stretch:125%}
+
+/* Packing tape. It is pulled by the scroll, never by a timer, so it needs no pause control. */
+.tape{position:relative;z-index:3;height:44px;margin-block:-22px;background:var(--riso);overflow:hidden;display:flex;align-items:center;background-image:linear-gradient(#ffffff2e 0 2px,transparent 2px calc(100% - 2px),#0000001f calc(100% - 2px))}
+.tape p{white-space:nowrap;font-weight:700;font-size:19px;letter-spacing:.005em;text-transform:uppercase;line-height:1;will-change:transform}
+.tape-top{margin-block:0;height:38px}
+.tape-top p{font-size:16px}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:scroll()){
+    .tape p{animation:pull linear both;animation-timeline:scroll(root)}
+    .tape:nth-of-type(even) p{animation-direction:reverse}
+  }
+}
+@keyframes pull{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Bar */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;height:52px;background:var(--ink);color:#fff}
+.nav a,.nav button{display:flex;flex-direction:column;justify-content:center;padding:0 18px;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap}
+.nav .mark{font-weight:900;font-size:19px;letter-spacing:-.02em;padding-left:var(--gut)}
+.nav nav{display:flex;margin-left:auto}
+.nav nav a{text-align:center}
+.nav .nav-order{flex-direction:row;align-items:center;gap:8px;background:var(--riso);color:var(--ink);font-weight:800;word-spacing:.08em;padding-inline:22px var(--gut);transition:background-color var(--quick) var(--out)}
+.nav .nav-order:hover{background:#fff}
+.count{min-width:22px;padding:1px 6px;background:var(--ink);color:#fff;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.nav :focus-visible{outline-color:#fff;outline-offset:-5px;box-shadow:none}
+.nav .nav-order:focus-visible{outline-color:var(--ink)}
+@media (max-width:760px){
+  html{scroll-padding-top:96px}
+  body{font-size:16px}
+  .fit .ln{font-stretch:calc(var(--m)*1%)}
+  .nav{flex-wrap:wrap;height:auto}
+  .nav .mark{height:48px;margin-right:auto}
+  .nav .nav-order{height:48px;padding-inline:18px}
+  .nav nav{order:3;width:100%;margin:0;border-top:1px solid #ffffff40}
+  .nav nav a{flex:1;height:44px;padding:0;font-size:15px}
+  .nav nav a[data-t]::after{display:none}
+  .nav nav a:is(:hover,:focus-visible)>span{font-stretch:100%}
+}
+/* Reduced motion: the tape stands still, copies swap instantly, pages and enlargements jump to their end state. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important}}

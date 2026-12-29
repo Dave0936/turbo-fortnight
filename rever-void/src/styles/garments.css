@@ -1,0 +1,41 @@
+.garments{display:grid;grid-template-columns:52fr 23.5fr 24.5fr;grid-template-rows:auto 1fr;background:var(--paper);padding-bottom:clamp(48px,6vw,96px)}
+.g-hoodie{grid-row:1/3}
+.g-head{grid-column:2/4;padding:clamp(56px,6vw,96px) var(--gut) clamp(32px,4vw,64px)}
+.fit-garments{--k:4.9;font-weight:800}
+.fit-garments .ln{line-height:.88}
+.plate{position:relative;aspect-ratio:3/4;overflow:hidden;background:#ddd}
+.plate img{transition:transform 750ms var(--out)}
+.plate.gl img{opacity:0}
+.g-text{padding:16px var(--gut) 0;display:grid;gap:12px;justify-items:start}
+.g-hoodie .g-text{grid-template-columns:1fr 1fr;column-gap:var(--gut);align-items:start}
+.g-hoodie h3{font-size:clamp(28px,2.9vw,44px)}
+.g-hoodie .spec{grid-column:2;grid-row:1/3}
+.g-knit{padding-left:0}
+.g-duo{margin-top:clamp(0px,7vw,120px)}
+.g-duo .g-text,.g-knit .g-text{padding-inline:16px}
+.spec{width:100%;border-top:2px solid var(--ink)}
+.spec li{border-bottom:2px solid var(--ink)}
+.spec button{width:100%;min-height:44px;text-align:left;font-weight:600;transition:font-stretch var(--quick) var(--out),background-color 120ms,padding var(--quick) var(--out)}
+.spec button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--ink);color:#fff;font-stretch:118%;padding-left:12px}
+.spec button:focus-visible{outline-offset:-3px;outline-color:var(--riso);box-shadow:none}
+/* Arrows are traced from the marker supplement. They point at the detail being enlarged. */
+.arrow{position:absolute;left:0;top:0;width:34%;color:var(--riso);background:currentColor;mask:var(--m) no-repeat 0 0/100% 100%;-webkit-mask:var(--m) no-repeat 0 0/100% 100%;opacity:0;pointer-events:none}
+.arrow-ul{--m:url(../img/arrow-ul.svg);aspect-ratio:404/621;clip-path:inset(100% 0 0 100%)}
+.arrow-dl{--m:url(../img/arrow-dl.svg);aspect-ratio:439/684;clip-path:inset(0 0 100% 100%)}
+.arrow-ur{--m:url(../img/arrow-ur.svg);aspect-ratio:361/384;clip-path:inset(100% 100% 0 0)}
+.plate.on .arrow{opacity:1;clip-path:inset(0);transition:clip-path 420ms 180ms var(--out)}
+@media (prefers-reduced-motion:reduce){.plate.on .arrow{transition:none}}
+@media (max-width:1100px) and (min-width:761px){
+  .g-hoodie .g-text{grid-template-columns:1fr}
+  .g-hoodie .spec{grid-column:1;grid-row:auto}
+}
+@media (max-width:760px){
+  .garments{display:flex;flex-direction:column;gap:44px;padding-bottom:64px}
+  .g-head{order:-1;padding:52px var(--gut) 0;margin-bottom:-16px}
+  .g-hoodie .g-text{grid-template-columns:1fr}
+  .g-hoodie .spec{grid-column:1;grid-row:auto}
+  .g-duo{margin:0 0 0 22%}
+  .g-knit{margin-right:22%}
+  .g-knit .g-text{padding-left:var(--gut)}
+  .g-duo .g-text{padding-right:var(--gut)}
+}
