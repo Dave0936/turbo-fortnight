@@ -42,3 +42,21 @@ PREVIEW=1 npx astro build
 ```
 
 This writes `dist-preview/`, where every URL is relative, so it runs from any folder on any host.
+
+## Deploy to Cloudflare
+
+The site is live as the Worker `aetheris-sc9`. Build it first with `npm run build`, then use one of these.
+
+From a computer signed in to Cloudflare, this uploads the files as static assets:
+
+```bash
+npx wrangler deploy
+```
+
+From a cloud session where that upload is refused, this uses ordinary API calls. It stores the files in the KV namespace `aetheris-sc9-files` and serves them with `cloudflare/worker.js`:
+
+```bash
+NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=your-account-id node cloudflare/deploy.mjs
+```
+
+Both publish to the same address. After switching to `wrangler deploy`, the KV namespace is no longer used and can be deleted.
