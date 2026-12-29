@@ -1,6 +1,6 @@
 // Serves the built site from KV. Each key is a path in dist/, with its type and hash as metadata.
 const missing = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title>
-<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;background:#2e3134;color:#f3f3f0;font:18px/1.5 'Times New Roman',serif"><p style="margin:0">That page does not exist.</p><a href="/" style="color:inherit">Go to the SC-9</a>`;
+<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;background:#ffc51f;color:#0c0c0c;font:700 22px/1.4 Arial,sans-serif"><p style="margin:0">That page does not exist.</p><a href="/" style="color:inherit">Go to the SC-9</a>`;
 
 export default {
   async fetch(request, env) {
