@@ -11,11 +11,25 @@ npm run dev
 
 `npm run build` writes `dist/`, which works from any folder (all paths are relative). Vite and plain modules, no runtime dependencies.
 
+## Deploy to Cloudflare
+
+Live as the Worker `rever-void-2`. To update it:
+
+```bash
+npm run deploy
+```
+
+That builds the page, packs all of `dist/` into one Worker (`scripts/worker.mjs`) and uploads it. It needs a Cloudflare login (`npx wrangler login`) or an API token. The files are packed in, not uploaded as static assets, because asset uploads are refused through the connection this was first deployed from. The trade-off is that every file request counts as a Worker request.
+
+From a machine logged in to Cloudflare you can switch to free static asset hosting: in `wrangler.jsonc`, replace `main` and `rules` with `"assets": { "directory": "./dist" }`.
+
 ## Files
 
 ```
 index.html               all copy and structure, in reading order
 vite.config.js           expands <pic name="…"> into responsive <picture> tags and fills the lists from data.js
+scripts/worker.mjs       packs dist/ into a Cloudflare Worker
+wrangler.jsonc           Worker name and settings
 src/data.js              edition sizes, dispatch days, index, photo sizes and alt text, ORDER_ENDPOINT
 src/main.js              chooses how the sheet is held
 src/modules/cut.js       cuts each spread into panels at its folds, builds the hero pleats and the edge line
