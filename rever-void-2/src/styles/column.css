@@ -58,7 +58,9 @@
   /* Hanging */
   .hang .strip { perspective: 1100px }
   .hang main, .hang section, .hang .spread, .hang footer { transform-style: preserve-3d }
-  .hang .it { transform-origin: 50% 0; backface-visibility: hidden }
+  /* A leaf that is still unfolding sits behind its containers, which must not catch its taps. */
+  .hang :is(.strip, main, section, .spread, footer) { pointer-events: none }
+  .hang .it { transform-origin: 50% 0; backface-visibility: hidden; pointer-events: auto }
   .hang .it::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #4a0626; opacity: var(--shade, 0) }
 }
 @media (min-width: 560px) and (max-width: 1000px) { body { font-size: 1.25rem } .cuts:not(.tall) { grid-template-columns: repeat(4, 1fr) } .wave { height: 20vw } }
