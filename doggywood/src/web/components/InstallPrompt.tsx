@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import qrcode from "qrcode-generator";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./Icon";
 import { Modal } from "./ui";
 import { useSession } from "../session";
@@ -11,6 +12,8 @@ import { useSession } from "../session";
  *   Until then, and in other Android browsers, we show the menu steps.
  * - iPhone / iPad: Safari has no install prompt, so we show the Share →
  *   Add to Home Screen steps.
+ * - Computer: the card stays hidden; the compact Welcome button shows a QR
+ *   code to open the site on a phone (or Chrome/Edge's own install sheet).
  * `compact` is a single button for the Welcome page; it has no "Not now".
  * A link to `/?install=1` (e.g. a "Get the app" button on another website)
  * opens the steps straight away on a phone.
@@ -70,8 +73,9 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
     return () => { listeners.delete(f); };
   }, []);
 
-  if (hidden || !tenant || tenant.clientPortal === false || !isPhone()) return null;
+  if (hidden || !tenant || tenant.clientPortal === false || (!compact && !isPhone())) return null;
   const ios = isIos();
+  const phone = isPhone();
 
   const dismiss = () => {
     try { localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 864e5)); } catch { /* private mode */ }
@@ -88,8 +92,13 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
   };
 
   const steps = howTo && (
-    <Modal title="Add to your home screen" onClose={() => setHowTo(false)}>
-      {ios ? (
+    <Modal title={phone ? "Add to your home screen" : "Get Doggywood on your phone"} onClose={() => setHowTo(false)}>
+      {!phone ? (
+        <div className="install-qr">
+          <QrCode text={`${location.origin}/?install=1`} />
+          <p className="sub2">Point your phone's camera at the code and tap the link. It opens Doggywood with the steps to add it to your home screen.</p>
+        </div>
+      ) : ios ? (
         <ol className="install-steps">
           <li>
             <span className="install-steps__icon"><Icon name="share" /></span>
@@ -154,4 +163,14 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
       {steps}
     </>
   );
+}
+
+function QrCode({ text }: { text: string }) {
+  const svg = useMemo(() => {
+    const q = qrcode(0, "M");
+    q.addData(text);
+    q.make();
+    return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  }, [text]);
+  return <div className="install-qr__code" role="img" aria-label="QR code for the Doggywood app" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
