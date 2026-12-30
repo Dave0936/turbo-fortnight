@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>1 Day sheet</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-admin" style="min-height: 1147px">
+<aside class="db-side"><div style="padding: 0 28px"><img src="../../../dubeau/public/brand/wordmark-light.svg" alt="Du Beau" style="width: 92px; height: 39px"></div><nav aria-label="Salon"><a href="SalonDay.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 6h12M8.500 12h12M8.500 18h12M3.800 6h.6M3.800 12h.6M3.800 18h.6"></path></svg>Day sheet</a><a href="SalonBookings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5"></path></svg>Bookings</a><a href="SalonClients.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.5-3.600 3-5.300 6.500-5.300s6 1.700 6.500 5.300M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.300.6 3.700 2.200 4 5"></path></svg>Clients</a><a href="SalonServices.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.500a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM7 19.900a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM9.200 8.500L20 18M9.200 15.500L20 6"></path></svg>Services</a><a href="SalonTeam.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.900 2 7.500 6"></path></svg>Team</a><a href="SalonHours.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"></path></svg>Hours &amp; policies</a></nav><p style="margin-top: auto; padding: 0 28px; font-size: 14px; line-height: 1.5; color: #BAB2A9">Signed in as Kirsty<br>Owner</p></aside>
+<main class="db-main">
+<div class="db-top">
+<div style="display: flex; align-items: center; gap: 14px"><h1 class="db-t1" style="font-size: 34px">Thursday <em>21 January</em></h1><span style="display: flex"><button type="button" class="db-icon" aria-label="Day before"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><button type="button" class="db-icon" aria-label="Day after"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></span></div>
+<a class="db-btn" href="SalonBookings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New booking</a>
+</div>
+<div class="db-split">
+<section aria-label="Day by stylist" class="db-scroll">
+<div style="min-width: 700px">
+<div style="display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #7B7269">
+<span></span>
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="4"><div style="padding: 0 8px 12px"><h2 class="db-t3">{{ c.name }}</h2><p style="font-size: 13px; color: #625951">{{ c.tier }}<br>{{ c.shift }}</p></div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); position: relative; height: 768px">
+<div style="position: relative"><sc-for list="{{ hours }}" as="h" hint-placeholder-count="12"><span class="db-num" style="position: absolute; top: {{ h.top }}; margin-top: 3px; font-size: 13px; color: #625951">{{ h.name }}</span></sc-for></div>
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="4"><div style="position: relative; border-left: 1px solid #CFC9C1; background: repeating-linear-gradient(#CFC9C1 0 1px, transparent 1px 64px)">
+<sc-for list="{{ c.off }}" as="o" hint-placeholder-count="1"><div class="db-off" style="top: {{ o.top }}; height: {{ o.h }}"></div></sc-for>
+<sc-for list="{{ c.gaps }}" as="g" hint-placeholder-count="1"><div class="db-gap" style="top: {{ g.top }}; height: {{ g.h }}"><sc-if value="{{ g.text }}" hint-placeholder-val="{{ true }}"><span>{{ g.text }}</span></sc-if></div></sc-for>
+<sc-for list="{{ c.appts }}" as="a" hint-placeholder-count="2"><button type="button" class="db-appt" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="border-width: 2px 0 0; border-style: solid; border-color: {{ a.line }}; background: {{ a.bg }}; text-align: left; display: flex; flex-direction: column; font-size: 13px; top: {{ a.top }}; height: {{ a.h }}"><b>{{ a.who }}</b><span>{{ a.what }}</span><sc-if value="{{ a.flags }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 10px; margin-top: auto; color: #5B4D43"><sc-if value="{{ a.drink }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.500h12v5.500a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.500a2.300 2.300 0 0 1 0 4.600H17M8.500 3.500v2M12.500 3.500v2"></path></svg> {{ a.drink }}</span></sc-if><sc-if value="{{ a.dog }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.500c-3 0-4.800-1.200-4.800-3 0-2.200 2.600-4.500 4.800-4.500s4.800 2.300 4.800 4.500c0 1.800-1.800 3-4.800 3zM5 12.200a1.500 1.900 0 1 0 0-3.800 1.500 1.900 0 0 0 0 3.800zM19 12.200a1.500 1.900 0 1 0 0-3.800 1.500 1.900 0 0 0 0 3.800zM9.200 8.300a1.500 2 0 1 0 0-4 1.500 2 0 0 0 0 4zM14.800 8.300a1.500 2 0 1 0 0-4 1.500 2 0 0 0 0 4z"></path></svg> Dog</span></sc-if></span></sc-if></button></sc-for>
+<sc-for list="{{ c.checks }}" as="k" hint-placeholder-count="1"><div class="db-check" style="left: 4px; right: 4px; top: {{ k.top }}; display: flex; gap: 6px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12zM12 14.800a2.800 2.800 0 1 0 0-5.600 2.800 2.800 0 0 0 0 5.600z"></path></svg> {{ k.text }}</div></sc-for>
+</div></sc-for>
+<div style="position: absolute; left: 44px; right: 0; top: 217.600px; border-top: 2px solid #8A2D20; pointer-events: none"><span class="db-num" style="position: absolute; left: -44px; top: -11px; background: #8A2D20; color: #F4F2EE; font-size: 13px; line-height: 1; padding: 4px 5px">11:24</span></div>
+</div>
+</div>
+</section>
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="db-panel" style="flex: none; gap: 14px" aria-live="polite">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><h2 class="db-t3">{{ sel.who }}</h2><span class="{{ sel.badge }}">{{ sel.test }}</span></div>
+<p style="font-size: 15px">{{ sel.full }}<br><span style="color: #625951">{{ sel.times }}</span></p>
+<p class="db-s">{{ sel.note }}</p>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><button type="button" class="db-btn db-btn--sm" style="padding: 0 6px">{{ sel.next }}</button><a class="db-btn db-btn--sm db-btn--line" href="SalonClients.html" style="padding: 0 6px">Record</a></div>
+</section>
+<section class="db-panel" style="flex: none; gap: 16px">
+<h2 class="db-t3">Walk-in patch test</h2>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<label class="db-field">Name<input class="db-input" type="text" name="name" value="{{ name }}" onChange="{{ setName }}" placeholder="Find or add a client"></label>
+<label class="db-field">Mobile<input class="db-input" type="tel" name="phone" placeholder="07"></label>
+<fieldset><legend class="db-s" style="margin-bottom: 8px">Reacted to colour before?</legend><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><button type="button" class="db-slot" aria-pressed="{{ no }}" onClick="{{ setNo }}">No</button><button type="button" class="db-slot" aria-pressed="{{ yes }}" onClick="{{ setYes }}">Yes</button></div></fieldset>
+<sc-if value="{{ yes }}" hint-placeholder-val="{{ false }}"><p class="db-note db-note--stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.800 20h18.400zM12 10v4.500M12 17v.6"></path></svg><span>Don’t test today. Speak to Kirsty first.</span></p></sc-if>
+<sc-if value="{{ no }}" hint-placeholder-val="{{ true }}"><button type="button" class="db-btn" onClick="{{ log }}">Log test, done now</button></sc-if>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><p class="db-note db-note--clear"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12.500l5 5 10-11"></path></svg><span>Logged at 11:24. Ready for colour from Saturday 23 January to Thursday 11 February, if it stays clear.</span></p><button type="button" class="db-link" onClick="{{ again }}" style="text-align: left">Log another</button></sc-if>
+</section>
+<section class="db-panel" style="flex: none; gap: 12px">
+<h2 class="db-t3">Waiting on you</h2>
+<div class="db-menu" style="font-size: 15px"><a href="SalonClients.html" style="min-height: 52px">2 patch tests to find <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a><a href="SalonBookings.html" style="min-height: 52px">1 change of time <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a><a href="SalonBookings.html" style="min-height: 52px">1 late cancellation <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></div>
+</section>
+</aside>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1147}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { id: 'eg', name: '', past: 'no', done: false }; }
+renderVals() {
+const s = this.state, px = (m) => (m - 480) / 60 * 64 + 'px', len = (m) => m / 60 * 64 - 3 + 'px', f = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const appt = (id, a, b, who, what, x) => ({ id, a, b, who, what, ...x });
+const data = [
+{ name: 'Kirsty', tier: 'Colour Master', from: 540, to: 1080, a: [
+appt('eg', 600, 675, 'Eilidh Grant', 'Balayage, colour on', { drink: 'Flat white', dog: true, full: 'Warm dimensional balayage, with Kirsty', times: '10:00 to 13:15. Developing until 12:00.', note: 'Likes it lighter round the face. Bringing Bramble, a cocker spaniel.', next: 'Start finish', test: 'Clear to 28 Jan', ok: true }),
+appt('eg', 720, 795, 'Eilidh Grant', 'Wash, cut and finish'),
+appt('cb', 870, 930, 'Catriona Bell', 'Copper gloss', { full: 'Rich copper gloss, with Kirsty', times: '14:30 to 16:30', note: 'Patch test runs out tonight, so today still counts.', next: 'Check in', test: 'Last day', drink: 'Tea' }),
+appt('cb', 960, 990, 'Catriona Bell, finish', '')
+], g: [[675, 720, ''], [930, 960, '']], k: [[693, 'Check Ava'], [932, 'Check Ava']] },
+{ name: 'Isla', tier: 'Senior', from: 480, to: 960, a: [
+appt('fr', 480, 540, 'Fiona Reid', 'Ribbons, colour on', { full: 'Brunette ribbons & depth, with Isla', times: '08:00 to 10:45', note: 'All done. Rebook in ten weeks.', next: 'Pay', test: 'Clear to 27 Jan', ok: true }),
+appt('fr', 585, 645, 'Fiona Reid', 'Wash and finish'),
+appt('mk', 660, 720, 'Moira Kerr', 'Precision bob', { full: 'Textured precision bob, with Isla', times: '11:00 to 12:00', note: 'No colour, so no patch test.', next: 'Finish', test: 'Not needed', none: true }),
+appt('jl', 780, 840, 'Jan Lennox', 'Blonde, colour on', { drink: 'Prosecco', full: 'Creamy blonde face-frame, with Isla', times: '13:00 to 15:15', note: 'Allergic to nuts, so no biscuits.', next: 'Check in', test: 'Clear to 3 Feb', ok: true }),
+appt('jl', 880, 915, 'Jan Lennox, finish', '')
+], g: [[540, 585, 'Developing'], [840, 880, 'Developing']], k: [] },
+{ name: 'Ross', tier: 'Senior', from: 720, to: 1200, a: [
+appt('rs', 750, 840, 'Rhona Shaw', 'Bridal trial', { drink: 'Prosecco', full: 'Bridal trial, with Ross', times: '12:30 to 14:00', note: 'Wedding in May. Bringing photos and her veil.', next: 'Check in', test: 'Not needed', none: true }),
+appt('dm', 1020, 1080, 'Dougie Muir', 'Cut and finish', { full: 'Cut and finish, with Ross', times: '17:00 to 18:00', note: 'First visit.', next: 'Check in', test: 'Not needed', none: true })
+], g: [], k: [] },
+{ name: 'Ava', tier: 'Apprentice, with Kirsty', from: 540, to: 1020, a: [
+appt('bm', 570, 720, 'Beth Muir', 'Training cut', { full: 'Training model cut, with Ava', times: '09:30 to 12:00. Kirsty checks at 09:30, 11:30 and the end.', note: 'Reduced rate. Happy to be photographed.', next: 'Finish', test: 'Not needed', none: true, drink: 'Tea' }),
+appt('ah', 840, 965, 'Ailsa Hume', 'Training foils', { full: 'Training model foils, with Ava', times: '14:00 to 16:05. Kirsty checks at 14:00, 15:36 and the end.', note: 'Reduced rate. Half head.', next: 'Check in', test: 'Clear to 3 Feb', ok: true })
+], g: [], k: [] }
+];
+const cols = data.map((c) => ({ name: c.name, tier: c.tier, shift: f(c.from) + ' to ' + f(c.to),
+off: [[480, c.from], [c.to, 1200]].filter(([a, b]) => b > a).map(([a, b]) => ({ top: px(a), h: (b - a) / 60 * 64 + 'px' })),
+gaps: c.g.map(([a, b, text]) => ({ top: px(a), h: len(b - a), text })), checks: c.k.map(([a, text]) => ({ top: px(a), text })),
+appts: c.a.map((a) => ({ ...a, on: a.id === s.id, top: px(a.a), h: len(a.b - a.a), drink: a.drink || '', dog: !!a.dog, flags: !!(a.drink || a.dog), line: a.id === s.id ? '#231F1C' : '#5B4D43', bg: a.id === s.id ? '#D0C0AF' : '#F4F2EE', pick: () => this.setState({ id: a.id }) })) }));
+const x = data.flatMap((c) => c.a).find((a) => a.id === s.id && a.full);
+return { cols, hours: Array.from({ length: 12 }, (_, i) => ({ name: i === 3 ? '' : f(480 + i * 60), top: i * 64 + 'px' })),
+sel: { ...x, badge: 'db-badge ' + (x.ok ? 'db-badge--clear' : x.none ? 'db-badge--line' : 'db-badge--wait') },
+name: s.name, setName: (e) => this.setState({ name: e.target.value }), no: s.past === 'no', yes: s.past === 'yes', setNo: () => this.setState({ past: 'no' }), setYes: () => this.setState({ past: 'yes' }),
+done: s.done, open: !s.done, log: () => this.setState({ done: true }), again: () => this.setState({ done: false, name: '' }) };
+}
+}
+</script>
+</body>
+</html>

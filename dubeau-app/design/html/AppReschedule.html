@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Ask for another time</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-phone" style="min-height: 844px">
+<header class="db-phead"><a class="db-icon" href="AppBooking.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><img src="../../../dubeau/public/brand/wordmark-ink.svg" alt="Du Beau" style="width: 76px; height: 32px"><a class="db-icon" href="tel:+441506238700" aria-label="Call the salon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3.2l1.6 4.4-2.2 1.6a12 12 0 0 0 5.9 5.9l1.6-2.2 4.4 1.6V18a2.5 2.5 0 0 1-2.7 2.5A16 16 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5z"></path></svg></a></header>
+<main class="db-body" style="gap: 26px">
+<div><h1 class="db-t1">Another<br><em>time?</em></h1><p style="margin-top: 14px">Tell us what suits and we’ll come back to you. Your 10:00 on Thursday 21 January stays yours until then.</p></div>
+<fieldset><legend class="db-s" style="margin-bottom: 10px">Days that work</legend><div class="db-slots"><sc-for list="{{ days }}" as="d" hint-placeholder-count="4"><button type="button" class="db-slot" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}">{{ d.name }}</button></sc-for></div></fieldset>
+<fieldset><legend class="db-s" style="margin-bottom: 10px">Time of day</legend><div class="db-slots" style="grid-template-columns: repeat(3, 1fr)"><sc-for list="{{ parts }}" as="d" hint-placeholder-count="3"><button type="button" class="db-slot" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}">{{ d.name }}</button></sc-for></div></fieldset>
+<p class="db-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500s6 6.600 6 10.800a6 6 0 0 1-12 0C6 10.100 12 3.500 12 3.500z"></path></svg><span>Your patch test covers colour up to Thursday 28 January. After that you’d need a new one.</span></p>
+<label class="db-field">Anything else?<input class="db-input" type="text" name="note" placeholder="Only if it’s with Kirsty"></label>
+</main>
+<div class="db-bar" style="flex-direction: column; align-items: stretch; gap: 8px"><a class="db-btn" href="AppBooking.html">Send request</a><p style="text-align: center">Less than 48 hours away? Please ring us.</p></div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { days: ['Wed', 'Thu'], part: 'Evening' }; }
+renderVals() {
+const s = this.state;
+return {
+days: ['Wed', 'Thu', 'Fri', 'Sat'].map((name) => ({ name, on: s.days.includes(name), pick: () => this.setState({ days: s.days.includes(name) ? s.days.filter((d) => d !== name) : [...s.days, name] }) })),
+parts: ['Morning', 'Afternoon', 'Evening'].map((name) => ({ name, on: s.part === name, pick: () => this.setState({ part: name }) }))
+};
+}
+}
+</script>
+</body>
+</html>

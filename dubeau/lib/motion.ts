@@ -1,31 +1,26 @@
 import gsap from "gsap";
 
-/** The lean of the slash in the du/beau logo: run divided by rise. */
-const SLASH = 0.36;
+export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
-/**
- * Uncovers a frame from left to right along the angle of the logo's slash while
- * the photograph inside settles back to size.
- */
-export function slashWipe(frame: HTMLElement, vars: gsap.TimelineVars = {}) {
-  const lean = ((frame.offsetHeight * SLASH) / frame.offsetWidth) * 100;
-  const edge = { x: 0 };
-  const cut = () => {
-    frame.style.clipPath = `polygon(0% 0%, ${edge.x}% 0%, ${edge.x - lean}% 100%, 0% 100%)`;
-  };
-  cut();
-  return gsap
-    .timeline(vars)
-    .to(edge, {
-      x: 100 + lean,
-      duration: 1.4,
-      ease: "power3.inOut",
-      onUpdate: cut,
-      onComplete: () => {
-        frame.style.clipPath = "";
-      },
-    })
-    .from(frame.querySelectorAll("img"), { scale: 1.16, duration: 2, ease: "expo.out" }, 0.15);
+const COVERED = "inset(100% 0% 0% 0%)";
+const CLEAR = "inset(0% 0% 0% 0%)";
+
+/** One photograph rises over another laid beneath it. */
+export function riseOver(frame: HTMLElement, duration = 0.65) {
+  gsap.killTweensOf(frame);
+  return gsap.fromTo(frame, { clipPath: COVERED }, { clipPath: CLEAR, duration, ease: "power3.out", clearProps: "clipPath" });
 }
 
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+/**
+ * Uncovers a photograph from its foot upwards. The picture eases up with the
+ * edge, by less than the edge travels, so it never shows a gap.
+ */
+export function uncover(frame: HTMLElement, { size, duration = 0.95, ...vars }: gsap.TimelineVars & { size?: number; duration?: number } = {}) {
+  const together = { duration, ease: "power3.out" };
+  const timeline = gsap.timeline(vars).fromTo(frame, { clipPath: COVERED }, { clipPath: CLEAR, ...together, clearProps: "clipPath" }, 0);
+  frame.querySelectorAll("img").forEach((img) => {
+    const rest = size ?? Number(gsap.getProperty(img, "scale"));
+    timeline.fromTo(img, { y: frame.offsetHeight * 0.12, scale: rest * 1.06 }, { y: 0, scale: rest, ...together }, 0);
+  });
+  return timeline;
+}

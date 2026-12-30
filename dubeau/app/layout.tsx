@@ -1,26 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { Colophon } from "@/components/Colophon";
 import { Masthead } from "@/components/Masthead";
+import { Motion } from "@/components/Motion";
 import { hours, site } from "@/content/site";
 import { bookingHref } from "@/lib/booking";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const cormorant = localFont({
+const bodoni = localFont({
   src: [
-    { path: "./fonts/cormorant-garamond-latin-300-normal.woff2", weight: "300", style: "normal" },
-    { path: "./fonts/cormorant-garamond-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/bodoni-moda-latin-opsz-normal.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/bodoni-moda-latin-opsz-italic.woff2", weight: "400 900", style: "italic" },
   ],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const windSong = localFont({
-  src: "./fonts/windsong-latin-400-normal.woff2",
-  variable: "--font-windsong",
-  weight: "400",
+  variable: "--font-bodoni",
   display: "swap",
 });
 
@@ -49,7 +42,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#b8ab9d" };
+export const viewport: Viewport = { themeColor: "#3e3632" };
 
 const business = {
   "@context": "https://schema.org",
@@ -58,12 +51,12 @@ const business = {
   url: site.url,
   email: site.email,
   telephone: site.phones[0].href.replace("tel:", ""),
-  image: `${site.url}/images/dubeau/e76af4ff.jpeg`,
+  image: `${site.url}/images/dubeau/calder-road-frontage.jpg`,
   address: {
     "@type": "PostalAddress",
     streetAddress: `${site.address.street}, ${site.address.area}`,
     addressLocality: site.address.town,
-    addressRegion: "West Lothian",
+    addressRegion: site.address.region,
     postalCode: site.address.postcode,
     addressCountry: "GB",
   },
@@ -76,23 +69,25 @@ const business = {
   award: `${site.award.title}, ${site.award.body} ${site.award.year}`,
 };
 
-/** Holds the opening spread back until its sequence starts. See globals.css. */
-const holdOpening = `if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.dataset.motion="wait";setTimeout(function(){delete d.dataset.motion},2500)}`;
+/** Marks that scripts run, and holds the opening back until it plays. See globals.css. */
+const beforePaint = `document.documentElement.dataset.js="";if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.dataset.motion="wait";setTimeout(function(){delete d.dataset.motion},2500)}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en-GB"
-      className={`${cormorant.variable} ${windSong.variable} ${dmSans.variable}`}
+      className={`${bodoni.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: holdOpening }} />
+        <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>
       <body>
-        <Masthead bookHref={bookingHref()} />
-        {children}
-        <Colophon />
+        <div className="pg">
+          <Masthead bookHref={bookingHref()} />
+          {children}
+        </div>
+        <Motion />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(business).replace(/</g, "\\u003c") }}

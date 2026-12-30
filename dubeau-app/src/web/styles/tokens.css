@@ -1,0 +1,39 @@
+/* Du Beau Hair & Beauty: design tokens. Same variable names as the grooming app, so this file is a straight swap. */
+:root {
+  --ground: #E9E5E0;        /* plaster: the page */
+  --ink: #231F1C;           /* espresso: text, main buttons */
+  --ink-soft: #625951;      /* secondary text on plaster and paper */
+  --accent: #D0C0AF;        /* clay: accent on dark, never text on plaster */
+  --accent-strong: #5B4D43; /* umber: hover, focus, links in use */
+  --accent-pale: #D9D3CB;   /* selected and quiet fills */
+  --grey-subtle: #F4F2EE;   /* paper: raised surfaces and fields */
+  --grey-light: #EFECE8;
+  --grey-line: #CFC9C1;     /* hairlines */
+  --grey: #7B7269;          /* field underlines, icons at rest */
+  --red: #8A2D20;
+
+  /* New for Du Beau */
+  --taupe: #CAC3BC;         /* bars and headers */
+  --taupe-ink: #403932;     /* secondary text on taupe */
+  --leather: #3E3632;       /* dark panels */
+  --on-dark: #BAB2A9;       /* secondary text on leather and espresso */
+  --clear-bg: #D9DDCB; --clear: #43533A;
+  --wait-bg: #EFDCB8;  --wait: #74490B;
+  --stop-bg: #F0D3C9;  --stop: #8A2D20;
+
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+
+  /* Du Beau is square-cornered throughout. */
+  --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0;
+  --radius-2xl: 0; --radius-sheet: 0; --radius-nav: 0; --radius-pill: 0;
+
+  --shadow-card: none;
+  --shadow-nav: none;
+
+  --target-min: 44px; --control-h: 50px; --button-h: 50px; --button-h-lg: 54px;
+  --icon-btn: 44px; --nav-h: 68px;
+}

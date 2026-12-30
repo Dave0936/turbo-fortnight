@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>3 Bookings and cancellations</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-admin" style="min-height: 1074px">
+<aside class="db-side"><div style="padding: 0 28px"><img src="../../../dubeau/public/brand/wordmark-light.svg" alt="Du Beau" style="width: 92px; height: 39px"></div><nav aria-label="Salon"><a href="SalonDay.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 6h12M8.500 12h12M8.500 18h12M3.800 6h.6M3.800 12h.6M3.800 18h.6"></path></svg>Day sheet</a><a href="SalonBookings.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5"></path></svg>Bookings</a><a href="SalonClients.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.5-3.600 3-5.300 6.500-5.300s6 1.700 6.500 5.300M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.300.6 3.700 2.200 4 5"></path></svg>Clients</a><a href="SalonServices.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.500a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM7 19.900a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM9.200 8.500L20 18M9.200 15.500L20 6"></path></svg>Services</a><a href="SalonTeam.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.900 2 7.500 6"></path></svg>Team</a><a href="SalonHours.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"></path></svg>Hours &amp; policies</a></nav><p style="margin-top: auto; padding: 0 28px; font-size: 14px; line-height: 1.5; color: #BAB2A9">Signed in as Kirsty<br>Owner</p></aside>
+<main class="db-main">
+<div class="db-top"><h1 class="db-t1" style="font-size: 34px">Bookings</h1><button type="button" class="db-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New booking</button></div>
+<div class="db-tabs" role="group" aria-label="Filter bookings"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" class="db-tab" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.name }}</button></sc-for></div>
+<div class="db-split">
+<div style="display: flex; flex-direction: column; gap: 34px">
+<div class="db-scroll"><table class="db-table" style="min-width: 640px"><thead><tr><th scope="col" style="width: 23%">When</th><th scope="col" style="width: 20%">Client</th><th scope="col" style="width: 25%">Service</th><th scope="col" style="width: 16%">Held with</th><th scope="col" style="width: 16%">Status</th></tr></thead>
+<tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="7"><tr data-on="{{ r.sel }}"><td class="db-num">{{ r.when }}</td><th scope="row"><button type="button" class="db-pick" onClick="{{ r.pick }}">{{ r.name }}</button></th><td>{{ r.what }}<br><span class="db-s">{{ r.who }}</span></td><td>{{ r.held }}</td><td><span class="{{ r.badge }}">{{ r.status }}</span></td></tr></sc-for></tbody></table></div>
+<section><h2 class="db-t3">What’s been done</h2><ol class="db-rows" style="margin-top: 12px; font-size: 15px"><sc-for list="{{ log }}" as="l" hint-placeholder-count="3"><li style="display: grid; grid-template-columns: 152px 1fr; gap: 16px; padding: 12px 0"><span class="db-num" style="color: #625951">{{ l.when }}</span><span>{{ l.what }}</span></li></sc-for></ol></section>
+</div>
+<section class="db-panel" aria-label="Phoned to cancel">
+<div><h2 class="db-t2">Phoned <em>to cancel</em></h2><p style="margin-top: 8px; font-size: 15px">{{ b.name }}<br><span style="color: #625951">{{ b.what }}, {{ b.when }}</span></p></div>
+<fieldset><legend class="db-s" style="margin-bottom: 8px">When did they ring?</legend><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><sc-for list="{{ calls }}" as="c" hint-placeholder-count="4"><button type="button" class="db-slot" style="font-size: 14px" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.name }}</button></sc-for></div></fieldset>
+<dl style="border-bottom: 1px solid #CFC9C1"><sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 11px 12px; border-top: 1px solid #CFC9C1; font-size: 15px; background: {{ t.bg }}; font-weight: {{ t.w }}"><dt>{{ t.name }}</dt><dd>{{ t.fee }}</dd></div></sc-for></dl>
+<p class="db-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"></path></svg><span>{{ notice }}</span></p>
+<fieldset><legend class="sr">What would you like to do?</legend><div class="db-rows"><sc-for list="{{ acts }}" as="a" hint-placeholder-count="2"><label class="db-opt" style="padding: 13px 0; font-size: 15px"><input type="radio" name="act" checked="{{ a.on }}" onChange="{{ a.pick }}" style="margin-top: 3px"><span>{{ a.name }}<br><span class="db-s">{{ a.sub }}</span></span></label></sc-for></div></fieldset>
+<sc-if value="{{ needs }}" hint-placeholder-val="{{ false }}"><label class="db-field">Reason, for the record<input class="db-input" type="text" name="reason" value="{{ reason }}" onChange="{{ setReason }}" placeholder="Unwell, family, our mistake"></label></sc-if>
+<button type="button" class="db-btn" disabled="{{ cant }}" onClick="{{ save }}">{{ cta }}</button>
+</section>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1074}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { tab: 'Coming up', id: 'nf', call: 1, act: 0, reason: '', saved: '' }; }
+renderVals() {
+const s = this.state;
+const all = [
+['cb', 'Catriona Bell', 'Today, 14:30', 'Rich copper gloss', 'Kirsty', 'Visa 4242', 'Confirmed', 'clear', 'Coming up'],
+['nf', 'Nina Forsyth', 'Sat 23 Jan, 11:00', 'Creamy blonde face-frame', 'Isla', 'Visa 1881', 'Confirmed', 'clear', 'Coming up'],
+['gk', 'Gill Kane', 'Sat 23 Jan, 13:30', 'Textured precision bob', 'Ross', 'Deposit £X', 'Confirmed', 'clear', 'Coming up'],
+['mi', 'Morag Innes', 'Wed 27 Jan, 12:30', 'Brunette ribbons & depth', 'Isla', 'Visa 0077', 'Needs a test', 'stop', 'Coming up'],
+['et', 'Esme Tait', 'Thu 28 Jan, 17:00', 'Rich copper gloss', 'Kirsty', 'Mastercard 4444', 'Wants to move', 'wait', 'Coming up'],
+['lf', 'Lorna Fyfe', 'Sat 30 Jan, 10:00', 'Warm dimensional balayage', 'First available', 'Not saved yet', 'Waiting on you', 'wait', 'Coming up'],
+['pd', 'Pippa Dow', 'Wed 20 Jan, 18:00', 'Cut and finish', 'Ross', 'Visa 5556', 'Didn’t turn up', 'stop', 'Fee to decide'],
+['fr', 'Fiona Reid', 'Today, 08:00', 'Brunette ribbons & depth', 'Isla', 'Visa 0341', 'Done', 'line', 'Past'],
+['hm', 'Heather Milne', 'Sat 16 Jan, 09:00', 'Bridal & occasion styling', 'Ross', 'Deposit £X', 'Cancelled, free', 'line', 'Cancelled']
+].map(([id, name, when, what, who, held, status, st, tab]) => ({ id, name, when, what, who: 'With ' + (who === 'First available' ? 'first available' : who), held, status, tab, badge: 'db-badge db-badge--' + st }));
+const b = all.find((x) => x.id === s.id), dep = b.held.startsWith('Deposit'), took = dep ? 'the deposit' : '£X';
+const calls = [['Wednesday, 16:05', 0, 'Rang 66 hours 55 minutes before, so there’s no charge.'], ['Today, 11:24', 1, 'Rang 47 hours 36 minutes before. It was free until 11:00 today.'], ['On the day', 2, 'Rang on the day itself.'], ['Didn’t turn up', 2, 'No call, and they didn’t turn up.']];
+const [, tier, note] = calls[s.call], fees = [dep ? 'Free, refund deposit' : 'Free', dep ? 'Keep deposit' : '50%', dep ? 'Keep deposit' : '100%'];
+const free = tier === 0, waive = !free && s.act === 1;
+return {
+tabs: ['Coming up', 'Fee to decide', 'Past', 'Cancelled'].map((name) => ({ name, on: name === s.tab, pick: () => this.setState({ tab: name }) })),
+rows: all.filter((r) => r.tab === s.tab).map((r) => ({ ...r, sel: String(r.id === s.id), pick: () => this.setState({ id: r.id, act: 0, reason: '' }) })), b,
+calls: calls.map(([name], i) => ({ name, on: i === s.call, pick: () => this.setState({ call: i, act: 0 }) })),
+tiers: ['48 hours or more', 'Less than 48 hours', 'Same day, or no-show'].map((name, i) => ({ name, fee: fees[i], bg: i === tier ? '#D0C0AF' : 'transparent', w: i === tier ? 500 : 400 })),
+notice: note,
+acts: free ? [{ name: 'Cancel, no charge', sub: dep ? 'The deposit goes back to their card.' : 'Their saved card is removed.', on: true, pick: () => {} }] : [['Charge ' + (dep ? 'nothing more' : took), dep ? 'The deposit is kept.' : 'From the card ending ' + b.held.slice(-4) + '. They get a receipt.'], ['Let them off', dep ? 'The deposit goes back to their card.' : 'Nothing is taken.']].map(([name, sub], i) => ({ name, sub, on: s.act === i, pick: () => this.setState({ act: i }) })),
+needs: waive, reason: s.reason, setReason: (e) => this.setState({ reason: e.target.value }), cant: waive && s.reason.trim().length < 3,
+cta: free ? 'Cancel booking' : waive ? 'Cancel, no charge' : dep ? 'Cancel, keep deposit' : 'Cancel and charge £X',
+save: () => this.setState({ saved: b.name + ' cancelled by phone. ' + (free ? 'No charge.' : waive ? 'Let off: ' + s.reason : dep ? 'Deposit kept.' : 'Charged £X.') }),
+log: [...(s.saved ? [{ when: 'Today, 11:24', what: s.saved + ' By Kirsty.' }] : []), { when: 'Today, 09:12', what: 'Pippa Dow marked as didn’t turn up. By Ross.' }, { when: 'Wed 20 Jan, 14:40', what: 'Esme Tait asked to move to an evening.' }, { when: 'Thu 14 Jan, 10:05', what: 'Heather Milne cancelled by phone. Deposit £X refunded. By Kirsty.' }]
+};
+}
+}
+</script>
+</body>
+</html>

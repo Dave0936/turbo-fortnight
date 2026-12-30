@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>2 Patch test</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-phone" style="min-height: 981px">
+<header class="db-phead"><a class="db-icon" href="AppStylist.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><img src="../../../dubeau/public/brand/wordmark-ink.svg" alt="Du Beau" style="width: 76px; height: 32px"><a class="db-icon" href="tel:+441506238700" aria-label="Call the salon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3.2l1.6 4.4-2.2 1.6a12 12 0 0 0 5.9 5.9l1.6-2.2 4.4 1.6V18a2.5 2.5 0 0 1-2.7 2.5A16 16 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5z"></path></svg></a></header>
+<main class="db-body" style="gap: 26px">
+<div>
+<h1 class="db-t1">First,<br><em>a patch test</em></h1>
+<p style="margin-top: 14px">This service uses colour, and we don’t have a current patch test for you. It’s a dab behind the ear, it takes under two minutes, and it keeps you safe.</p>
+</div>
+<figure aria-label="A patch test counts from 48 hours until 3 weeks after it is done">
+<div style="display: grid; grid-template-columns: 22fr 78fr; gap: 3px"><span style="height: 14px; box-shadow: inset 0 0 0 1px #7B7269"></span><span style="height: 14px; background: #43533A"></span></div>
+<figcaption style="display: grid; grid-template-columns: 22fr 78fr; gap: 3px; margin-top: 8px; font-size: 14px; line-height: 1.4"><span style="color: #625951">48 hours<br>to settle</span><span style="color: #43533A; padding-left: 14px">Ready for colour, up to 3 weeks<br>after your test</span></figcaption>
+</figure>
+<div class="db-rows" role="radiogroup" aria-label="How would you like to do this?">
+<div>
+<label class="db-opt"><input type="radio" name="path" checked="{{ test }}" onChange="{{ setTest }}"><span><span class="db-t3" style="display: block">Have one here first</span><span class="db-s">Walk in, or pick a time.</span></span></label>
+<sc-if value="{{ test }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 0 0 20px 34px">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><sc-for list="{{ slots }}" as="t" hint-placeholder-count="4"><button type="button" class="db-slot" style="font-size: 14px" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.name }}</button></sc-for></div>
+<p class="db-s" style="margin-top: 12px">Your colour can then be any day from <b style="font-weight: 500; color: #231F1C">{{ from }}</b> to <b style="font-weight: 500; color: #231F1C">{{ to }}</b>.</p>
+</div>
+</sc-if>
+</div>
+<div>
+<label class="db-opt"><input type="radio" name="path" checked="{{ ask }}" onChange="{{ setAsk }}"><span><span class="db-t3" style="display: block">Ask the salon to check</span><span class="db-s">If you’ve had one with us that isn’t showing.</span></span></label>
+<sc-if value="{{ ask }}" hint-placeholder-val="{{ false }}"><p class="db-note db-note--wait" style="margin: 0 0 20px 34px"><span>We’ll hold your time and ring you. It isn’t confirmed until we’ve found your test.</span></p></sc-if>
+</div>
+</div>
+<p class="db-s">Reacted to colour before? Please ring us before booking: <a href="tel:+441506238700" style="color: #231F1C; text-underline-offset: 5px">01506 238700</a></p>
+</main>
+<div class="db-bar" style="flex-direction: column; align-items: stretch; gap: 4px; padding-bottom: 12px"><a class="db-btn" href="AppTimes.html">{{ cta }}</a><a class="db-link" href="AppServices.html" style="text-align: center">Choose something without colour</a></div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":981}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { path: 'test', slot: 2 }; }
+renderVals() {
+const slots = [
+{ name: 'Walk in today', from: 'Friday 8 January', to: 'Wednesday 27 January' },
+{ name: 'Thu 7 Jan, 12:30', from: 'Wednesday 13 January', to: 'Thursday 28 January' },
+{ name: 'Thu 7 Jan, 17:30', from: 'Wednesday 13 January', to: 'Thursday 28 January' },
+{ name: 'Fri 8 Jan, 09:15', from: 'Wednesday 13 January', to: 'Friday 29 January' }
+];
+const { path, slot } = this.state;
+return {
+test: path === 'test', ask: path === 'ask',
+setTest: () => this.setState({ path: 'test' }), setAsk: () => this.setState({ path: 'ask' }),
+slots: slots.map((t, i) => ({ ...t, on: i === slot, pick: () => this.setState({ slot: i }) })),
+from: slots[slot].from, to: slots[slot].to,
+cta: path === 'test' ? 'Book test and choose a time' : 'Hold a time while you check'
+};
+}
+}
+</script>
+</body>
+</html>

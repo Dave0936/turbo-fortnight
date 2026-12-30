@@ -1,0 +1,777 @@
+diff --git a/index.html b/index.html
+index c599894..18228dc 100644
+--- a/index.html
++++ b/index.html
+@@ -3,27 +3,23 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+-    <title>Doggywood Pet Grooming · Livingston</title>
+-    <meta name="description" content="Dog grooming at Unit 4a, Craigshill Mall, Livingston. Full grooms, bath & blow-dry, puppy intros and de-sheds, Monday to Friday 09:00–17:00. Book online or call 01506 238370." />
+-    <meta name="theme-color" content="#C9A7EB" />
++    <title>Du Beau Hair &amp; Beauty · Livingston</title>
++    <meta name="description" content="Book a visit at Du Beau Hair &amp; Beauty, 46 Calder Road, Bellsquarry, Livingston, or call 01506 238700." />
++    <meta name="theme-color" content="#CAC3BC" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+     <!-- Add to Home Screen: installs like an app on iPhone and Android, no app store needed. -->
+     <link rel="manifest" href="/manifest.webmanifest" />
+     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+     <meta name="apple-mobile-web-app-capable" content="yes" />
+     <meta name="mobile-web-app-capable" content="yes" />
+-    <meta name="apple-mobile-web-app-title" content="Doggywood" />
++    <meta name="apple-mobile-web-app-title" content="Du Beau" />
+     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+-    <link rel="canonical" href="https://doggywood-pet-grooming.david-e1a.workers.dev/" />
+-    <meta property="og:title" content="Doggywood Pet Grooming" />
+-    <meta property="og:description" content="Weekday dog grooming at Craigshill Mall, Livingston." />
+-    <meta property="og:image" content="/assets/photos/welcome-cockapoo.jpg" />
+-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
++    <link rel="canonical" href="/" />
++    <meta property="og:title" content="Du Beau Hair &amp; Beauty" />
++    <meta property="og:description" content="Hair and beauty in Bellsquarry, Livingston." />
+     <!-- Filled at the edge by the Worker (HTMLRewriter) with the live config; this static copy is the fallback. -->
+     <script type="application/ld+json" id="local-business">
+-      {"@context":"https://schema.org","@type":["PetStore","LocalBusiness"],"name":"Doggywood Pet Grooming","legalName":"Doggywood Pet Grooming Limited","telephone":"+441506238370","address":{"@type":"PostalAddress","streetAddress":"Unit 4a, Craigshill Mall, The Mall","addressLocality":"Livingston","postalCode":"EH54 5ED","addressCountry":"GB"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"17:00"}]}
++      {"@context":"https://schema.org","@type":"HairSalon","name":"Du Beau Hair & Beauty","telephone":"+441506238700","address":{"@type":"PostalAddress","streetAddress":"46 Calder Road, Bellsquarry","addressLocality":"Livingston","postalCode":"EH54 9AA","addressCountry":"GB"}}
+     </script>
+   </head>
+   <body>
+diff --git a/package-lock.json b/package-lock.json
+index e2d813f..566691c 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,11 +1,11 @@
+ {
+-  "name": "doggywood-pet-grooming",
++  "name": "du-beau-app",
+   "version": "1.0.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "doggywood-pet-grooming",
++      "name": "du-beau-app",
+       "version": "1.0.0",
+       "dependencies": {
+         "@supabase/supabase-js": "^2.45.0",
+diff --git a/package.json b/package.json
+index 9fd820a..d1507d4 100644
+--- a/package.json
++++ b/package.json
+@@ -1,17 +1,15 @@
+ {
+-  "name": "doggywood-pet-grooming",
++  "name": "du-beau-app",
+   "private": true,
+   "version": "1.0.0",
+   "type": "module",
+-  "description": "Doggywood Pet Grooming: client booking app, staff run-sheet and owner admin. React SPA + Hono API on Cloudflare Workers.",
++  "description": "Du Beau Hair & Beauty: client booking app, staff run-sheet and owner admin. React SPA + Hono API on Cloudflare Workers.",
+   "scripts": {
+     "dev": "vite",
+     "dev:worker": "npm run build && wrangler dev",
+     "build": "tsc -p tsconfig.json --noEmit && vite build",
+     "preview": "npm run build && wrangler dev",
+     "deploy": "npm run build && wrangler deploy",
+-    "build:live": "CLOUDFLARE_ENV=live npm run build",
+-    "deploy:live": "npm run build:live && wrangler deploy",
+     "typecheck": "tsc -p tsconfig.json --noEmit",
+     "test": "vitest run",
+     "test:d1": "TEST_DATA_MODE=d1 vitest run",
+diff --git a/src/shared/seo.ts b/src/shared/seo.ts
+index 0e14a0e..04d66cf 100644
+--- a/src/shared/seo.ts
++++ b/src/shared/seo.ts
+@@ -1,36 +1,33 @@
+ import { tenant } from "./tenant";
+ 
+-/** LocalBusiness JSON-LD (PetStore + grooming service) for the salon. */
++/** LocalBusiness JSON-LD (HairSalon) for the salon. */
+ export function localBusinessJsonLd(opts: { url: string; facebookUrl?: string | null }) {
+   const t = tenant;
+   return {
+     "@context": "https://schema.org",
+-    "@type": ["PetStore", "LocalBusiness"],
++    "@type": "HairSalon",
+     "@id": `${opts.url}/#business`,
+     name: t.name,
+     legalName: t.legalName,
+-    description: "Dog grooming salon at Craigshill Mall, Livingston: full grooms, bath & blow-dry, puppy intros, de-sheds and nail tidies. Monday to Friday, 09:00–17:00.",
++    description: "Hair and beauty salon at 46 Calder Road, Bellsquarry, Livingston.",
+     url: opts.url,
+     telephone: t.phone.e164,
+-    image: `${opts.url}/assets/photos/welcome-cockapoo.jpg`,
+-    logo: `${opts.url}/assets/logos/doggywood-logo-black.svg`,
+-    priceRange: "££",
++    logo: `${opts.url}/assets/logos/du-beau-ink.svg`,
+     address: {
+       "@type": "PostalAddress",
+-      streetAddress: `${t.address.unit}, ${t.address.building}, ${t.address.street}`,
++      streetAddress: t.address.street,
+       addressLocality: t.address.town,
+       postalCode: t.address.postcode,
+       addressRegion: "West Lothian",
+       addressCountry: "GB",
+     },
+-    geo: { "@type": "GeoCoordinates", latitude: t.address.geo.lat, longitude: t.address.geo.lng },
++    ...(t.address.geo ? { geo: { "@type": "GeoCoordinates", latitude: t.address.geo.lat, longitude: t.address.geo.lng } } : {}),
+     openingHoursSpecification: [
+-      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:00" },
++      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Wednesday", "Thursday"], opens: "08:00", closes: "20:00" },
++      { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "08:00", closes: "18:00" },
++      { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "08:00", closes: "16:00" },
+     ],
+-    makesOffer: [
+-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Dog grooming", serviceType: "Pet grooming" } },
+-    ],
+-    identifier: { "@type": "PropertyValue", propertyID: "Companies House", value: t.companyNumber },
++    ...(t.companyNumber ? { identifier: { "@type": "PropertyValue", propertyID: "Companies House", value: t.companyNumber } } : {}),
+     ...(opts.facebookUrl ? { sameAs: [opts.facebookUrl] } : {}),
+   };
+ }
+diff --git a/src/shared/status.ts b/src/shared/status.ts
+index b587de4..22eb3cf 100644
+--- a/src/shared/status.ts
++++ b/src/shared/status.ts
+@@ -24,13 +24,13 @@ export function nextStatus(s: GroomStatus): GroomStatus | null {
+ export function statusMessage(s: GroomStatus, dogName: string): string | null {
+   switch (s) {
+     case "checked_in":
+-      return `${dogName} is checked in at Doggywood and settling in. We'll text you when they're ready.`;
++      return `${dogName} is checked in at Du Beau and settling in. We'll text you when they're ready.`;
+     case "bathing":
+       return `${dogName} is in the bath now.`;
+     case "drying_styling":
+       return `Nearly there: ${dogName} is drying & styling.`;
+     case "ready_for_collection":
+-      return `${dogName} is ready for collection at Doggywood, Unit 4a Craigshill Mall. Questions? Call ${tenant.phone.display}.`;
++      return `${dogName} is ready for collection at Du Beau, 46 Calder Road, Bellsquarry. Questions? Call ${tenant.phone.display}.`;
+     default:
+       return null;
+   }
+@@ -39,7 +39,7 @@ export function statusMessage(s: GroomStatus, dogName: string): string | null {
+ export const postTemplates: { id: PostTemplate; label: string; build: (v: Record<string, string>) => string }[] = [
+   { id: "makeover", label: "Makeover", build: (v) => `✨ Makeover Monday! ${v.dog || "This gorgeous pup"} came in for a ${v.service || "full groom"} with ${v.groomer || "the team"} and left fresh, fluffy & home by teatime.\n\nBook your pup in Mon–Fri at Craigshill Mall: ${v.link}` },
+   { id: "last_minute_slot", label: "Last-minute slot", build: (v) => `🐾 Slot just opened! ${v.slot || "A weekday slot"} with ${v.groomer || "one of our groomers"} is free for a ${v.service || "groom"}.\n\nFirst to book gets it: ${v.link} or call ${tenant.phone.display}.` },
+-  { id: "holiday_closure", label: "Holiday closure", build: (v) => `📅 Heads up: Doggywood is closed ${v.dates || "on the bank holiday"}. We're open again ${v.reopen || "the next weekday"} from 09:00.\n\nBook ahead: ${v.link}` },
++  { id: "holiday_closure", label: "Holiday closure", build: (v) => `📅 Heads up: Du Beau is closed ${v.dates || "on the bank holiday"}. We're open again ${v.reopen || "the next weekday"} from 09:00.\n\nBook ahead: ${v.link}` },
+   { id: "seasonal_reminder", label: "Seasonal reminder", build: (v) => `🌼 ${v.season || "Moulting season"} is here! A de-shed or bath & blow-dry keeps coats comfy and your sofa fur-free.\n\nMon–Fri, 09:00–17:00 at Craigshill Mall: ${v.link}` },
+ ];
+ 
+diff --git a/src/shared/tenant.ts b/src/shared/tenant.ts
+index 728fc09..ba27839 100644
+--- a/src/shared/tenant.ts
++++ b/src/shared/tenant.ts
+@@ -1,4 +1,4 @@
+-// Tenant configuration for Doggywood Pet Grooming.
++// Tenant configuration for Du Beau Hair & Beauty.
+ // This is the single place for brand, contact, hours, packages, prices and
+ // policies. Anything marked `confirm` is a placeholder awaiting sign-off
+ // from Debbie (owner) before launch.
+@@ -29,25 +29,25 @@ export interface AddOn {
+ }
+ 
+ export const tenant = {
+-  id: "doggywood",
+-  name: "Doggywood Pet Grooming",
+-  legalName: "Doggywood Pet Grooming Limited",
+-  companyNumber: "SC494226",
+-  tagline: "Pampered pups, Mon to Fri, at Craigshill Mall.",
++  id: "du-beau",
++  name: "Du Beau Hair & Beauty",
++  legalName: "Du Beau Hair & Beauty",
++  companyNumber: "", // ask the salon
++  tagline: "Hair and beauty in Bellsquarry, Livingston.",
+   ownerName: "Debbie",
+   address: {
+-    unit: "Unit 4a",
+-    building: "Craigshill Mall",
+-    street: "The Mall",
++    unit: "",
++    building: "",
++    street: "46 Calder Road, Bellsquarry",
+     town: "Livingston",
+-    postcode: "EH54 5ED",
++    postcode: "EH54 9AA",
+     country: "GB",
+-    oneLine: "Unit 4a, Craigshill Mall, The Mall, Livingston EH54 5ED",
+-    geo: { lat: 55.8913, lng: -3.4986 }, // approximate; confirm
++    oneLine: "46 Calder Road, Bellsquarry, Livingston EH54 9AA",
++    geo: null as { lat: number; lng: number } | null, // ask the salon
+   },
+   phone: {
+-    display: "01506 238370",
+-    e164: "+441506238370",
++    display: "01506 238700",
++    e164: "+441506238700",
+     /** Mobile that receives SMS (an 01506 landline can't). confirm */
+     smsNumber: null as string | null,
+   },
+@@ -64,7 +64,7 @@ export const tenant = {
+     /** Set FB_PAGE_URL in the Worker env once confirmed; it overrides this. */
+     pageUrl: null as string | null,
+     pageId: null as string | null,
+-    searchFallback: "https://www.facebook.com/search/top?q=Doggywood%20Pet%20Grooming%20Livingston",
++    searchFallback: "https://www.facebook.com/search/top?q=Du%20Beau%20Hair%20Beauty%20Livingston",
+   },
+   dropOff: {
+     title: "Drop-off & collection",
+diff --git a/src/shared/types.ts b/src/shared/types.ts
+index 75e8f2c..899a8af 100644
+--- a/src/shared/types.ts
++++ b/src/shared/types.ts
+@@ -126,7 +126,7 @@ export interface Intake {
+ 
+ export interface Booking {
+   id: string;
+-  reference: string; // short human reference, e.g. DW-7K3Q
++  reference: string; // short human reference, e.g. DB-7K3Q
+   accessToken: string; // lets a guest open their own booking/status
+   clientId: string;
+   dogId: string;
+diff --git a/src/web/api.ts b/src/web/api.ts
+index dc78fd3..ce5d9fc 100644
+--- a/src/web/api.ts
++++ b/src/web/api.ts
+@@ -15,7 +15,7 @@ export function setAccessToken(t: string | null) {
+ }
+ 
+ export class ApiError extends Error {
+-  constructor(public status: number, message: string) {
++  constructor(public status: number, message: string, public code?: string) {
+     super(message);
+   }
+ }
+@@ -33,11 +33,15 @@ export async function api<T = any>(path: string, init: RequestInit & { json?: un
+   try {
+     res = await fetch(`/api${path}`, { ...init, headers, body });
+   } catch {
+-    throw new ApiError(0, navigator.onLine === false ? "You're offline. Check your signal and try again." : "We couldn't reach Doggywood. Check your connection and try again.");
++    throw new ApiError(0, navigator.onLine === false ? "You're offline. Check your signal and try again." : "We couldn't reach Du Beau. Check your connection and try again.");
+   }
+   const text = await res.text();
+   const data = text ? (() => { try { return JSON.parse(text); } catch { return text; } })() : null;
+-  if (!res.ok) throw new ApiError(res.status, (data && typeof data === "object" && data.error) || `Request failed (${res.status})`);
++  if (!res.ok) {
++    // Doggywood answers { error }. The Du Beau contract answers { code, message }.
++    const said = data && typeof data === "object" ? data : {};
++    throw new ApiError(res.status, said.message || said.error || `Request failed (${res.status})`, said.code);
++  }
+   return data as T;
+ }
+ 
+diff --git a/src/web/components/ClientGate.tsx b/src/web/components/ClientGate.tsx
+index d04c160..98a2850 100644
+--- a/src/web/components/ClientGate.tsx
++++ b/src/web/components/ClientGate.tsx
+@@ -16,7 +16,7 @@ export function ClientGate({ children }: { children: ReactNode }) {
+   return (
+     <div className="phone">
+       <main className="screen" style={{ alignItems: "center", textAlign: "center", justifyContent: "center" }}>
+-        <img src={LOGO_BLACK} alt="Doggywood Pet Grooming" width={120} height={120} style={{ objectFit: "contain" }} />
++        <img src={LOGO_BLACK} alt="Du Beau Hair & Beauty" width={120} height={120} style={{ objectFit: "contain" }} />
+         <h1 className="h5">Book by phone for now</h1>
+         <p className="sub1" style={{ maxWidth: 320, lineHeight: 1.45 }}>
+           Online booking isn't open yet. Call us on {tenant.phone.display} and we'll find a time for your dog.
+diff --git a/src/web/components/InstallPrompt.tsx b/src/web/components/InstallPrompt.tsx
+index b6a6bd8..9599327 100644
+--- a/src/web/components/InstallPrompt.tsx
++++ b/src/web/components/InstallPrompt.tsx
+@@ -5,7 +5,7 @@ import { Modal } from "./ui";
+ import { useSession } from "../session";
+ 
+ /**
+- * "Add Doggywood to your home screen" card for clients.
++ * "Add Du Beau to your home screen" card for clients.
+  *
+  * - Android / Chrome: the browser's own install sheet, one tap, once Chrome
+  *   offers it (it can hold back until the visitor has used the site a bit).
+@@ -92,11 +92,11 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
+   };
+ 
+   const steps = howTo && (
+-    <Modal title={phone ? "Add to your home screen" : "Get Doggywood on your phone"} onClose={() => setHowTo(false)}>
++    <Modal title={phone ? "Add to your home screen" : "Get Du Beau on your phone"} onClose={() => setHowTo(false)}>
+       {!phone ? (
+         <div className="install-qr">
+           <QrCode text={`${location.origin}/?install=1`} />
+-          <p className="sub2">Point your phone's camera at the code and tap the link. It opens Doggywood with the steps to add it to your home screen.</p>
++          <p className="sub2">Point your phone's camera at the code and tap the link. It opens Du Beau with the steps to add it to your home screen.</p>
+         </div>
+       ) : ios ? (
+         <ol className="install-steps">
+@@ -110,7 +110,7 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
+           </li>
+           <li>
+             <span className="install-steps__icon install-steps__icon--logo"><img src="/icons/apple-touch-icon.png" alt="" /></span>
+-            <span>Tap <b>Add</b>. Doggywood is now on your home screen, ready to open like any app.</span>
++            <span>Tap <b>Add</b>. Du Beau is now on your home screen, ready to open like any app.</span>
+           </li>
+         </ol>
+       ) : (
+@@ -125,7 +125,7 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
+           </li>
+           <li>
+             <span className="install-steps__icon install-steps__icon--logo"><img src="/icons/icon-192.png" alt="" /></span>
+-            <span>Tap <b>Install</b>. Doggywood is now on your home screen, ready to open like any app.</span>
++            <span>Tap <b>Install</b>. Du Beau is now on your home screen, ready to open like any app.</span>
+           </li>
+         </ol>
+       )}
+@@ -138,7 +138,7 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
+       <>
+         <button type="button" className="install-pill tap" onClick={install}>
+           <img src="/icons/icon-192.png" alt="" width={22} height={22} />
+-          Add Doggywood to your phone
++          Add Du Beau to your phone
+         </button>
+         {steps}
+       </>
+@@ -147,10 +147,10 @@ export function InstallPrompt({ compact = false }: { compact?: boolean }) {
+ 
+   return (
+     <>
+-      <section className="install-card" aria-label="Add Doggywood to your home screen">
++      <section className="install-card" aria-label="Add Du Beau to your home screen">
+         <img src="/icons/apple-touch-icon.png" alt="" width={52} height={52} />
+         <div className="install-card__text">
+-          <h2 className="install-card__title">Add Doggywood to your phone</h2>
++          <h2 className="install-card__title">Add Du Beau to your phone</h2>
+           <p className="sub2">Book in two taps and follow the groom live. No app store needed.</p>
+           <button type="button" className="dw-btn dw-btn--accent dw-btn--sm" onClick={install}>
+             {ios || !deferred ? "Show me how" : "Add to home screen"}
+@@ -172,5 +172,5 @@ function QrCode({ text }: { text: string }) {
+     q.make();
+     return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+   }, [text]);
+-  return <div className="install-qr__code" role="img" aria-label="QR code for the Doggywood app" dangerouslySetInnerHTML={{ __html: svg }} />;
++  return <div className="install-qr__code" role="img" aria-label="QR code for the Du Beau app" dangerouslySetInnerHTML={{ __html: svg }} />;
+ }
+diff --git a/src/web/components/ui.tsx b/src/web/components/ui.tsx
+index a00fb29..b4cbd77 100644
+--- a/src/web/components/ui.tsx
++++ b/src/web/components/ui.tsx
+@@ -6,8 +6,8 @@ import { api, post } from "../api";
+ import { useSession } from "../session";
+ import { Icon } from "./Icon";
+ 
+-export const LOGO_BLACK = "/assets/logos/doggywood-logo-black.svg";
+-export const LOGO_WHITE = "/assets/logos/doggywood-logo-white.svg";
++export const LOGO_BLACK = "/assets/logos/du-beau-ink.svg";
++export const LOGO_WHITE = "/assets/logos/du-beau-light.svg";
+ 
+ /** Load data with loading/error state and a reload function. */
+ export function useLoad<T>(path: string | null, deps: unknown[] = []) {
+@@ -194,7 +194,7 @@ export function DropOffCard() {
+         ))}
+       </ul>
+       <p className="sub2">{tenant.dropOff.disclaimer}</p>
+-      <a className="link-btn tap" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Doggywood Pet Grooming, Craigshill Mall, Livingston EH54 5ED")}`} target="_blank" rel="noopener">
++      <a className="link-btn tap" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Du Beau Hair & Beauty, 46 Calder Road, Bellsquarry, Livingston EH54 9AA")}`} target="_blank" rel="noopener">
+         Open in Maps
+       </a>
+     </section>
+@@ -207,7 +207,7 @@ export function SiteFooter() {
+   return (
+     <footer className="site-footer">
+       <span>
+-        {tenant.legalName} · Company no. {tenant.companyNumber}
++        {tenant.legalName}
+       </span>
+       <span>{tenant.address.oneLine}</span>
+       <span>{tenant.hours.display} · {tenant.hours.closedDisplay}</span>
+@@ -270,7 +270,7 @@ export function Modal({ title, children, onClose }: { title: string; children: R
+ 
+ export function LogoButton() {
+   return (
+-    <Link to="/home" className="logo-btn" aria-label="Doggywood home">
++    <Link to="/home" className="logo-btn" aria-label="Du Beau home">
+       <img src={LOGO_BLACK} alt="" />
+     </Link>
+   );
+diff --git a/src/web/main.tsx b/src/web/main.tsx
+index d5ad5c8..95c5afb 100644
+--- a/src/web/main.tsx
++++ b/src/web/main.tsx
+@@ -8,6 +8,7 @@ import "./styles/tokens.css";
+ import "./styles/components.css";
+ import "./styles/app.css";
+ import "./styles/motion.css";
++import "./styles/dubeau.css";
+ import { MotionRoot } from "./motion";
+ 
+ createRoot(document.getElementById("root")!).render(
+diff --git a/src/web/pages/admin/AdminLayout.tsx b/src/web/pages/admin/AdminLayout.tsx
+index 764da63..44a79de 100644
+--- a/src/web/pages/admin/AdminLayout.tsx
++++ b/src/web/pages/admin/AdminLayout.tsx
+@@ -23,7 +23,7 @@ export function AdminLayout({ title, action, children }: { title: string; action
+       <header className="dw-topbar">
+         <Link to="/admin" className="dw-topbar__brand" style={{ textDecoration: "none" }}>
+           <img src={LOGO_WHITE} alt="" />
+-          Doggywood admin
++          Du Beau admin
+         </Link>
+         <nav aria-label="Admin">
+           {tabs.map((t) => (
+diff --git a/src/web/pages/admin/Facebook.tsx b/src/web/pages/admin/Facebook.tsx
+index 7ef695e..4dc2759 100644
+--- a/src/web/pages/admin/Facebook.tsx
++++ b/src/web/pages/admin/Facebook.tsx
+@@ -92,7 +92,7 @@ export function Facebook() {
+       <div className="fb-status">
+         <span className={`dw-tag ${data?.connected ? "dw-tag--ink" : "dw-tag--pale"}`}>{data?.connected ? "Connected" : "Practice mode"}</span>
+         <p className="sub1">{data?.connected
+-          ? "Posts go straight to the Doggywood Facebook page."
++          ? "Posts go straight to the Du Beau Facebook page."
+           : "Not connected to Facebook yet. You can write, schedule and save drafts; Post now saves a draft until the page token is added."}</p>
+       </div>
+       <div className="cols">
+@@ -137,7 +137,7 @@ export function Facebook() {
+           <article className="fb-preview">
+             <div className="fb-preview__head">
+               <span className="avatar-lg" style={{ width: 40, height: 40, background: "var(--accent)" }}><img src={LOGO_BLACK} alt="" style={{ objectFit: "contain", padding: 4 }} /></span>
+-              <span className="stack-sm" style={{ gap: 0 }}>{tenant?.name ?? "Doggywood Pet Grooming"}<span className="sub3">{when ? `Scheduled · ${new Date(when).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Just now"} · 🌍</span></span>
++              <span className="stack-sm" style={{ gap: 0 }}>{tenant?.name ?? "Du Beau Hair & Beauty"}<span className="sub3">{when ? `Scheduled · ${new Date(when).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Just now"} · 🌍</span></span>
+             </div>
+             <div className="fb-preview__body">{caption || "Your caption appears here."}</div>
+             {hasPhoto && (
+diff --git a/src/web/pages/client/Account.tsx b/src/web/pages/client/Account.tsx
+index 329356b..59574b8 100644
+--- a/src/web/pages/client/Account.tsx
++++ b/src/web/pages/client/Account.tsx
+@@ -62,7 +62,7 @@ export function Account() {
+             {unknownEmail ? (
+               <>
+                 <p className="sub2">
+-                  You're signed in as <b>{unknownEmail}</b>, but that email isn't set up for Doggywood yet. Ask Debbie to add it as your sign-in email on the Groomers page.
++                  You're signed in as <b>{unknownEmail}</b>, but that email isn't set up for Du Beau yet. Ask Debbie to add it as your sign-in email on the Groomers page.
+                 </p>
+                 <button className="dw-btn dw-btn--outline dw-btn--block" onClick={() => signInAs(null)}>Use a different email</button>
+               </>
+diff --git a/src/web/pages/client/Confirmed.tsx b/src/web/pages/client/Confirmed.tsx
+index cc7a940..8639c3b 100644
+--- a/src/web/pages/client/Confirmed.tsx
++++ b/src/web/pages/client/Confirmed.tsx
+@@ -12,9 +12,9 @@ function icsFor(b: any, dogName: string) {
+   const start = salonInstant(b.date, b.startMin);
+   const end = salonInstant(b.date, b.readyMin);
+   const ics = [
+-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doggywood//Booking//EN", "BEGIN:VEVENT",
++    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Du Beau//Booking//EN", "BEGIN:VEVENT",
+     `UID:${b.id}@doggywood`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
+-    `SUMMARY:${dogName} at Doggywood (${getPackage(b.packageId).name})`,
++    `SUMMARY:${dogName} at Du Beau (${getPackage(b.packageId).name})`,
+     `LOCATION:${tenantConfig.address.oneLine.replace(/,/g, "\\,")}`,
+     `DESCRIPTION:Ref ${b.reference}. Call ${tenantConfig.phone.display} to change.`,
+     "END:VEVENT", "END:VCALENDAR",
+diff --git a/src/web/pages/client/Home.tsx b/src/web/pages/client/Home.tsx
+index 1142704..9f1f93e 100644
+--- a/src/web/pages/client/Home.tsx
++++ b/src/web/pages/client/Home.tsx
+@@ -31,8 +31,8 @@ export function Home() {
+     <div className="phone">
+       <main className="screen screen--nav">
+         <header className="app-header">
+-          <a className="loc" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Craigshill Mall Livingston EH54 5ED")}`} target="_blank" rel="noopener">
+-            <Icon name="location" /> Craigshill Mall, Livingston
++          <a className="loc" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("46 Calder Road Bellsquarry Livingston EH54 9AA")}`} target="_blank" rel="noopener">
++            <Icon name="location" /> Bellsquarry, Livingston
+           </a>
+           <div className="row" style={{ gap: 8 }}>
+             {tenant && (
+@@ -43,7 +43,7 @@ export function Home() {
+             <LogoButton />
+           </div>
+         </header>
+-        <h1 className="h-hero">Pamper your pup with a proper Doggywood groom.</h1>
++        <h1 className="h-hero">Pamper your pup with a proper Du Beau groom.</h1>
+         <label className="dw-search">
+           <Icon name="search" />
+           <span className="sr-only">Search grooms</span>
+diff --git a/src/web/pages/client/Intake.tsx b/src/web/pages/client/Intake.tsx
+index 2221078..1e1d7cf 100644
+--- a/src/web/pages/client/Intake.tsx
++++ b/src/web/pages/client/Intake.tsx
+@@ -213,7 +213,7 @@ export function Intake() {
+         <div className="check-list">
+           <label className="dw-check">
+             <input type="checkbox" checked={draft.socialPhotoConsent} onChange={(e) => setDraft({ socialPhotoConsent: e.target.checked })} />
+-            Share {draft.dog.name || "my dog"}'s makeover photos on the Doggywood Facebook page
++            Share {draft.dog.name || "my dog"}'s makeover photos on the Du Beau Facebook page
+           </label>
+           <label className="dw-check">
+             <input type="checkbox" checked={draft.policyAccepted} onChange={(e) => setDraft({ policyAccepted: e.target.checked })} />
+diff --git a/src/web/pages/client/Welcome.tsx b/src/web/pages/client/Welcome.tsx
+index f165477..8102f56 100644
+--- a/src/web/pages/client/Welcome.tsx
++++ b/src/web/pages/client/Welcome.tsx
+@@ -17,7 +17,7 @@ export function Welcome() {
+         <div className="welcome__photo">
+           <img src="/assets/photos/welcome-cockapoo.jpg" alt="Freshly groomed cockapoo" />
+           <span className="welcome__logo">
+-            <img src={LOGO_BLACK} alt="Doggywood Pet Grooming" width={64} height={64} />
++            <img src={LOGO_BLACK} alt="Du Beau Hair & Beauty" width={64} height={64} />
+           </span>
+           {tenant?.demoAuth && (
+             <Link to="/account" className="welcome__demo">Try the demo</Link>
+@@ -25,7 +25,7 @@ export function Welcome() {
+         </div>
+         <section className="welcome__sheet" aria-label="Welcome">
+           <h1 className="welcome__title">Fresh, fluffy &amp; home by teatime</h1>
+-          <p className="welcome__meta">Craigshill Mall, Livingston · Mon–Fri, 09:00–17:00</p>
++          <p className="welcome__meta">46 Calder Road, Bellsquarry, Livingston</p>
+           <div className="welcome__actions">
+             <Link to="/home" className="dw-btn dw-btn--accent dw-btn--block">
+               Book a groom <Icon name="arrow-forward" size={20} />
+diff --git a/src/web/pages/staff/RunSheet.tsx b/src/web/pages/staff/RunSheet.tsx
+index ddd79ce..6d35105 100644
+--- a/src/web/pages/staff/RunSheet.tsx
++++ b/src/web/pages/staff/RunSheet.tsx
+@@ -33,7 +33,7 @@ export function RunSheet() {
+ 
+   if (!actor || actor.role === "client")
+     return (
+-      <div className="phone"><main className="screen"><Notice>The run-sheet is for Doggywood staff. <Link to="/account?signin=1">Sign in</Link></Notice></main></div>
++      <div className="phone"><main className="screen"><Notice>The run-sheet is for Du Beau staff. <Link to="/account?signin=1">Sign in</Link></Notice></main></div>
+     );
+ 
+   const rows = data?.rows ?? [];
+@@ -63,7 +63,7 @@ export function RunSheet() {
+             <span style={{ color: "var(--accent)", fontWeight: 700, fontSize: 14 }}>Staff · Run-sheet</span>
+             <h1 className="tnum">{data ? formatDate(data.date) : "…"}</h1>
+           </div>
+-          <Link to={actor.role === "staff" ? "/account" : "/admin"} aria-label="Doggywood admin">
++          <Link to={actor.role === "staff" ? "/account" : "/admin"} aria-label="Du Beau admin">
+             <img src={LOGO_WHITE} alt="" width={60} height={52} style={{ objectFit: "contain" }} />
+           </Link>
+         </div>
+diff --git a/src/worker/seed.ts b/src/worker/seed.ts
+index 6fbe3d5..10eb0db 100644
+--- a/src/worker/seed.ts
++++ b/src/worker/seed.ts
+@@ -50,11 +50,11 @@ export function buildSeed(todayArg?: string): SeedData {
+   const created = `${addDays(today, -200)}T09:00:00.000Z`;
+   let n = 0;
+   const id = (p: string) => `${p}_${String(++n).padStart(4, "0")}`;
+-  const ref = () => "DW-" + Array.from({ length: 4 }, () => REF[Math.floor(rand() * REF.length)]).join("");
++  const ref = () => "DB-" + Array.from({ length: 4 }, () => REF[Math.floor(rand() * REF.length)]).join("");
+   const token = () => Array.from({ length: 24 }, () => REF[Math.floor(rand() * REF.length)]).join("").toLowerCase();
+ 
+   const groomers: Groomer[] = [
+-    { id: "gr_debbie", name: "Debbie", initials: "D", role: "Owner & groomer", bio: "Owner of Doggywood. Grooms every breed and size, and takes the trickiest coats herself.", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: ["nervous_dogs", "hand_scissoring", "large_breeds", "puppies", "reactive_dogs"], active: true, isOwner: true },
++    { id: "gr_debbie", name: "Debbie", initials: "D", role: "Owner & groomer", bio: "Owner of Du Beau. Grooms every breed and size, and takes the trickiest coats herself.", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: ["nervous_dogs", "hand_scissoring", "large_breeds", "puppies", "reactive_dogs"], active: true, isOwner: true },
+     { id: "gr_kerry", name: "Kerry", initials: "KM", role: "Senior groomer", bio: "Hand-scissoring fan and calm with nervous pups. 9 years grooming.", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: ["nervous_dogs", "hand_scissoring", "large_breeds"], active: true },
+     { id: "gr_jade", name: "Jade", initials: "JR", role: "Groomer", bio: "Puppy intros and first grooms. Endless patience and treats.", working: { days: [1, 2, 3, 4], startMin: 540, endMin: 1020 }, skills: ["puppies", "nervous_dogs"], active: true },
+     { id: "gr_amy", name: "Amy", initials: "AL", role: "Groomer", bio: "Big dogs, double coats and de-sheds.", working: { days: [2, 3, 4, 5], startMin: 540, endMin: 900 }, skills: ["large_breeds", "reactive_dogs"], active: true },
+diff --git a/src/worker/services/bookings.ts b/src/worker/services/bookings.ts
+index 7d0b976..bce5f86 100644
+--- a/src/worker/services/bookings.ts
++++ b/src/worker/services/bookings.ts
+@@ -11,7 +11,7 @@ import type { Repository } from "../repo/types";
+ import { notify } from "./notify";
+ 
+ const REF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+-const randomRef = () => "DW-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => REF[b % REF.length]).join("");
++const randomRef = () => "DB-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => REF[b % REF.length]).join("");
+ const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
+ 
+ export async function loadCtx(repo: Repository, from: string, to: string): Promise<Ctx> {
+@@ -132,7 +132,7 @@ export async function createBooking(env: Env, repo: Repository, actor: Actor | n
+   await repo.bookings.insert(booking);
+   const groomer = ctx.groomers.find((g) => g.id === groomerId)!;
+   const link = `${baseUrl(env)}/status/${booking.id}?t=${booking.accessToken}`;
+-  const body = `You're booked! ${dog.name}: ${getPackage(booking.packageId).name} with ${groomer.name}, ${formatDate(booking.date)} ${formatTime(booking.startMin)}. Ready about ${formatTime(booking.readyMin)}. Doggywood, Unit 4a Craigshill Mall. Track: ${link}`;
++  const body = `You're booked! ${dog.name}: ${getPackage(booking.packageId).name} with ${groomer.name}, ${formatDate(booking.date)} ${formatTime(booking.startMin)}. Ready about ${formatTime(booking.readyMin)}. Du Beau, 46 Calder Road, Bellsquarry. Track: ${link}`;
+   if (input.silent) return { booking, dog, client };
+   await notify(env, repo, { channel: "sms", to: client.mobile, body, kind: "booking_confirmation", bookingId: booking.id });
+   if (client.email) await notify(env, repo, { channel: "email", to: client.email, subject: `You're booked: ${dog.name}, ${formatDate(booking.date)}`, body, kind: "booking_confirmation", bookingId: booking.id });
+@@ -284,7 +284,7 @@ export async function clientMove(env: Env, repo: Repository, b: Booking, to: { d
+   const done = async (moved: Booking) => {
+     const [dog, client] = await Promise.all([repo.dogs.get(b.dogId), repo.clients.get(b.clientId)]);
+     const when = `${formatDate(moved.date)} at ${formatTime(moved.startMin)}`;
+-    if (client) await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog?.name ?? "Your dog"}'s groom is now ${when}. Ref ${b.reference}. Doggywood`, kind: "booking_confirmation", bookingId: b.id });
++    if (client) await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog?.name ?? "Your dog"}'s groom is now ${when}. Ref ${b.reference}. Du Beau`, kind: "booking_confirmation", bookingId: b.id });
+     await notify(env, repo, { channel: "sms", to: tenant.phone.smsNumber ?? tenant.phone.e164, body: `${dog?.name ?? "A dog"} moved online: ${formatDate(b.date)} ${formatTime(b.startMin)} to ${when} (${b.reference}).`, kind: "booking_confirmation", bookingId: b.id });
+     return moved;
+   };
+diff --git a/src/worker/services/facebook.ts b/src/worker/services/facebook.ts
+index 8f0c4be..0e092b6 100644
+--- a/src/worker/services/facebook.ts
++++ b/src/worker/services/facebook.ts
+@@ -1,4 +1,4 @@
+-// Meta Graph API posting to the Doggywood Facebook Page.
++// Meta Graph API posting to the Du Beau Facebook Page.
+ // With FB_PAGE_ID + FB_PAGE_ACCESS_TOKEN set, posts go live; without them
+ // the composer runs in practice mode: drafts and schedules are kept, and
+ // "publishing" is refused with a clear message instead of failing silently.
+diff --git a/src/worker/services/notify.ts b/src/worker/services/notify.ts
+index c3282ec..b2dc406 100644
+--- a/src/worker/services/notify.ts
++++ b/src/worker/services/notify.ts
+@@ -34,7 +34,7 @@ export async function notify(env: Env, repo: Repository, msg: Msg): Promise<Outb
+       await sendSms(env, msg.to, msg.body);
+       row.status = "sent";
+     } else if (msg.channel === "email" && env.RESEND_API_KEY && env.EMAIL_FROM) {
+-      await sendEmail(env, msg.to, msg.subject ?? "Doggywood Pet Grooming", msg.body);
++      await sendEmail(env, msg.to, msg.subject ?? "Du Beau Hair & Beauty", msg.body);
+       row.status = "sent";
+     } else {
+       row.status = "mocked";
+diff --git a/src/worker/services/reminders.ts b/src/worker/services/reminders.ts
+index 4fb8443..7a82858 100644
+--- a/src/worker/services/reminders.ts
++++ b/src/worker/services/reminders.ts
+@@ -38,7 +38,7 @@ export async function sendDueReminders(env: Env, repo: Repository, at = new Date
+       to: client.mobile,
+       kind: "reminder_48h",
+       bookingId: b.id,
+-      body: `Reminder: ${dog.name}'s ${getPackage(b.packageId).name.toLowerCase()} is ${formatDate(b.date)} at ${formatTime(b.startMin)}, Doggywood, Unit 4a Craigshill Mall. Need to move it? Call ${tenant.phone.display}.`,
++      body: `Reminder: ${dog.name}'s ${getPackage(b.packageId).name.toLowerCase()} is ${formatDate(b.date)} at ${formatTime(b.startMin)}, Du Beau, 46 Calder Road, Bellsquarry. Need to move it? Call ${tenant.phone.display}.`,
+     });
+     sent++;
+   }
+diff --git a/src/worker/services/series.ts b/src/worker/services/series.ts
+index ca4e80d..1d9b357 100644
+--- a/src/worker/services/series.ts
++++ b/src/worker/services/series.ts
+@@ -82,7 +82,7 @@ export async function createSeries(env: Env, repo: Repository, actor: Actor, r:
+   const price = priceFor(r.packageId, f);
+   const bookings: Booking[] = rows.map((row) => ({
+     id: crypto.randomUUID(),
+-    reference: `DW-S${String(row.occurrence).padStart(2, "0")}${series.id.slice(0, 2).toUpperCase()}`,
++    reference: `DB-S${String(row.occurrence).padStart(2, "0")}${series.id.slice(0, 2).toUpperCase()}`,
+     accessToken: crypto.randomUUID().replace(/-/g, ""),
+     clientId: dog.clientId,
+     dogId: dog.id,
+@@ -176,9 +176,9 @@ export async function sendSchedule(env: Env, repo: Repository, id: string) {
+   const upcoming = bookings.filter((b) => b.status === "booked");
+   const lines = upcoming.map((b) => `${formatDate(b.date, true)} ${formatTime(b.startMin)}${b.movedReason ? " (moved)" : ""}`);
+   const pkg = getPackage(series.packageId).name;
+-  const body = `${dog.name}'s grooming year at Doggywood: ${pkg}, every ${series.intervalWeeks} weeks with ${groomer?.name ?? "your groomer"}.\n${lines.join("\n")}\nWe'll remind you 48 hours before each visit. Unit 4a Craigshill Mall · ${tenant.phone.display}`;
+-  await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog.name}'s ${upcoming.length} visits are booked: first ${lines[0] ?? "TBC"}. Full schedule sent by email. Doggywood ${tenant.phone.display}`, kind: "series_schedule", seriesId: id });
+-  if (client.email) await notify(env, repo, { channel: "email", to: client.email, subject: `${dog.name}'s grooming year at Doggywood`, body, kind: "series_schedule", seriesId: id });
++  const body = `${dog.name}'s grooming year at Du Beau: ${pkg}, every ${series.intervalWeeks} weeks with ${groomer?.name ?? "your groomer"}.\n${lines.join("\n")}\nWe'll remind you 48 hours before each visit. 46 Calder Road, Bellsquarry · ${tenant.phone.display}`;
++  await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog.name}'s ${upcoming.length} visits are booked: first ${lines[0] ?? "TBC"}. Full schedule sent by email. Du Beau ${tenant.phone.display}`, kind: "series_schedule", seriesId: id });
++  if (client.email) await notify(env, repo, { channel: "email", to: client.email, subject: `${dog.name}'s grooming year at Du Beau`, body, kind: "series_schedule", seriesId: id });
+   return { sent: true, visits: upcoming.length, body };
+ }
+ 
+diff --git a/tests/api.test.ts b/tests/api.test.ts
+index ad6c8f3..9546781 100644
+--- a/tests/api.test.ts
++++ b/tests/api.test.ts
+@@ -1,5 +1,5 @@
+ // End-to-end API checks against the Hono app with the in-memory store.
+-import { beforeEach, describe, expect, it } from "vitest";
++import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+ import { app } from "../src/worker/index";
+ import { freshEnv, testMode, withQueryCap } from "./helpers/env";
+ 
+@@ -19,15 +19,18 @@ async function call(path: string, init: RequestInit & { persona?: string; json?:
+   return { status: res.status, body };
+ }
+ 
++// These tests name real dates in January 2027, so they run on a fixed day.
+ beforeEach(() => {
++  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-30T10:00:00Z") });
+   env = freshEnv();
+ });
++afterAll(() => void vi.useRealTimers());
+ 
+ describe("API", () => {
+   it("serves tenant config", async () => {
+     const r = await call("/api/tenant");
+-    expect(r.body).toMatchObject({ name: "Doggywood Pet Grooming", companyNumber: "SC494226", dataMode: testMode, facebookConnected: false });
+-    expect(r.body.phone.display).toBe("01506 238370");
++    expect(r.body).toMatchObject({ name: "Du Beau Hair & Beauty", companyNumber: "", dataMode: testMode, facebookConnected: false });
++    expect(r.body.phone.display).toBe("01506 238700");
+   });
+ 
+   it("always offers Debbie, the owner, as a groomer and never lets her be deactivated", async () => {
+diff --git a/wrangler.toml b/wrangler.toml
+index b093427..d29a3ee 100644
+--- a/wrangler.toml
++++ b/wrangler.toml
+@@ -1,10 +1,6 @@
+-# Two setups share this code:
+-#   demo (the default, below): the public demo on the developer's Cloudflare
+-#     account, with demo sign-in and sample data.
+-#   live ([env.live] at the end): Debbie's own account and domain, with real
+-#     data and Cloudflare Access sign-in. Build it with CLOUDFLARE_ENV=live
+-#     (npm run deploy:live). Values not set there are NOT copied from demo.
+-name = "doggywood-pet-grooming"
++# Du Beau. This must never share a Worker or a database with Doggywood: a deploy
++# under its old name would replace that app. Create new ones and fill them in here.
++name = "du-beau-app"
+ main = "src/worker/index.ts"
+ compatibility_date = "2025-09-01"
+ compatibility_flags = ["nodejs_compat"]
+@@ -30,15 +26,15 @@ DATA_MODE = "d1"
+ # demo database is then filled with the sample salon on first use.
+ DEMO_AUTH = "true"
+ # Public base URL used in SMS / Facebook booking links.
+-PUBLIC_BASE_URL = "https://doggywood-pet-grooming.david-e1a.workers.dev"
++PUBLIC_BASE_URL = "http://localhost:5173"
+ # FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+ 
+ # Cloudflare D1 database, used when DATA_MODE = "d1".
+-# Create tables: npx wrangler d1 migrations apply doggywood --remote
++# Create tables: npx wrangler d1 migrations apply du-beau-app --remote
+ [[d1_databases]]
+ binding = "DB"
+-database_name = "doggywood"
+-database_id = "0b709f44-22aa-494f-b4a4-ea56525b13f3"
++database_name = "du-beau-app"
++database_id = "00000000-0000-0000-0000-000000000000"
+ migrations_dir = "d1/migrations"
+ 
+ # Optional: persist the mock store between Worker restarts while previewing.
+@@ -50,44 +46,10 @@ migrations_dir = "d1/migrations"
+ # Optional: before/after photo storage for the Facebook composer.
+ # [[r2_buckets]]
+ # binding = "MEDIA"
+-# bucket_name = "doggywood-media"
++# bucket_name = "du-beau-media"
+ 
+ # Secrets (never commit). Set with `npx wrangler secret put NAME`:
+ #   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+ #   FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN
+ #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
+ #   RESEND_API_KEY, EMAIL_FROM
+-
+-# ---------------------------------------------------------------------------
+-# LIVE: Debbie's Cloudflare account. Fill in each <...> on moving day (see
+-# README, "Move to Debbie's account"). Until ACCESS_TEAM_DOMAIN, ACCESS_AUD and
+-# OWNER_EMAILS are set, nobody can sign in: demo sign-in is never on here.
+-[env.live]
+-name = "doggywood"
+-# account_id = "<Debbie's account id>"
+-# routes = [{ pattern = "<doggywood domain, e.g. doggywood.co.uk>", custom_domain = true }]
+-
+-[env.live.triggers]
+-crons = ["*/15 * * * *"]
+-
+-[env.live.vars]
+-DATA_MODE = "d1"
+-# Admin-only to start: clients book by phone; staff use the app.
+-CLIENT_PORTAL = "off"
+-PUBLIC_BASE_URL = "https://<doggywood domain>"
+-# Cloudflare Access staff sign-in.
+-ACCESS_TEAM_DOMAIN = ""
+-ACCESS_AUD = ""
+-# Debbie's email first; others are owners too. Comma-separated.
+-OWNER_EMAILS = ""
+-# FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+-
+-[[env.live.d1_databases]]
+-binding = "DB"
+-database_name = "doggywood"
+-# From: npx wrangler d1 create doggywood --location weur (in Debbie's account)
+-database_id = "00000000-0000-0000-0000-000000000000"
+-migrations_dir = "d1/migrations"
+-
+-# Secrets for live are set per environment, e.g.:
+-#   npx wrangler secret put TWILIO_AUTH_TOKEN --env live

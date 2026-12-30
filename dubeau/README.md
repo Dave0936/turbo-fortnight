@@ -1,7 +1,6 @@
 # Du Beau Hair & Beauty
 
-The homepage and booking page for Du Beau, 46 Calder Road, Bellsquarry.
-Next.js (App Router), React, Tailwind CSS 4, GSAP and Lenis.
+The website for Du Beau, 46 Calder Road, Bellsquarry: homepage, six further pages, four journal articles and a four-step booking page. Next.js (App Router), React, Tailwind CSS 4, GSAP and Lenis.
 
 ```bash
 npm install
@@ -10,56 +9,55 @@ npm run typecheck
 npm run build && npm start
 ```
 
-Art direction, the copy map and the image map are in
-[docs/ART-DIRECTION.md](docs/ART-DIRECTION.md).
+| Guide | What's in it |
+| --- | --- |
+| [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) | Colour, type, logo, space and movement |
+| [docs/PAGES.md](docs/PAGES.md) | Every page: its copy, components, images and content types |
+| [docs/MIGRATION.md](docs/MIGRATION.md) | Old addresses, and wording on the current site to leave behind |
+| [../dubeau-app/README.md](../dubeau-app/README.md) | The booking app that shares this design |
 
 ## Before launch
 
-| Needed | Where | Until then |
+| Needed from the salon | Where it goes | Until then |
 | --- | --- | --- |
-| Guide prices | `priceFrom` in `content/services.ts` | Shows "From £X — subject to consultation & application" |
-| Real client quotes, with permission | `clientNotes` in `content/site.ts` | The section is left out of production. Development shows marked placeholders |
-| Closed days | `closedDays` in `content/site.ts` | Only opening days are listed. Nothing is described as closed |
-| Cancelling between 24 and 48 hours | `cancellationTiers` in `content/site.ts`, and the terms line in `components/BookingForm.tsx` | The terms as supplied do not cover it |
-| Where booking requests go | `BOOKING_WEBHOOK_URL` or `NEXT_PUBLIC_BOOKING_URL` | The form writes the request as an email for the client to send |
-| Four photographs named in the brief but not supplied | `public/images/dubeau/` | Stand-ins, see below |
-| The salon's own lookbook photographs | `public/images/dubeau/` | Several supplied images look computer-generated. Clients will read a lookbook as real work |
-| Original vector logos and brand colour values | `public/brand/`, `@theme` in `app/globals.css` | Logos traced from the supplied AVIFs. Colours sampled from the photographs |
-
-### Missing photographs
-
-Drop a file in with its original name and it takes over at the next build.
-
-| File | Stand-in |
-| --- | --- |
-| `watermarked_img_3492924147583527410.jpg` (salon floor) | `salon-lounge-wide.jpg` |
-| `watermarked_img_5302061118750951969.jpg` (basin) | `salon-basin-detail.jpg` |
-| `watermarked_img_16838680770663019515.jpg`, `watermarked_img_4528843827517541955.jpg` (landscape heroes) | Not needed: used only if the portrait `e76af4ff.jpeg` is removed |
+| Starting prices | `priceFrom` in `content/services.ts` | Shows "From £X", subject to consultation & application |
+| Closed days | `closedDays` in `content/site.ts` | Lists opening days only, and never says a day is closed |
+| Holiday closures | `closures` in `content/site.ts` | Every Wednesday to Saturday is offered, including New Year |
+| Agreement on 24 to 48 hours' notice | `lib/salon/cancellation.ts` | Anything under 48 hours, up to the day itself, counts as 50% or the deposit |
+| Privacy notice checked | `content/privacy.ts`, then `status` in `content/policies.ts` | Marked as a draft and left out of the sitemap |
+| Journal articles approved | `status` in each file in `content/journal/` | Marked as drafts and left out of the sitemap |
+| App Store and Google Play links | `site.app` in `content/site.ts` | The homepage says "Coming soon" |
+| Real client reviews, with permission | `clientNotes` in `content/site.ts` | The section is left out |
+| The salon's own lookbook photographs | `public/images/dubeau/` | Several supplied images look computer-generated, and clients read a lookbook as real work |
+| One agreed picture of the shopfront | `frontage` and `exterior` in `content/images.ts` | The two supplied show different buildings |
+| Original logo and crest files | `public/brand/` | Both were redrawn from small images |
 
 ## Booking
 
-Every "Book" link carries its service to `/book?service=<id>`.
+`/book` is one page with four steps: service, patch test, day and time, details. What happens at the end depends on what is connected.
 
-- `NEXT_PUBLIC_BOOKING_URL`: send every booking link to a provider instead, with
-  `?service=<id>` added. Read at build time.
-- `BOOKING_WEBHOOK_URL`: the `/book` form POSTs JSON here. Read at run time.
-  A client is told their request arrived only if this answers with a 2xx.
-  If it fails, they are offered a pre-written email and the phone number.
+| Set | What clients get |
+| --- | --- |
+| `BOOKING_API_URL` (and `BOOKING_API_KEY`) | Real times from the booking app, a ten-minute hold, and a booking |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` as well | A card can be saved, or a deposit paid, on the page |
+| `BOOKING_WEBHOOK_URL` only | The request is sent to that address. The client is told it arrived only if it did |
+| None of these | The page writes the request as an email for the client to send |
+| `NEXT_PUBLIC_BOOKING_URL` | Every "Book" link goes to another provider with `?service=<id>` |
 
-Client details are never logged. The site takes no card details: the salon does
-that by phone.
+The `NEXT_PUBLIC_` values are read when the site is built, the others while it runs. See `.env.example`.
 
-## Movement
+The booking app's server doesn't exist yet. To try the live version, run the stand-in, which keeps everything in memory:
 
-`components/Motion.tsx` drives the homepage from `data-` attributes, listed at
-the top of that file. The markup is always the finished page, so with reduced
-motion or without JavaScript nothing moves and nothing is hidden.
+```bash
+npm run mock-api
+```
 
-`components/LookLedger.tsx` is the services list. Its one photograph follows the
-row under the cursor or in focus. On a touch screen it stays pinned and follows
-the row passing beneath it.
+```bash
+BOOKING_API_URL=http://localhost:8787 npm run dev
+```
+
+Rules that never bend: colour can't be booked without a patch test, a booked test or a request for the salon to check; apprentice appointments need the mentor note ticked; cancelling is by phone only. The rules live in `lib/salon/`, which the app shares, so change both copies together.
 
 ## Licences
 
-Cormorant Garamond, WindSong and DM Sans are under the SIL Open Font
-License (`app/fonts/`). GSAP is under its own no-charge standard licence.
+Bodoni Moda and DM Sans are under the SIL Open Font License (`app/fonts/`). GSAP is under its own no-charge standard licence.

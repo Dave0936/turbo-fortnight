@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>6 Team and apprentices</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-admin" style="min-height: 1009px">
+<aside class="db-side"><div style="padding: 0 28px"><img src="../../../dubeau/public/brand/wordmark-light.svg" alt="Du Beau" style="width: 92px; height: 39px"></div><nav aria-label="Salon"><a href="SalonDay.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 6h12M8.500 12h12M8.500 18h12M3.800 6h.6M3.800 12h.6M3.800 18h.6"></path></svg>Day sheet</a><a href="SalonBookings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5"></path></svg>Bookings</a><a href="SalonClients.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.5-3.600 3-5.300 6.500-5.300s6 1.700 6.500 5.300M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.300.6 3.700 2.200 4 5"></path></svg>Clients</a><a href="SalonServices.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.500a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM7 19.900a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM9.200 8.500L20 18M9.200 15.500L20 6"></path></svg>Services</a><a href="SalonTeam.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.900 2 7.500 6"></path></svg>Team</a><a href="SalonHours.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"></path></svg>Hours &amp; policies</a></nav><p style="margin-top: auto; padding: 0 28px; font-size: 14px; line-height: 1.5; color: #BAB2A9">Signed in as Kirsty<br>Owner</p></aside>
+<main class="db-main">
+<div class="db-top"><h1 class="db-t1" style="font-size: 34px">Team <em>&amp; apprentices</em></h1><button type="button" class="db-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add someone</button></div>
+<div class="db-split">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 class="db-t3">Week of 20 January</h2><span style="display: flex"><button type="button" class="db-icon" aria-label="Week before"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><button type="button" class="db-icon" aria-label="Week after"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></span></div>
+<div class="db-scroll"><table class="db-table" style="min-width: 640px"><thead><tr><th scope="col" style="width: 24%">Who</th><th scope="col" style="width: 19%">Wed</th><th scope="col" style="width: 19%">Thu</th><th scope="col" style="width: 19%">Fri</th><th scope="col" style="width: 19%">Sat</th></tr></thead>
+<tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="4"><tr data-on="{{ r.sel }}"><th scope="row" style="padding-top: 18px; padding-bottom: 18px"><button type="button" class="db-pick" onClick="{{ r.pick }}">{{ r.name }}</button><br><span class="db-s">{{ r.tier }}</span></th><td class="db-num">{{ r.w }}</td><td class="db-num">{{ r.t }}</td><td class="db-num">{{ r.f }}</td><td class="db-num">{{ r.s }}</td></tr></sc-for></tbody></table></div>
+<p class="db-note db-note--wait"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.800 20h18.400zM12 10v4.500M12 17v.6"></path></svg><span>Ava is in on Friday but Kirsty isn’t. Isla can cover the checks, or close Ava’s day for training bookings.</span></p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="db-btn db-btn--sm">Isla covers Friday</button><button type="button" class="db-btn db-btn--sm db-btn--line">Close training on Friday</button></div>
+</div>
+<section class="db-panel" aria-live="polite">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><h2 class="db-t2">{{ p.name }}</h2><span class="db-badge db-badge--line">{{ p.tier }}</span></div>
+<fieldset><legend class="db-s" style="margin-bottom: 8px">{{ credLabel }}</legend><div style="display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px"><sc-for list="{{ creds }}" as="c" hint-placeholder-count="3"><button type="button" class="db-slot" style="font-size: 14px" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.name }}</button></sc-for></div></fieldset>
+<sc-if value="{{ p.learner }}" hint-placeholder-val="{{ true }}">
+<div><h3 class="db-t4">Mentor</h3><div class="db-rows" role="radiogroup" aria-label="Mentor" style="margin-top: 10px"><sc-for list="{{ mentors }}" as="m" hint-placeholder-count="3"><label class="db-opt" style="padding: 13px 0; font-size: 15px"><input type="radio" name="mentor" checked="{{ m.on }}" onChange="{{ m.pick }}" style="margin-top: 3px"><span>{{ m.name }}</span></label></sc-for></div>
+<p class="db-s" style="margin-top: 12px">Checks go into the mentor’s own gaps: before, during and after. If there’s no gap, clients don’t see the time.</p></div>
+</sc-if>
+<div><h3 class="db-t4">Usual hours</h3><dl class="db-rows" style="margin-top: 10px"><sc-for list="{{ usual }}" as="u" hint-placeholder-count="4"><div class="db-kv"><dt>{{ u.d }}</dt><dd class="db-num">{{ u.h }}</dd></div></sc-for></dl></div>
+<label class="db-switch" style="border-top: 1px solid #CFC9C1; border-bottom: 1px solid #CFC9C1; margin-top: -4px"><span>Clients can choose {{ p.name }}</span><input type="checkbox" checked="{{ on }}" onChange="{{ flip }}"></label>
+<button type="button" class="db-btn">Save changes</button>
+</section>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1009}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { id: 'Ava', mentor: 'Kirsty', creds: { Kirsty: [], Isla: [], Ross: [], Ava: [] }, off: [] }; }
+renderVals() {
+const s = this.state;
+const all = [['Kirsty', 'Colour Master', '09:00 to 18:00', '09:00 to 18:00', 'Off', '08:00 to 16:00'], ['Isla', 'Senior', 'Off', '08:00 to 16:00', '08:00 to 18:00', '08:00 to 16:00'], ['Ross', 'Senior', '12:00 to 20:00', '12:00 to 20:00', '08:00 to 18:00', '08:00 to 16:00'], ['Ava', 'Apprentice', '09:00 to 17:00', '09:00 to 17:00', '09:00 to 17:00', 'Off']].map(([name, tier, w, t, f, st]) => ({ name, tier, w, t, f, s: st, learner: tier === 'Apprentice' }));
+const p = all.find((x) => x.name === s.id), mine = s.creds[s.id];
+return { rows: all.map((r) => ({ ...r, sel: String(r.name === s.id), pick: () => this.setState({ id: r.name }) })), p, credLabel: p.learner ? 'Working towards' : 'Colour Master with',
+creds: ['Goldwell', 'Wella', 'Schwarzkopf'].map((name) => ({ name, on: mine.includes(name), pick: () => this.setState({ creds: { ...s.creds, [s.id]: mine.includes(name) ? mine.filter((x) => x !== name) : [...mine, name] } }) })),
+mentors: ['Kirsty', 'Isla', 'Ross'].map((name) => ({ name, on: name === s.mentor, pick: () => this.setState({ mentor: name }) })),
+usual: [['Wednesday', p.w], ['Thursday', p.t], ['Friday', p.f], ['Saturday', p.s]].map(([d, h]) => ({ d, h })), on: !s.off.includes(s.id), flip: () => this.setState({ off: s.off.includes(s.id) ? s.off.filter((x) => x !== s.id) : [...s.off, s.id] }) };
+}
+}
+</script>
+</body>
+</html>

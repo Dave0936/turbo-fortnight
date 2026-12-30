@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>4 Services and prices</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-admin" style="min-height: 1103px">
+<aside class="db-side"><div style="padding: 0 28px"><img src="../../../dubeau/public/brand/wordmark-light.svg" alt="Du Beau" style="width: 92px; height: 39px"></div><nav aria-label="Salon"><a href="SalonDay.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 6h12M8.500 12h12M8.500 18h12M3.800 6h.6M3.800 12h.6M3.800 18h.6"></path></svg>Day sheet</a><a href="SalonBookings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5"></path></svg>Bookings</a><a href="SalonClients.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.5-3.600 3-5.300 6.500-5.300s6 1.700 6.500 5.300M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.300.6 3.700 2.200 4 5"></path></svg>Clients</a><a href="SalonServices.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.500a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM7 19.900a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM9.200 8.500L20 18M9.200 15.500L20 6"></path></svg>Services</a><a href="SalonTeam.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.900 2 7.500 6"></path></svg>Team</a><a href="SalonHours.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2"></path></svg>Hours &amp; policies</a></nav><p style="margin-top: auto; padding: 0 28px; font-size: 14px; line-height: 1.5; color: #BAB2A9">Signed in as Kirsty<br>Owner</p></aside>
+<main class="db-main">
+<div class="db-top"><h1 class="db-t1" style="font-size: 34px">Services <em>&amp; prices</em></h1><button type="button" class="db-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add a service</button></div>
+<p class="db-note db-note--wait" style="align-self: flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.800 20h18.400zM12 10v4.500M12 17v.6"></path></svg><span>No prices are set yet, so clients see “From £X”. Add yours here and they change everywhere.</span></p>
+<div class="db-split">
+<div class="db-scroll"><table class="db-table" style="min-width: 640px"><thead><tr><th scope="col" style="width: 36%">Service</th><th scope="col" style="width: 14%">From</th><th scope="col" style="width: 17%">Time</th><th scope="col" style="width: 17%">Patch test</th><th scope="col" style="width: 16%">Online</th></tr></thead>
+<tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="7"><tr data-on="{{ r.sel }}"><th scope="row"><button type="button" class="db-pick" onClick="{{ r.pick }}">{{ r.name }}</button><br><span class="db-s">{{ r.cat }}</span></th><td>£X</td><td class="db-num">{{ r.time }}</td><td>{{ r.need }}</td><td>{{ r.live }}</td></tr></sc-for></tbody></table></div>
+<section class="db-panel" aria-label="Edit service">
+<h2 class="db-t2">{{ e.name }}</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px"><label class="db-field">Price from<input class="db-input" type="text" name="price" value="{{ e.price }}" onChange="{{ setPrice }}"></label><label class="db-field">Shown under<select class="db-input" name="cat"><option>{{ e.cat }}</option></select></label></div>
+<p class="db-s" style="margin-top: -12px">Always followed by “subject to consultation &amp; application”.</p>
+<div><h3 class="db-t4">Time in the chair</h3>
+<div class="db-visit" aria-hidden="true" style="margin-top: 14px"><span style="flex: {{ e.a }}"></span><sc-if value="{{ e.dev }}" hint-placeholder-val="{{ true }}"><span class="dev" style="flex: {{ e.b }}"></span></sc-if><span style="flex: {{ e.c }}"></span></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px"><label class="db-field">Hands on<input class="db-input db-num" type="text" inputmode="numeric" name="a" value="{{ e.a }}" onChange="{{ setA }}"></label><label class="db-field">Developing<input class="db-input db-num" type="text" inputmode="numeric" name="b" value="{{ e.b }}" onChange="{{ setB }}"></label><label class="db-field">Finish<input class="db-input db-num" type="text" inputmode="numeric" name="c" value="{{ e.c }}" onChange="{{ setC }}"></label></div>
+<p class="db-s" style="margin-top: 10px">{{ e.total }}. The stylist is free while it develops.</p></div>
+<div class="db-rows">
+<label class="db-switch"><span>Needs a patch test<br><span class="db-s">48 hours to 3 weeks before</span></span><input type="checkbox" checked="{{ e.patch }}" onChange="{{ tPatch }}"></label>
+<label class="db-switch"><span>Apprentices can offer it<br><span class="db-s">Adds a mentor check and allows longer</span></span><input type="checkbox" checked="{{ e.app }}" onChange="{{ tApp }}"></label>
+<label class="db-switch"><span>Bookable online</span><input type="checkbox" checked="{{ e.on }}" onChange="{{ tOn }}"></label>
+</div>
+<fieldset><legend class="db-s" style="margin-bottom: 8px">Who can do it</legend><div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px"><sc-for list="{{ tiers }}" as="t" hint-placeholder-count="2"><button type="button" class="db-slot" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.name }}</button></sc-for></div></fieldset>
+<button type="button" class="db-btn">Save changes</button>
+</section>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1103}}'>
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+const r = (name, cat, a, b, c, patch, app, on, tiers) => ({ name, cat, price: '£X', a, b, c, patch, app, on, tiers });
+this.state = { i: 0, list: [
+r('Warm dimensional balayage', 'Balayage', 75, 45, 75, true, false, true, ['Colour Master', 'Senior']), r('Brunette ribbons & depth', 'Balayage', 75, 45, 60, true, false, true, ['Colour Master', 'Senior']), r('Creamy blonde face-frame', 'Balayage', 60, 40, 35, true, false, true, ['Colour Master', 'Senior']), r('Rich copper gloss', 'Colour Masters', 45, 30, 30, true, false, true, ['Colour Master']), r('Textured precision bob', 'Cut & finish', 40, 0, 20, false, true, true, ['Colour Master', 'Senior']), r('Bridal & occasion styling', 'Bridal', 60, 0, 30, false, false, true, ['Senior']), r('Apprentice & training model', 'Apprentice & model', 90, 0, 60, false, true, true, [])] };
+}
+renderVals() {
+const s = this.state, e = s.list[s.i];
+const put = (x) => this.setState({ list: s.list.map((r, i) => i === s.i ? { ...r, ...x } : r) });
+const say = (r) => { const m = r.a + r.b + r.c; return [Math.floor(m / 60) ? Math.floor(m / 60) + ' hr' : '', m % 60 ? m % 60 + ' min' : ''].join(' ').trim(); };
+const n = (k) => (ev) => put({ [k]: parseInt(ev.target.value, 10) || 0 });
+return {
+rows: s.list.map((r, i) => ({ ...r, sel: String(i === s.i), time: say(r), need: r.patch ? 'Needed' : 'No', live: r.on ? 'Bookable' : 'Hidden', pick: () => this.setState({ i }) })),
+e: { ...e, dev: e.b > 0, total: say(e) + ' in all' }, setPrice: (ev) => put({ price: ev.target.value }), setA: n('a'), setB: n('b'), setC: n('c'),
+tPatch: () => put({ patch: !e.patch }), tApp: () => put({ app: !e.app }), tOn: () => put({ on: !e.on }),
+tiers: ['Colour Master', 'Senior'].map((name) => ({ name, on: e.tiers.includes(name), pick: () => put({ tiers: e.tiers.includes(name) ? e.tiers.filter((t) => t !== name) : [...e.tiers, name] }) }))
+};
+}
+}
+</script>
+</body>
+</html>

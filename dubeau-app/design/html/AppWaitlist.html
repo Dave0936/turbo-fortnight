@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Nothing free: waiting list</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-phone" style="min-height: 844px">
+<header class="db-phead"><a class="db-icon" href="AppTimes.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><img src="../../../dubeau/public/brand/wordmark-ink.svg" alt="Du Beau" style="width: 76px; height: 32px"><a class="db-icon" href="tel:+441506238700" aria-label="Call the salon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3.2l1.6 4.4-2.2 1.6a12 12 0 0 0 5.9 5.9l1.6-2.2 4.4 1.6V18a2.5 2.5 0 0 1-2.7 2.5A16 16 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5z"></path></svg></a></header>
+<main class="db-body" style="gap: 26px">
+<div><h1 class="db-t1">Nothing free<br><em>just yet</em></h1><p style="margin-top: 14px">Kirsty is full on the days your patch test covers. Shall we let you know if a time comes up?</p></div>
+<div class="db-rows">
+<div class="db-kv"><span>For</span><span>Warm dimensional balayage</span></div>
+<div class="db-kv"><span>Between</span><span>13 and 28 January</span></div>
+</div>
+<div>
+<label class="db-switch" style="border-top: 1px solid #CFC9C1"><span>Isla or Ross would be fine too</span><input type="checkbox" checked="{{ any }}" onChange="{{ setAny }}"></label>
+<label class="db-switch" style="border-top: 1px solid #CFC9C1; border-bottom: 1px solid #CFC9C1"><span>I can come at short notice<br><span class="db-s">We’ll ring rather than text.</span></span><input type="checkbox" checked="{{ soon }}" onChange="{{ setSoon }}"></label>
+</div>
+<p class="db-s">Being on the list doesn’t hold a time or cost anything.</p>
+</main>
+<div class="db-bar" style="flex-direction: column; align-items: stretch; gap: 4px; padding-bottom: 12px"><a class="db-btn" href="AppTimes.html">Join the waiting list</a><a class="db-link" href="AppStylist.html" style="text-align: center">See another stylist’s times</a></div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { any: true, soon: false }; }
+renderVals() { const s = this.state; return { any: s.any, soon: s.soon, setAny: () => this.setState({ any: !s.any }), setSoon: () => this.setState({ soon: !s.soon }) }; }
+}
+</script>
+</body>
+</html>

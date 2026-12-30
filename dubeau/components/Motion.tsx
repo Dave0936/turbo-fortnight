@@ -4,24 +4,28 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { MOTION_OK, slashWipe } from "@/lib/motion";
+import { usePathname } from "next/navigation";
+import { MOTION_OK, uncover } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
- * All homepage movement, driven by data attributes so that the sections stay
+ * All page movement, driven by data attributes so the pages stay
  * server-rendered. The markup is always the finished page: with reduced motion,
  * or without JavaScript, nothing here runs and nothing is hidden.
  *
+ *   data-title / data-line  the opening title comes up as if a light passed over it
  *   data-head / data-line   headline lines rise from behind their own baseline
- *   data-ink / data-word     a statement is inked in word by word as it is read
+ *   data-part               the opening photograph, uncovered with the title
+ *   data-wipe               photographs are uncovered from the foot upwards
+ *   data-rise               whatever follows the opening title fades in after it
+ *   data-ink / data-word    a statement is inked in word by word as it is read
  *   data-run                a running title passes from right to left
- *   data-wipe               photographs uncovered along the logo's slash
- *   data-rise               the opening paragraph follows the headline
  *   data-open               the salon floor widens to the full window
  *   data-drift              a column travels slightly slower than its neighbour, in pixels
  */
 export function Motion() {
+  const path = usePathname();
   useGSAP(() => {
     const media = gsap.matchMedia();
 
@@ -31,6 +35,7 @@ export function Motion() {
       const all = (query: string, within: ParentNode = document) =>
         gsap.utils.toArray<HTMLElement>(within.querySelectorAll(query));
       const visible = (el: HTMLElement) => el.offsetWidth > 0;
+      const wide = window.matchMedia("(min-width: 821px)").matches;
       const arrives = (trigger: Element, start = "top 94%"): ScrollTrigger.Vars => ({
         trigger,
         start,
@@ -77,9 +82,9 @@ export function Motion() {
           {
             yPercent: 0,
             clipPath: "inset(-40% -12% -45% -12%)",
-            duration: 1.7,
+            duration: 1.1,
             ease: "expo.out",
-            stagger: 0.14,
+            stagger: 0.09,
             delay: now ? 0.15 : 0,
             clearProps: "clipPath,transform",
             scrollTrigger: now ? undefined : arrives(head, "top 90%"),
@@ -87,13 +92,40 @@ export function Motion() {
         );
       });
 
-      all("[data-wipe]").filter(visible).forEach((frame) => {
+      // Photographs side by side follow one another, left to right. The larger
+      // ones then travel a little inside their frames as the page moves.
+      const frames = all("[data-wipe]").filter(visible).map((frame) => ({ frame, box: frame.getBoundingClientRect() }));
+      frames.forEach(({ frame, box }) => {
         const now = frame.dataset.wipe === "now";
-        slashWipe(frame, now ? { delay: 0.1 } : { scrollTrigger: arrives(frame) });
+        const before = frames.filter((other) => other.box.left < box.left - 8 && Math.abs(other.box.top - box.top) < 120).length;
+        const photo = frame.querySelectorAll("img");
+        const floats = wide && box.width > 300 && photo.length === 1 && !photo[0]!.style.transform && !frame.closest("[data-drift]");
+        uncover(frame, { size: floats ? 1.07 : undefined, delay: (now ? 0.1 : 0) + before * 0.1, scrollTrigger: now ? undefined : arrives(frame, "top 88%") });
+        if (floats) gsap.fromTo(photo, { yPercent: -2.8 }, { yPercent: 2.8, ease: "none", scrollTrigger: scrubbed(frame, "top bottom", "bottom top") });
       });
 
-      all("[data-rise]").forEach((el) => {
-        gsap.from(el, { y: 28, opacity: 0, duration: 1.4, delay: 0.9, ease: "power3.out" });
+      all("[data-rise]").forEach((el, i) => {
+        gsap.from(el, { opacity: 0, duration: 0.8, delay: 0.5 + i * 0.08, ease: "power2.out", clearProps: "opacity" });
+      });
+
+      // As the page moves off, the lines ease into the same steps as the statement below.
+      all("[data-title]").forEach((title) => {
+        const lines = all("[data-line]", title);
+        const veil = "linear-gradient(100deg, #000 var(--lit), transparent calc(var(--lit) + 38%))";
+        gsap.set(lines, { "--lit": "-40%", maskImage: veil, webkitMaskImage: veil, padding: "0.3em 0.25em", margin: "-0.3em -0.25em" });
+        gsap.to(lines, { "--lit": "102%", duration: 1.3, ease: "sine.inOut", delay: 0.1, stagger: 0.16, clearProps: "maskImage,webkitMaskImage,padding,margin,--lit" });
+        gsap.fromTo(lines, { y: 16, filter: "blur(5px)" }, { y: 0, filter: "blur(0px)", duration: 1.3, ease: "power3.out", delay: 0.1, stagger: 0.16, clearProps: "filter" });
+        if (wide) {
+          gsap.to(lines, {
+            x: (i: number) => -window.innerWidth * [0.026, 0.013, 0][i]!,
+            ease: "none",
+            scrollTrigger: { ...scrubbed(title, "top 30%", "bottom 6%"), scrub: 1.6 },
+          });
+        }
+      });
+
+      all("[data-part]").forEach((frame) => {
+        uncover(frame, { duration: 1.1 });
       });
 
       all("[data-open]").forEach((frame) => {
@@ -147,8 +179,7 @@ export function Motion() {
         );
       });
 
-      const beside = window.matchMedia("(min-width: 48rem)").matches;
-      all("[data-drift]").filter(() => beside).forEach((el) => {
+      all("[data-drift]").filter(() => wide).forEach((el) => {
         const distance = Number(el.dataset.drift);
         gsap.fromTo(
           el,
@@ -162,12 +193,9 @@ export function Motion() {
         gsap.ticker.remove(raf);
         gsap.ticker.lagSmoothing(500, 33);
         lenis.destroy();
-        all("[data-wipe]").forEach((frame) => {
-          frame.style.clipPath = "";
-        });
       };
     });
-  });
+  }, { dependencies: [path], revertOnUpdate: true });
 
   return null;
 }

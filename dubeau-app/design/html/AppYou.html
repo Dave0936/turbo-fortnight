@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>6 You</title>
+</head>
+<body>
+<x-dc>
+<link rel="stylesheet" href="../components.css">
+<div class="db db-phone" style="min-height: 1288px">
+<header class="db-phead"><span class="db-icon"></span><img src="../../../dubeau/public/brand/wordmark-ink.svg" alt="Du Beau" style="width: 76px; height: 32px"><a class="db-icon" href="tel:+441506238700" aria-label="Call the salon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3.2l1.6 4.4-2.2 1.6a12 12 0 0 0 5.9 5.9l1.6-2.2 4.4 1.6V18a2.5 2.5 0 0 1-2.7 2.5A16 16 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5z"></path></svg></a></header>
+<main class="db-body" style="gap: 34px">
+<h1 class="db-t1">Hello,<br><em>Eilidh</em></h1>
+<section class="db-card" aria-labelledby="pt">
+<div style="display: flex; justify-content: space-between; align-items: flex-start"><h2 id="pt" class="db-t3">Patch test</h2><span class="db-badge db-badge--clear"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12.500l5 5 10-11"></path></svg> All clear</span></div>
+<p style="display: flex; align-items: baseline; gap: 10px; margin-top: 18px"><span class="db-num" style="font-family: 'Bodoni Moda', Didot, serif; font-variation-settings: 'opsz' 28; font-size: 60px; line-height: .9">19</span> days left for colour</p>
+<div style="display: grid; grid-template-columns: 2fr 19fr; gap: 3px; margin-top: 18px" aria-hidden="true"><span style="height: 8px; background: #A79B8F"></span><span style="height: 8px; background: #43533A"></span></div>
+<p class="db-s" style="display: flex; justify-content: space-between; margin-top: 8px"><span>Tested 7 Jan</span><span>Runs out 28 Jan</span></p>
+<details style="margin-top: 16px; border-top: 1px solid #CFC9C1; padding-top: 14px"><summary style="cursor: pointer; font-size: 14px">Earlier tests</summary><div class="db-kv" style="padding-bottom: 0"><span>2 October 2026</span><span>All clear, now run out</span></div></details>
+</section>
+<section>
+<h2 class="db-t2">Coming <em>up</em></h2>
+<a href="AppBooking.html" style="display: grid; grid-template-columns: 64px 1fr 18px; gap: 16px; align-items: center; padding: 16px 0; margin-top: 12px; border-top: 1px solid #CFC9C1; border-bottom: 1px solid #CFC9C1; text-decoration: none"><span style="text-align: center; line-height: 1.2"><span class="db-num" style="display: block; font-family: 'Bodoni Moda', Didot, serif; font-size: 34px; line-height: 1">21</span><span class="db-s">Jan</span></span><span><span class="db-t4" style="display: block">Warm dimensional balayage</span><span class="db-s">10:00 with Kirsty</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+</section>
+<section>
+<h2 class="db-t2">Past <em>visits</em></h2>
+<div class="db-rows" style="margin-top: 12px">
+<div class="db-kv" style="align-items: center"><span style="color: #231F1C"><span class="db-t4" style="display: block">Rich copper gloss</span><span class="db-s">10 October 2026, Isla</span></span><a class="db-link" href="AppServices.html">Book again</a></div>
+<div class="db-kv" style="align-items: center"><span style="color: #231F1C"><span class="db-t4" style="display: block">Textured precision bob</span><span class="db-s">14 August 2026, Ross</span></span><a class="db-link" href="AppServices.html">Book again</a></div>
+</div>
+</section>
+<section>
+<h2 class="db-t2">How you <em>like things</em></h2>
+<div class="db-rows" style="margin-top: 12px">
+<div class="db-kv" style="align-items: center"><span>Drink</span><span>Flat white</span></div>
+<label class="db-switch"><span>I usually bring my dog</span><input type="checkbox" checked="{{ dog }}" onChange="{{ setDog }}"></label>
+<div class="db-kv" style="align-items: center"><span>Card</span><span>Visa ending 4242 <a class="db-link" href="#card" style="margin-left: 10px">Change</a></span></div>
+<div class="db-kv" style="align-items: center"><span>Your details</span><a class="db-link" href="#details">Edit</a></div>
+</div>
+<button type="button" class="db-link" style="margin-top: 10px">Sign out</button>
+</section>
+</main>
+<nav class="db-nav" aria-label="Main"><a href="AppServices.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.500a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM7 19.900a2.700 2.700 0 1 0 0-5.400 2.700 2.700 0 0 0 0 5.400zM9.200 8.500L20 18M9.200 15.500L20 6"></path></svg>Book</a><a href="AppBooking.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5"></path></svg>Visits</a><a href="AppYou.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.7-6 7.5-6s6.900 2 7.500 6"></path></svg>You</a></nav>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1288}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { dog: true }; }
+renderVals() { return { dog: this.state.dog, setDog: () => this.setState({ dog: !this.state.dog }) }; }
+}
+</script>
+</body>
+</html>
