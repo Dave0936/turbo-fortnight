@@ -1,3 +1,9 @@
+# Two setups share this code:
+#   demo (the default, below): the public demo on the developer's Cloudflare
+#     account, with demo sign-in and sample data.
+#   live ([env.live] at the end): Debbie's own account and domain, with real
+#     data and Cloudflare Access sign-in. Build it with CLOUDFLARE_ENV=live
+#     (npm run deploy:live). Values not set there are NOT copied from demo.
 name = "doggywood-pet-grooming"
 main = "src/worker/index.ts"
 compatibility_date = "2025-09-01"
@@ -51,3 +57,37 @@ migrations_dir = "d1/migrations"
 #   FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN
 #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
 #   RESEND_API_KEY, EMAIL_FROM
+
+# ---------------------------------------------------------------------------
+# LIVE: Debbie's Cloudflare account. Fill in each <...> on moving day (see
+# README, "Move to Debbie's account"). Until ACCESS_TEAM_DOMAIN, ACCESS_AUD and
+# OWNER_EMAILS are set, nobody can sign in: demo sign-in is never on here.
+[env.live]
+name = "doggywood"
+# account_id = "<Debbie's account id>"
+# routes = [{ pattern = "<doggywood domain, e.g. doggywood.co.uk>", custom_domain = true }]
+
+[env.live.triggers]
+crons = ["*/15 * * * *"]
+
+[env.live.vars]
+DATA_MODE = "d1"
+# Admin-only to start: clients book by phone; staff use the app.
+CLIENT_PORTAL = "off"
+PUBLIC_BASE_URL = "https://<doggywood domain>"
+# Cloudflare Access staff sign-in.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Debbie's email first; others are owners too. Comma-separated.
+OWNER_EMAILS = ""
+# FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+
+[[env.live.d1_databases]]
+binding = "DB"
+database_name = "doggywood"
+# From: npx wrangler d1 create doggywood --location weur (in Debbie's account)
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "d1/migrations"
+
+# Secrets for live are set per environment, e.g.:
+#   npx wrangler secret put TWILIO_AUTH_TOKEN --env live

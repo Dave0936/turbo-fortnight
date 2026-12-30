@@ -10,6 +10,8 @@
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
+    "build:live": "CLOUDFLARE_ENV=live npm run build",
+    "deploy:live": "npm run build:live && wrangler deploy",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:d1": "TEST_DATA_MODE=d1 vitest run",

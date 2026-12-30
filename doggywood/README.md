@@ -114,6 +114,43 @@ The live demo runs this way: `DATA_MODE = "d1"` with `DEMO_AUTH = "true"`, so ch
 
 Backups: D1 Time Travel can restore the database to any minute in the last 7 days (30 on the paid plan) from the dashboard or `npx wrangler d1 time-travel restore doggywood --timestamp=<ISO time>`. The Settings backup download still works too.
 
+## Demo and live
+
+`wrangler.toml` holds two setups for the same code:
+
+| | Demo (default) | Live (`[env.live]`) |
+|---|---|---|
+| Cloudflare account | the developer's | Debbie's |
+| Worker | `doggywood-pet-grooming` | `doggywood` |
+| Address | `…workers.dev` | Debbie's domain |
+| Data | D1 `doggywood`, sample salon, **Reset demo data** | D1 `doggywood` in her account, real clients |
+| Sign-in | demo personas | Cloudflare Access email code |
+| Client pages | on | off to start (`CLIENT_PORTAL = "off"`) |
+| Build and deploy | `npm run deploy` | `npm run deploy:live` (`CLOUDFLARE_ENV=live`) |
+
+Settings are not shared between the two: anything live needs is written under `[env.live]`. Until its sign-in values are filled in, live lets nobody in (there's a test for that).
+
+### Move to Debbie's account
+
+Debbie: create a free Cloudflare account, register the domain under **Domain Registration** (it's then set up in her account automatically), and invite the developer under **Manage Account → Members** as Administrator.
+
+Then, in her account:
+
+1. Create the database and its tables:
+   ```bash
+   npx wrangler d1 create doggywood --location weur
+   ```
+   ```bash
+   npx wrangler d1 migrations apply doggywood --remote --env live
+   ```
+2. In `[env.live]`, fill in `account_id`, `routes` (her domain, as a custom domain), `PUBLIC_BASE_URL`, `OWNER_EMAILS` (Debbie first) and the new `database_id`.
+3. Turn on Cloudflare Access for her domain, covering `/admin*`, `/staff*`, `/api/admin*`, `/api/staff*` (or the whole site while client pages are off), with one-time PIN login. Put its team domain and AUD tag in `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
+4. Set any secrets again for live (they don't copy across), e.g. `npx wrangler secret put TWILIO_AUTH_TOKEN --env live`.
+5. Deploy: connect her account's **Workers Builds** to this repo with build command `npm run build:live` and deploy command `npx wrangler deploy`, or run `npm run deploy:live` once.
+6. Debbie signs in at her domain (her groomer record is created on first sign-in), then adds her groomers and their sign-in emails.
+
+The demo keeps running on the developer's account, unchanged.
+
 ## Staff sign-in with Cloudflare Access (D1 or mock)
 
 Cloudflare Access (free for up to 50 people) puts an emailed one-time code in front of the app. The Worker verifies the token Access adds to every request (`Cf-Access-Jwt-Assertion`, checked against the team's public keys, audience and expiry) and maps the email to a role:

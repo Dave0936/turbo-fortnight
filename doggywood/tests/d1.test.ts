@@ -89,4 +89,16 @@ describe("D1 repository", () => {
     expect(sms.length).toBe(total);
     expect(await sendDueReminders({}, repo, at)).toBe(0);
   });
+
+  it("keeps the live setup locked until its sign-in details are filled in", async () => {
+    // [env.live] vars as committed in wrangler.toml, before moving day.
+    const env = { DATA_MODE: "d1", CLIENT_PORTAL: "off", PUBLIC_BASE_URL: "https://example.test", ACCESS_TEAM_DOMAIN: "", ACCESS_AUD: "", OWNER_EMAILS: "", DB: fakeD1() };
+    const t: any = await (await app.request("/api/tenant", {}, env, ctx)).json();
+    expect(t).toMatchObject({ dataMode: "d1", demoAuth: false, staffSignIn: "none", clientPortal: false });
+    for (const persona of ["owner", "staff"]) {
+      const r = await app.request("/api/staff/runsheet", { headers: { "x-demo-persona": persona } }, env, ctx);
+      expect(r.status).toBe(401);
+    }
+    expect(await d1Repository(env.DB).groomers.list()).toEqual([]);
+  });
 });
