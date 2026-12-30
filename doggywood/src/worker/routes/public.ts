@@ -8,7 +8,7 @@ import { closedMessage, daysFrom, nextAvailableSlot, openNow, planDuration, pric
 import { addOns, getPackage, packages, tenant, type PublicTenantConfig } from "../../shared/tenant";
 import type { Booking, Dog, SizeTier, Temperament } from "../../shared/types";
 import { isOwner, isStaff, requireRole, type AppEnv } from "../auth";
-import { clientPortalEnabled, dataMode, demoAuthEnabled, facebookConnected } from "../env";
+import { clientPortalEnabled, dataMode, demoAuthEnabled, facebookConnected, staffSignIn } from "../env";
 import { clientCancel, clientMove, createBooking, hoursUntil, loadCtx, normaliseMobile } from "../services/bookings";
 import { cleanDog } from "../services/records";
 import { notify } from "../services/notify";
@@ -31,6 +31,7 @@ export function publicConfig(env: AppEnv["Bindings"]): PublicTenantConfig {
     pricesConfirmed: tenant.pricesConfirmed,
     dataMode: dataMode(env),
     demoAuth: demoAuthEnabled(env),
+    staffSignIn: staffSignIn(env),
     clientPortal: clientPortalEnabled(env),
     facebookConnected: facebookConnected(env),
     supabase: dataMode(env) === "supabase" ? { url: env.SUPABASE_URL!, anonKey: env.SUPABASE_ANON_KEY! } : undefined,
@@ -129,7 +130,8 @@ publicRoutes.post("/callback", async (c) => {
 publicRoutes.get("/me", async (c) => {
   const actor = c.get("actor");
   const client = actor?.clientId ? await c.get("repo").clients.get(actor.clientId) : null;
-  return c.json({ actor, client });
+  // With Access, an email that got through but isn't set up yet: say which.
+  return c.json({ actor, client, email: actor ? undefined : c.get("accessEmail") });
 });
 
 publicRoutes.get("/me/dogs", requireRole("client"), async (c) => {

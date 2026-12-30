@@ -18,7 +18,8 @@ function nextOpenDay(from: string) {
 }
 
 export function Groomers() {
-  const { toast } = useSession();
+  const { toast, tenant } = useSession();
+  const staffSignIn = tenant?.staffSignIn;
   const confirm = useConfirm();
   const { data, reload } = useLoad<{ groomers: Groomer[]; leave: Leave[] }>("/admin/groomers");
   const [editing, setEditing] = useState<Partial<Groomer> | null>(null);
@@ -103,6 +104,7 @@ export function Groomers() {
                 </div>
               </div>
               {g.bio && <p className="sub2">{g.bio}</p>}
+              {staffSignIn === "access" && <p className="sub2">{g.email ? `Signs in with ${g.email}` : "No sign-in email yet"}</p>}
               <p className="sub1">
                 {g.working.days.map((d) => DAYS[d - 1]).join(", ")} · {formatTime(g.working.startMin)}–{formatTime(g.working.endMin)}
               </p>
@@ -219,6 +221,11 @@ function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>
       </div>
       <label className="dw-field">Role<input className="dw-input" value={g.role ?? ""} onChange={(e) => setG({ ...g, role: e.target.value })} /></label>
       <label className="dw-field">Bio<textarea className="dw-input dw-textarea" rows={3} value={g.bio ?? ""} onChange={(e) => setG({ ...g, bio: e.target.value })} /></label>
+      <label className="dw-field">
+        Sign-in email (optional)
+        <input className="dw-input" type="email" autoComplete="off" inputMode="email" value={g.email ?? ""} onChange={(e) => setG({ ...g, email: e.target.value })} />
+        <span className="sub2">They sign in to the run-sheet with a code sent to this address.</span>
+      </label>
       <label className="dw-field">Photo URL (optional)<input className="dw-input" value={g.avatarUrl ?? ""} onChange={(e) => setG({ ...g, avatarUrl: e.target.value || undefined })} /></label>
       <div className="stack-sm">
         <span className="label">Working days (Mon–Fri only)</span>

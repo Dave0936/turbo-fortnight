@@ -30,12 +30,25 @@ function cleanGroomer(body: Partial<Groomer>): Partial<Groomer> {
     out.working = { days, startMin, endMin };
   }
   if (body.name && !body.initials) out.initials = body.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+  if ("email" in body) {
+    const email = String(body.email ?? "").trim().toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HTTPException(400, { message: "That sign-in email doesn't look right" });
+    out.email = email || undefined;
+  }
   delete (out as { id?: string }).id;
   // Owner status and activation are changed only through their own rules below.
   delete out.isOwner;
   delete out.active;
   return out;
 }
+
+/** A sign-in email belongs to one groomer only. */
+async function assertEmailFree(repo: AppRepo, email: string | undefined, selfId?: string) {
+  if (!email) return;
+  const taken = (await repo.groomers.list()).find((g) => g.email === email && g.id !== selfId);
+  if (taken) throw new HTTPException(409, { message: `${taken.name} already signs in with ${email}` });
+}
+type AppRepo = Context<AppEnv>["var"]["repo"];
 
 adminRoutes.get("/groomers", async (c) => {
   const repo = c.get("repo");
@@ -47,12 +60,15 @@ adminRoutes.post("/groomers", async (c) => {
   const body = await c.req.json<Partial<Groomer>>();
   if (!body.name?.trim()) throw new HTTPException(400, { message: "Name is required" });
   const g: Groomer = { id: crypto.randomUUID(), name: "", initials: "", role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], ...cleanGroomer(body), active: true, isOwner: false } as Groomer;
+  await assertEmailFree(c.get("repo"), g.email);
   return c.json({ groomer: await c.get("repo").groomers.insert(g) }, 201);
 });
 
 adminRoutes.patch("/groomers/:id", async (c) => {
   const body = await c.req.json<Partial<Groomer>>();
-  return c.json({ groomer: await c.get("repo").groomers.update(c.req.param("id"), cleanGroomer(body)) });
+  const patch = cleanGroomer(body);
+  await assertEmailFree(c.get("repo"), patch.email, c.req.param("id"));
+  return c.json({ groomer: await c.get("repo").groomers.update(c.req.param("id"), patch) });
 });
 
 /** Deactivate: keeps history; returns the future bookings that now need reassigning. */

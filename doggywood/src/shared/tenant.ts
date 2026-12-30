@@ -188,6 +188,8 @@ export interface PublicTenantConfig {
   pricesConfirmed: boolean;
   dataMode: "mock" | "supabase" | "d1";
   demoAuth: boolean;
+  /** How staff sign in: Cloudflare Access email code, Supabase, demo personas, or not set up. */
+  staffSignIn: "access" | "supabase" | "demo" | "none";
   /** false = admin-only mode: no public booking pages. */
   clientPortal: boolean;
   facebookConnected: boolean;

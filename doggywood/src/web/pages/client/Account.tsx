@@ -40,7 +40,8 @@ function DemoRoles({ current }: { current?: string }) {
 }
 
 export function Account() {
-  const { tenant, actor, signInAs, signInWithOtp } = useSession();
+  const { tenant, actor, unknownEmail, signInAs, signInWithOtp } = useSession();
+  const accessSignIn = tenant?.staffSignIn === "access";
   const [params] = useSearchParams();
   const [contact, setContact] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -55,7 +56,26 @@ export function Account() {
 
         {tenant?.demoAuth && <DemoRoles current={actor ? (actor.role === "admin" ? "owner" : actor.role) : undefined} />}
 
-        {!actor && (
+        {!actor && accessSignIn && (
+          <section className="dw-card stack-sm" aria-labelledby="signin">
+            <h2 id="signin" className="h7">Staff sign-in</h2>
+            {unknownEmail ? (
+              <>
+                <p className="sub2">
+                  You're signed in as <b>{unknownEmail}</b>, but that email isn't set up for Doggywood yet. Ask Debbie to add it as your sign-in email on the Groomers page.
+                </p>
+                <button className="dw-btn dw-btn--outline dw-btn--block" onClick={() => signInAs(null)}>Use a different email</button>
+              </>
+            ) : (
+              <>
+                <p className="sub2">Staff sign in with a code sent to their email.</p>
+                <a className="dw-btn dw-btn--block" href="/staff">Sign in</a>
+              </>
+            )}
+          </section>
+        )}
+
+        {!actor && !accessSignIn && (
           <section className="dw-card" aria-labelledby="signin">
             <h2 id="signin" className="h7">Sign in with email or phone</h2>
             <p className="sub2">No password: we send a one-tap link by email, or a code by text.</p>

@@ -23,6 +23,11 @@ export interface Env {
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   DOGGYWOOD_KV?: KVNamespace;
+  /** Cloudflare Access staff sign-in: team domain (e.g. doggywood.cloudflareaccess.com) and the app's AUD tag. */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  /** Owner sign-in emails, comma-separated. The first is Debbie. */
+  OWNER_EMAILS?: string;
   /** Cloudflare D1 database (DATA_MODE = "d1"). */
   DB?: D1Database;
   MEDIA?: R2Bucket;
@@ -54,6 +59,16 @@ export async function getRepository(env: Env): Promise<Repository> {
   return memoryRepository(env.DOGGYWOOD_KV);
 }
 
+/** Cloudflare Access sign-in, once its team domain and AUD tag are set (not with Supabase, which has its own). */
+export const accessEnabled = (env: Env) => Boolean(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD) && dataMode(env) !== "supabase";
+
+/** How staff sign in, for the web app. */
+export function staffSignIn(env: Env): "access" | "supabase" | "demo" | "none" {
+  if (dataMode(env) === "supabase") return "supabase";
+  if (accessEnabled(env)) return "access";
+  return demoAuthEnabled(env) ? "demo" : "none";
+}
+
 /** Forget the "already seeded" check (after the owner resets the demo data). */
 export const forgetD1Seed = (db: D1Database) => demoSeeded.delete(db);
 
@@ -64,6 +79,7 @@ export const forgetD1Seed = (db: D1Database) => demoSeeded.delete(db);
  */
 export function demoAuthEnabled(env: Env) {
   const mode = dataMode(env);
+  if (accessEnabled(env)) return false;
   if (mode === "mock") return env.DEMO_AUTH !== "false";
   if (mode === "d1") return env.DEMO_AUTH === "true";
   return false;

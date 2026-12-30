@@ -1,16 +1,19 @@
-// Who is calling? Supabase mode: verify the bearer JWT and read the
-// caller's profile (role). Mock mode with DEMO_AUTH: trust the demo persona
-// header the web app sends (client / staff / owner). Never enable DEMO_AUTH
-// in production; env.ts disables it automatically in Supabase mode.
+// Who is calling?
+// - Supabase: verify the bearer JWT and read the caller's profile (role).
+// - Cloudflare Access (ACCESS_TEAM_DOMAIN + ACCESS_AUD): verify the token
+//   Access adds to each request and map the email to the owner or a groomer.
+// - Demo (DEMO_AUTH): trust the demo persona header the web app sends.
+//   Never in production; env.ts turns it off with Supabase or Access.
 
 import type { Context, MiddlewareHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { Actor, Role } from "../shared/types";
-import { dataMode, demoAuthEnabled, type Env } from "./env";
+import { actorForEmail, parseEmails, verifyAccessToken } from "./access";
+import { accessEnabled, dataMode, demoAuthEnabled, type Env } from "./env";
 import { verifySupabaseToken } from "./repo/supabase";
 import type { Repository } from "./repo/types";
 
-export type AppEnv = { Bindings: Env; Variables: { repo: Repository; actor: Actor | null } };
+export type AppEnv = { Bindings: Env; Variables: { repo: Repository; actor: Actor | null; accessEmail?: string } };
 
 export const resolveActor: MiddlewareHandler<AppEnv> = async (c, next) => {
   const repo = c.get("repo");
@@ -21,6 +24,13 @@ export const resolveActor: MiddlewareHandler<AppEnv> = async (c, next) => {
       const uid = await verifySupabaseToken({ SUPABASE_URL: c.env.SUPABASE_URL!, SUPABASE_ANON_KEY: c.env.SUPABASE_ANON_KEY! }, token);
       const p = uid ? await repo.profiles.get(uid) : null;
       if (p) actor = { role: p.role, userId: p.id, clientId: p.clientId, groomerId: p.groomerId, name: p.name };
+    }
+  } else if (accessEnabled(c.env)) {
+    const token = c.req.header("cf-access-jwt-assertion");
+    const email = token ? await verifyAccessToken(token, { teamDomain: c.env.ACCESS_TEAM_DOMAIN!, aud: c.env.ACCESS_AUD! }) : null;
+    if (email) {
+      c.set("accessEmail", email);
+      actor = await actorForEmail(repo, email, parseEmails(c.env.OWNER_EMAILS));
     }
   } else if (demoAuthEnabled(c.env)) {
     const persona = c.req.header("x-demo-persona");

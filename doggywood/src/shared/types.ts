@@ -84,6 +84,8 @@ export interface Groomer {
   /** The salon owner. Always bookable: can't be deactivated. */
   isOwner?: boolean;
   userId?: string;
+  /** Email they sign in with (Cloudflare Access). Lower-case. */
+  email?: string;
 }
 
 export type LeaveKind = "holiday" | "sick" | "training" | "other";

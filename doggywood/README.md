@@ -86,6 +86,9 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 | `FB_GRAPH_VERSION` | var | Optional, default `v21.0` |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | **secret** | Real SMS (status updates, reminders, schedules). Without them, SMS is logged only |
 | `RESEND_API_KEY`, `EMAIL_FROM` | **secret** | Real email (year schedule, confirmations) |
+| `ACCESS_TEAM_DOMAIN` | var | Cloudflare Access team domain, e.g. `doggywood.cloudflareaccess.com`. With `ACCESS_AUD`, switches staff sign-in to Access and the demo personas off |
+| `ACCESS_AUD` | var | The Access application's AUD tag |
+| `OWNER_EMAILS` | var | Owner sign-in emails, comma-separated. The first is Debbie |
 | `DB` | binding | Cloudflare D1 database for `DATA_MODE = "d1"` |
 | `DOGGYWOOD_KV` | binding | Optional KV, so mock data survives Worker restarts |
 | `MEDIA` | binding | Optional R2 bucket for Facebook before/after photos (otherwise photos up to 1.5MB are kept inline) |
@@ -104,12 +107,29 @@ D1 is included in the Workers Free plan. Each record is stored as JSON with read
    ```
 3. In `[vars]` set `DATA_MODE = "d1"`.
    - **Demo:** also `DEMO_AUTH = "true"`. The empty database fills itself with the sample salon on first use, and **Settings → Reset demo data** starts it again.
-   - **Real salon:** leave `DEMO_AUTH` unset. Nothing is seeded and reset is refused. Staff sign-in for this mode (Cloudflare Access) is still to be added.
+   - **Real salon:** leave `DEMO_AUTH` unset and set up staff sign-in (below). Nothing is seeded and reset is refused.
 4. Deploy, then open `/api/health` and check it reports `"mode":"d1"`.
 
 The live demo runs this way: `DATA_MODE = "d1"` with `DEMO_AUTH = "true"`, so changes made while testing are kept. The sample bookings are dated from the day the database was filled; use **Reset demo data** to bring them back around today.
 
 Backups: D1 Time Travel can restore the database to any minute in the last 7 days (30 on the paid plan) from the dashboard or `npx wrangler d1 time-travel restore doggywood --timestamp=<ISO time>`. The Settings backup download still works too.
+
+## Staff sign-in with Cloudflare Access (D1 or mock)
+
+Cloudflare Access (free for up to 50 people) puts an emailed one-time code in front of the app. The Worker verifies the token Access adds to every request (`Cf-Access-Jwt-Assertion`, checked against the team's public keys, audience and expiry) and maps the email to a role:
+
+- An email in `OWNER_EMAILS` is the owner. The first is Debbie: on a brand-new database her first sign-in creates her groomer record.
+- A groomer's **Sign-in email** (Groomers → Edit) signs them in as staff, to their own run-sheet. Deactivated groomers can't sign in.
+- Any other email that gets past Access sees "that email isn't set up yet".
+
+Setup, for admin-only mode (`CLIENT_PORTAL = "off"`):
+
+1. Workers & Pages → doggywood-pet-grooming → Settings → Domains & Routes → `workers.dev` → **Enable Cloudflare Access**. Then **Manage Cloudflare Access** and set the policy to allow Debbie's and the groomers' emails (or "emails ending in" a shared domain), with **One-time PIN** as the login method.
+2. From the Access application, copy the **Application Audience (AUD) tag**. The team domain is under Zero Trust → Settings → Custom pages (`<team>.cloudflareaccess.com`).
+3. In `[vars]` set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `OWNER_EMAILS = "debbie@…"`, `CLIENT_PORTAL = "off"`, and remove `DEMO_AUTH`. Deploy.
+4. Debbie signs in, adds her groomers and their sign-in emails on the Groomers page.
+
+Access on `workers.dev` covers the whole site, which suits admin-only mode. To open the client pages later, put the app on a custom domain and make the Access application cover only `/admin*`, `/staff*`, `/api/admin*` and `/api/staff*`; the rest stays public. Sign out goes to `/cdn-cgi/access/logout`.
 
 ## Connect Supabase (when ready)
 

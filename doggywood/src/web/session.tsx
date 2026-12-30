@@ -42,6 +42,8 @@ export const emptyDraft: BookingDraft = {
 interface Session {
   tenant: PublicTenantConfig | null;
   actor: Actor | null;
+  /** Cloudflare Access: signed in with an email that isn't set up yet. */
+  unknownEmail: string | null;
   ready: boolean;
   signInAs: (persona: "client" | "staff" | "owner" | null) => Promise<void>;
   signInWithOtp: (contact: string) => Promise<string>;
@@ -65,6 +67,7 @@ function loadDraft(): BookingDraft {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [tenant, setTenant] = useState<PublicTenantConfig | null>(null);
   const [actor, setActor] = useState<Actor | null>(null);
+  const [unknownEmail, setUnknownEmail] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [draft, setDraftState] = useState<BookingDraft>(loadDraft);
   const [toastMsg, setToast] = useState<string | null>(null);
@@ -72,8 +75,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [supabase, setSupabase] = useState<any>(null);
 
   const refreshMe = useCallback(async () => {
-    const me = await api<{ actor: Actor | null }>("/me").catch(() => ({ actor: null }));
+    const me = await api<{ actor: Actor | null; email?: string }>("/me").catch(() => ({ actor: null, email: undefined }));
     setActor(me.actor);
+    setUnknownEmail(me.actor ? null : me.email ?? null);
     return me.actor;
   }, []);
 
@@ -104,8 +108,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       tenant,
       actor,
+      unknownEmail,
       ready,
       async signInAs(p) {
+        if (!p && tenant?.staffSignIn === "access") {
+          // Ends the Cloudflare Access session; the next visit asks for a new code.
+          location.href = "/cdn-cgi/access/logout";
+          return;
+        }
         setPersona(p);
         if (!p && supabase) await supabase.auth.signOut();
         await refreshMe();
@@ -137,7 +147,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         toastTimer.current = setTimeout(() => setToast(null), 3200);
       },
     }),
-    [tenant, actor, ready, draft, supabase, refreshMe],
+    [tenant, actor, unknownEmail, ready, draft, supabase, refreshMe],
   );
 
   return (
