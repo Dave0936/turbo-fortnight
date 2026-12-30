@@ -32,7 +32,7 @@ function validate(r: SeriesRequest) {
 async function inputs(repo: Repository, r: SeriesRequest) {
   validate(r);
   const dog = await repo.dogs.get(r.dogId);
-  if (!dog) throw new HTTPException(404, { message: "Dog not found" });
+  if (!dog || dog.removedAt) throw new HTTPException(404, { message: "Dog not found" });
   const groomer = await repo.groomers.get(r.groomerId);
   if (!groomer?.active) throw new HTTPException(400, { message: "Choose an active groomer" });
   const f = { size: dog.size, temperament: dog.temperament, coat: "good" as const };

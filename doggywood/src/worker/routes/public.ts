@@ -138,7 +138,7 @@ publicRoutes.get("/me/dogs", requireRole("client"), async (c) => {
   const a = c.get("actor")!;
   const repo = c.get("repo");
   const dogs = a.clientId ? await repo.dogs.list({ clientId: a.clientId }) : isStaff(c) ? await repo.dogs.list() : [];
-  return c.json({ dogs });
+  return c.json({ dogs: dogs.filter((d) => !d.removedAt) });
 });
 
 publicRoutes.get("/dogs/:id", requireRole("client"), async (c) => {

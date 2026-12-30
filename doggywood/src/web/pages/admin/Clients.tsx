@@ -9,7 +9,8 @@ import { formatMoney } from "../../../shared/scheduling";
 import { statusLabels } from "../../../shared/status";
 import { getPackage, sizeTiers, temperamentTags } from "../../../shared/tenant";
 import type { Client, Dog, Groomer, SizeTier, Temperament } from "../../../shared/types";
-import { patch, post } from "../../api";
+import { del, patch, post } from "../../api";
+import { useConfirm } from "../../components/confirm";
 import { ErrorText, Modal, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
@@ -61,6 +62,7 @@ export function ClientsList() {
 export function ClientDetail() {
   const { id } = useParams();
   const { toast } = useSession();
+  const confirm = useConfirm();
   const { data, reload, error } = useLoad<{ client: Client; dogs: Dog[]; bookings: any[] }>(`/admin/clients/${id}`, [id]);
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
   const [editing, setEditing] = useState(false);
@@ -70,6 +72,31 @@ export function ClientDetail() {
   const today = salonNow().date;
   const upcoming = (data?.bookings ?? []).filter((b) => b.date >= today && b.status === "booked").reverse();
   const history = (data?.bookings ?? []).filter((b) => !(b.date >= today && b.status === "booked"));
+
+  const removeDog = async (d: Dog) => {
+    setDogEdit(null);
+    const coming = upcoming.filter((b) => b.dogId === d.id).length;
+    const ok = await confirm({
+      title: `Remove ${d.name}?`,
+      body: (
+        <>
+          {d.name} will come off {c?.firstName}'s record and out of the booking lists.{" "}
+          {coming ? <b>{coming === 1 ? "Their upcoming booking" : `Their ${coming} upcoming bookings`} will be cancelled, without texting {c?.firstName}. </b> : null}
+          Past visits stay in the history.
+        </>
+      ),
+      confirmLabel: `Remove ${d.name}`,
+      cancelLabel: "Keep",
+    });
+    if (!ok) return;
+    try {
+      const r = await del<{ cancelledBookings: number }>(`/admin/dogs/${d.id}`);
+      toast(r.cancelledBookings ? `${d.name} removed and ${r.cancelledBookings} booking${r.cancelledBookings === 1 ? "" : "s"} cancelled` : `${d.name} removed`);
+      reload();
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
 
   return (
     <AdminLayout title={c ? `${c.firstName} ${c.lastName}` : "Client"} action={<Link to="/admin/clients" className="dw-btn dw-btn--outline dw-btn--sm">All clients</Link>}>
@@ -133,7 +160,7 @@ export function ClientDetail() {
       )}
 
       {editing && c && <ClientModal client={c} onClose={() => setEditing(false)} onDone={() => { setEditing(false); toast("Saved"); reload(); }} />}
-      {dogEdit && c && <DogModal clientId={c.id} dog={dogEdit === "new" ? undefined : dogEdit} onClose={() => setDogEdit(null)} onDone={() => { setDogEdit(null); toast("Saved"); reload(); }} />}
+      {dogEdit && c && <DogModal clientId={c.id} dog={dogEdit === "new" ? undefined : dogEdit} onRemove={removeDog} onClose={() => setDogEdit(null)} onDone={() => { setDogEdit(null); toast("Saved"); reload(); }} />}
       {booking && c && groomers.data && (
         <NewBookingModal clientId={c.id} dogId={booking} groomers={groomers.data.groomers} onClose={() => setBooking(null)} onDone={(r) => { setBooking(null); toast(`${r.dogName} booked for ${formatDate(r.date)} at ${formatTime(r.startMin)}`); reload(); }} />
       )}
@@ -182,7 +209,7 @@ function ClientModal({ client, onClose, onDone }: { client?: Client; onClose: ()
   );
 }
 
-function DogModal({ clientId, dog, onClose, onDone }: { clientId: string; dog?: Dog; onClose: () => void; onDone: () => void }) {
+function DogModal({ clientId, dog, onClose, onDone, onRemove }: { clientId: string; dog?: Dog; onClose: () => void; onDone: () => void; onRemove: (d: Dog) => void }) {
   const [f, setF] = useState({
     name: dog?.name ?? "",
     breed: dog?.breed ?? "",
@@ -237,6 +264,11 @@ function DogModal({ clientId, dog, onClose, onDone }: { clientId: string; dog?: 
       <label className="check-row"><input type="checkbox" checked={f.socialPhotoConsent} onChange={(e) => setF({ ...f, socialPhotoConsent: e.target.checked })} /> Owner is happy for photos to go on Facebook</label>
       <ErrorText error={error} />
       <button className="dw-btn dw-btn--block" onClick={save}>{dog ? "Save" : "Add dog"}</button>
+      {dog && (
+        <button type="button" className="link-btn" style={{ alignSelf: "center" }} onClick={() => onRemove(dog)}>
+          Remove {dog.name} from this record
+        </button>
+      )}
     </Modal>
   );
 }

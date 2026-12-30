@@ -212,7 +212,7 @@ adminRoutes.post("/reassign", async (c) => {
 adminRoutes.get("/dogs", async (c) => {
   const repo = c.get("repo");
   const [dogs, clients] = await Promise.all([repo.dogs.list(), repo.clients.list()]);
-  return c.json({ dogs: dogs.map((d) => ({ ...d, client: clients.find((x) => x.id === d.clientId) })).sort((a, b) => a.name.localeCompare(b.name)) });
+  return c.json({ dogs: dogs.filter((d) => !d.removedAt).map((d) => ({ ...d, client: clients.find((x) => x.id === d.clientId) })).sort((a, b) => a.name.localeCompare(b.name)) });
 });
 
 // --- Client records ---
@@ -225,7 +225,7 @@ adminRoutes.get("/clients", async (c) => {
     const mine = bookings.filter((b) => b.clientId === cl.id && b.status !== "cancelled");
     const past = mine.filter((b) => b.status === "collected").map((b) => b.date).sort();
     const next = mine.filter((b) => b.date >= today && b.status === "booked").map((b) => b.date).sort()[0];
-    return { ...cl, dogs: dogs.filter((d) => d.clientId === cl.id).map((d) => ({ id: d.id, name: d.name, breed: d.breed, size: d.size, photoUrl: d.photoUrl })), lastVisit: past[past.length - 1], nextVisit: next, visits: past.length };
+    return { ...cl, dogs: dogs.filter((d) => d.clientId === cl.id && !d.removedAt).map((d) => ({ id: d.id, name: d.name, breed: d.breed, size: d.size, photoUrl: d.photoUrl })), lastVisit: past[past.length - 1], nextVisit: next, visits: past.length };
   });
   return c.json({ clients: rows.sort((a, b) => `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`)) });
 });
@@ -238,7 +238,7 @@ adminRoutes.get("/clients/:id", async (c) => {
   const gName = (id: string) => groomers.find((g) => g.id === id)?.name;
   return c.json({
     client,
-    dogs,
+    dogs: dogs.filter((d) => !d.removedAt),
     bookings: bookings.sort((a, b) => b.date.localeCompare(a.date) || b.startMin - a.startMin).map((b) => ({ ...b, dogName: dogs.find((d) => d.id === b.dogId)?.name, groomerName: gName(b.groomerId) })),
   });
 });
@@ -291,6 +291,28 @@ adminRoutes.patch("/dogs/:id", async (c) => {
   const repo = c.get("repo");
   if (!(await repo.dogs.get(c.req.param("id")))) throw new HTTPException(404, { message: "Dog not found" });
   return c.json({ dog: await repo.dogs.update(c.req.param("id"), cleanDog(await c.req.json<Partial<Dog>>())) });
+});
+
+/**
+ * Remove a dog from a client's record. It's a soft removal: the dog leaves
+ * every list and picker, but past visits keep its name for history, takings
+ * and backups. Its upcoming bookings are cancelled and any standing series
+ * ended, without texting the client (a dog is often removed because it died).
+ */
+adminRoutes.delete("/dogs/:id", async (c) => {
+  const repo = c.get("repo");
+  const dog = await repo.dogs.get(c.req.param("id"));
+  if (!dog || dog.removedAt) throw new HTTPException(404, { message: "Dog not found" });
+  const today = salonNow().date;
+  const at = new Date().toISOString();
+  const by = c.get("actor")!.userId;
+  const [bookings, series] = await Promise.all([repo.bookings.list({ dogId: dog.id }), repo.series.list()]);
+  const upcoming = bookings.filter((b) => b.date >= today && b.status === "booked");
+  for (const b of upcoming) await repo.bookings.update(b.id, { status: "cancelled", statusHistory: [...b.statusHistory, { status: "cancelled", at, by }], updatedAt: at });
+  const ended = series.filter((s) => s.dogId === dog.id && s.status === "active");
+  for (const s of ended) await repo.series.update(s.id, { status: "cancelled" });
+  await repo.dogs.update(dog.id, { removedAt: at });
+  return c.json({ removed: dog.id, cancelledBookings: upcoming.length, endedSeries: ended.length });
 });
 
 /** Everything the salon holds, as one JSON file. The free database plan has no automatic backups. */

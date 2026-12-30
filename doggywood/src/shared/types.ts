@@ -62,7 +62,11 @@ export interface Dog {
   photoUrl?: string;
   socialPhotoConsent: boolean;
   createdAt: string;
+  /** Set when the salon removes the dog. It leaves every list, but its past visits keep its name. */
+  removedAt?: string;
 }
+
+export const activeDog = (d: Pick<Dog, "removedAt">) => !d.removedAt;
 
 export interface WorkingPattern {
   /** ISO weekday 1 = Monday ... 5 = Friday. Weekends are never allowed. */

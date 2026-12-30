@@ -148,6 +148,7 @@ p { margin: 0; }
 .lanes-axis { display: flex; margin-left: 90px; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(10,10,10,0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .modal { background: var(--ground); border-radius: var(--radius-2xl); padding: 24px; width: min(560px, 100%); max-height: 90dvh; overflow: auto; display: flex; flex-direction: column; gap: 16px; }
+.modal > * { flex-shrink: 0; }
 .toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: var(--ink); color: var(--ground); padding: 12px 20px; border-radius: 999px; font-weight: 700; z-index: 60; max-width: calc(100% - 32px); text-align: center; }
 .error-text { background: var(--accent-pale); border-radius: var(--radius-lg); padding: 10px 14px; font-weight: 700; font-size: 14px; }
 .fb-preview { border-radius: var(--radius-xl); border: 1.5px solid var(--grey-subtle); overflow: hidden; background: var(--ground); }

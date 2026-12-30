@@ -71,6 +71,31 @@ describe("owner tools", () => {
     expect((await call("/api/admin/clients", { persona: "staff" })).status).toBe(403);
   });
 
+  it("removes a dog: hidden from lists, upcoming bookings cancelled quietly, history kept", async () => {
+    const cl = await call("/api/admin/clients", { method: "POST", persona: "owner", json: { firstName: "Ray", lastName: "Moss", mobile: "07700 900612" } });
+    const mk = (name: string) => call(`/api/admin/clients/${cl.body.client.id}/dogs`, { method: "POST", persona: "owner", json: { name, breed: "Whippet", size: "medium" } });
+    const keep = (await mk("Kipper")).body.dog;
+    const gone = (await mk("Moss")).body.dog;
+    const slot = await freeSlot(2);
+    const bk = await call("/api/admin/bookings", { method: "POST", persona: "owner", json: { packageId: "nail_paw", ...slot, clientId: cl.body.client.id, owner: { firstName: "", lastName: "", mobile: "" }, dog: { id: gone.id, name: "Moss", breed: "Whippet", size: "medium" }, intake, silent: true } });
+    expect(bk.status).toBe(201);
+    const before = (await call("/api/admin/outbox", { persona: "owner" })).body.outbox.length;
+
+    expect((await call(`/api/admin/dogs/${gone.id}`, { method: "DELETE", persona: "staff" })).status).toBe(403);
+    const r = await call(`/api/admin/dogs/${gone.id}`, { method: "DELETE", persona: "owner" });
+    expect(r.body).toMatchObject({ removed: gone.id, cancelledBookings: 1 });
+    expect((await call(`/api/admin/dogs/${gone.id}`, { method: "DELETE", persona: "owner" })).status).toBe(404);
+
+    const detail = await call(`/api/admin/clients/${cl.body.client.id}`, { persona: "owner" });
+    expect(detail.body.dogs.map((d: any) => d.id)).toEqual([keep.id]);
+    expect(detail.body.bookings.find((b: any) => b.id === bk.body.booking.id)).toMatchObject({ status: "cancelled", dogName: "Moss" });
+    expect((await call("/api/admin/clients", { persona: "owner" })).body.clients.find((x: any) => x.id === cl.body.client.id).dogs.map((d: any) => d.name)).toEqual(["Kipper"]);
+    expect((await call("/api/admin/dogs", { persona: "owner" })).body.dogs.some((d: any) => d.id === gone.id)).toBe(false);
+    expect((await call("/api/admin/outbox", { persona: "owner" })).body.outbox.length).toBe(before);
+    const again = await call("/api/admin/bookings", { method: "POST", persona: "owner", json: { packageId: "nail_paw", ...slot, clientId: cl.body.client.id, owner: { firstName: "", lastName: "", mobile: "" }, dog: { id: gone.id, name: "Moss", breed: "Whippet", size: "medium" }, intake, silent: true } });
+    expect(again.status).toBe(404);
+  });
+
   it("marks a no-show, keeps a paid deposit, and undoes it", async () => {
     const cal = await call("/api/admin/bookings", { persona: "owner" });
     const b = cal.body.bookings.find((x: any) => x.status === "booked");

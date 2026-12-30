@@ -61,7 +61,8 @@ export async function createBooking(env: Env, repo: Repository, actor: Actor | n
     client = await repo.clients.insert({ id: crypto.randomUUID(), firstName: input.owner.firstName.trim(), lastName: input.owner.lastName.trim(), mobile, email: input.owner.email, createdAt: now });
   }
 
-  let dog = input.dog.id ? await repo.dogs.get(input.dog.id) : (await repo.dogs.list({ clientId: client.id })).find((d) => d.name.toLowerCase() === input.dog.name.trim().toLowerCase()) ?? null;
+  let dog = input.dog.id ? await repo.dogs.get(input.dog.id) : (await repo.dogs.list({ clientId: client.id })).find((d) => !d.removedAt && d.name.toLowerCase() === input.dog.name.trim().toLowerCase()) ?? null;
+  if (dog?.removedAt) throw new HTTPException(404, { message: "That dog has been removed from the record" });
   if (dog && dog.clientId !== client.id) throw new HTTPException(403, { message: "That dog isn't on your profile" });
   const dogPatch = {
     name: input.dog.name.trim(),
