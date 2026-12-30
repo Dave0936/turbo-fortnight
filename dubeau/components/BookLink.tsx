@@ -6,7 +6,7 @@ type Props = {
   service?: string;
   className?: string;
   children: ReactNode;
-  "aria-label"?: string;
+  onFocus?: () => void;
 };
 
 export function BookLink({ service, className, children, ...rest }: Props) {
@@ -24,7 +24,7 @@ export function BookButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
       : "bg-plaster text-espresso hover:bg-clay";
   return (
     <BookLink
-      className={`inline-flex h-15 items-center justify-self-start px-9.5 text-base transition-colors duration-500 ease-damped ${colours}`}
+      className={`inline-flex h-14 items-center justify-self-start px-10 text-meta tracking-[0.04em] transition-colors duration-600 ease-damped ${colours}`}
     >
       Book Appointment
     </BookLink>

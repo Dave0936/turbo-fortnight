@@ -55,7 +55,11 @@ that by phone.
 the top of that file. The markup is always the finished page, so with reduced
 motion or without JavaScript nothing moves and nothing is hidden.
 
+`components/LookLedger.tsx` is the services list. Its one photograph follows the
+row under the cursor or in focus. On a touch screen it stays pinned and follows
+the row passing beneath it.
+
 ## Licences
 
-Libre Caslon Display, Cormorant Garamond and DM Sans are under the SIL Open Font
+Cormorant Garamond, WindSong and DM Sans are under the SIL Open Font
 License (`app/fonts/`). GSAP is under its own no-charge standard licence.

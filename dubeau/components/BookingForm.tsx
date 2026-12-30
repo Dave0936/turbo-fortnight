@@ -3,7 +3,14 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Image from "next/image";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { requestBooking, type BookingState } from "@/app/book/actions";
 import { PRICE_TERMS, priceLabel, type Service } from "@/content/services";
 import { hours, site } from "@/content/site";
@@ -14,10 +21,10 @@ gsap.registerPlugin(useGSAP);
 
 type Look = { service: Service; image: ResolvedImage };
 
-const legend = "mb-4 text-chapter";
-const mark = "size-4.5 flex-none accent-espresso";
+const legend = "mb-6.5";
+const mark = "size-4.25 flex-none accent-espresso";
 const field =
-  "h-11.5 w-full rounded-none border-0 border-b border-field bg-transparent p-0 text-lg aria-invalid:border-b-2 aria-invalid:border-umber";
+  "h-12 w-full rounded-none border-0 border-b border-field bg-transparent p-0 text-[1.0625rem] aria-invalid:border-b-2 aria-invalid:border-umber";
 
 function Problem({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
@@ -28,7 +35,9 @@ function Problem({ id, children }: { id: string; children?: string }) {
   );
 }
 
-export function BookingForm({ looks, initial }: { looks: Look[]; initial: string }) {
+type Props = { looks: Look[]; initial: string; children: ReactNode };
+
+export function BookingForm({ looks, initial, children }: Props) {
   const [state, submit, pending] = useActionState<BookingState, FormData>(requestBooking, {
     status: "idle",
   });
@@ -72,11 +81,14 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
 
   return (
     <>
-      <div className="grid content-start gap-12 max-lg:order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
-        <p className="max-w-130">
-          Send us the outline. We phone back to settle the time and take a card or deposit, and only
-          then is it booked.
-        </p>
+      <div className="grid content-start gap-22 lg:w-[38vw]">
+        <div className="grid gap-8">
+          {children}
+          <p className="max-w-100 text-muted">
+            Send us the outline. We phone back to settle the time and take a card or deposit, and
+            only then is it booked.
+          </p>
+        </div>
 
         {answered && <Reply state={state} heading={reply} onEdit={() => setEditing(true)} />}
 
@@ -92,7 +104,7 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
           }}
           noValidate
           hidden={answered}
-          className="grid gap-13 [&[hidden]]:hidden"
+          className="grid gap-20 [&[hidden]]:hidden"
         >
           <fieldset>
             <legend className={legend}>What would you like?</legend>
@@ -100,7 +112,7 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
               {looks.map((look) => (
                 <label
                   key={look.service.id}
-                  className="flex min-h-13.5 cursor-pointer items-center gap-4.5 border-t border-rule transition-colors duration-500 ease-damped hover:text-umber"
+                  className="flex min-h-16 cursor-pointer items-center gap-5.5 border-t border-rule transition-colors duration-500 ease-damped hover:text-umber"
                 >
                   <input
                     type="radio"
@@ -110,23 +122,26 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
                     onChange={() => setChosenId(look.service.id)}
                     className={mark}
                   />
-                  <span className="font-display text-[1.6875rem] font-medium leading-[1.2]">
+                  <span className="font-display text-[1.375rem] leading-[1.2] lg:text-[1.5625rem]">
                     {look.service.name}
                   </span>
                 </label>
               ))}
             </div>
+            <p className="mt-5 text-meta text-muted lg:hidden">
+              {priceLabel(service)} — {PRICE_TERMS}
+            </p>
             <Problem id="service-problem">{errors.service}</Problem>
           </fieldset>
 
           {service.colour && (
             <fieldset>
-              <legend className={legend}>Your patch test</legend>
-              <p className="mb-4.5 max-w-130">
+              <legend className="mb-3">Your patch test</legend>
+              <p className="mb-6 max-w-100 text-muted">
                 Colour needs one between 48 hours and 3 weeks before the appointment.
               </p>
-              <div className="grid gap-1">
-                <label className="flex min-h-12 cursor-pointer items-center gap-4.5">
+              <div className="grid gap-2">
+                <label className="flex min-h-12 cursor-pointer items-center gap-5.5">
                   <input
                     type="radio"
                     name="patch"
@@ -138,7 +153,7 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
                   />
                   Please arrange one for me
                 </label>
-                <label className="flex min-h-12 cursor-pointer items-center gap-4.5">
+                <label className="flex min-h-12 cursor-pointer items-center gap-5.5">
                   <input
                     type="radio"
                     name="patch"
@@ -156,24 +171,24 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
 
           <fieldset>
             <legend className={legend}>When suits you?</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:flex sm:justify-between">
               {hours.map((slot, i) => (
                 <label
                   key={slot.day}
-                  className="flex min-h-14 cursor-pointer items-center gap-3.5 border border-field px-4 py-1.5 transition-colors duration-500 ease-damped hover:border-umber has-checked:border-espresso"
+                  className="flex min-h-13 cursor-pointer items-start gap-3.5 transition-colors duration-500 ease-damped hover:text-umber"
                 >
                   <input
                     type="radio"
                     name="day"
                     value={slot.day}
                     defaultChecked={i === 0}
-                    className={mark}
+                    className={`${mark} mt-1`}
                     {...(i === 0 ? invalid("day") : undefined)}
                   />
-                  <span className="leading-[1.3]">
+                  <span className="leading-[1.6]">
                     {slot.day}
                     <br />
-                    <span className="text-sm text-muted">to {slot.closes}</span>
+                    <span className="text-meta text-muted">to {slot.closes}</span>
                   </span>
                 </label>
               ))}
@@ -183,7 +198,7 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
 
           <fieldset>
             <legend className={legend}>How do we reach you?</legend>
-            <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
               <div>
                 <label htmlFor="name" className="text-meta">
                   Name
@@ -200,16 +215,16 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="notes" className="text-meta">
-                  Anything we should know? A dog, a deadline, a previous colour.
+                  Anything we should know?
                 </label>
                 <input id="notes" name="notes" maxLength={1000} className={field} />
               </div>
             </div>
           </fieldset>
 
-          <div className="grid gap-7">
+          <div className="grid gap-10">
             <div>
-              <label className="flex max-w-140 cursor-pointer items-start gap-4.5">
+              <label className="flex max-w-115 cursor-pointer items-start gap-5.5 text-[0.9375rem]">
                 <input type="checkbox" name="terms" required className={`${mark} mt-1.25`} {...invalid("terms")} />
                 <span>
                   I understand the cancellation terms: free with 48 hours’ notice, 50% or my deposit
@@ -227,7 +242,7 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
             <button
               type="submit"
               disabled={pending}
-              className="h-15 cursor-pointer justify-self-start bg-espresso px-9.5 text-base text-plaster transition-colors duration-500 ease-damped hover:bg-umber disabled:cursor-default disabled:bg-umber"
+              className="h-14 cursor-pointer justify-self-start bg-espresso px-10 text-meta tracking-[0.04em] text-plaster transition-colors duration-500 ease-damped hover:bg-umber disabled:cursor-default disabled:bg-umber"
             >
               {pending ? "Sending" : "Send request"}
             </button>
@@ -237,29 +252,24 @@ export function BookingForm({ looks, initial }: { looks: Look[]; initial: string
 
       <aside
         aria-label="Your choice"
-        className="max-lg:order-2 max-lg:-mx-margin max-lg:grid max-lg:grid-cols-[5.75rem_minmax(0,1fr)] max-lg:items-center max-lg:gap-x-4.5 max-lg:bg-taupe max-lg:px-margin max-lg:py-4.5 lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-start"
+        className="sticky top-[calc(4.75rem+8vw)] grid w-[27vw] gap-7 max-lg:hidden"
       >
-        <div
-          ref={picture}
-          className={`relative overflow-hidden max-lg:aspect-[3/4] lg:-mr-margin ${service.shape === "portrait" ? "lg:aspect-[3/4]" : "lg:aspect-video"}`}
-        >
+        <div ref={picture} className="relative aspect-[3/4] overflow-hidden">
           <Image
             key={image.src}
             src={image.src}
             alt={image.alt}
             fill
-            sizes="(min-width: 64rem) 37vw, 14rem"
+            sizes={image.width > image.height ? "64vw" : "27vw"}
             quality={82}
             className="object-cover"
             style={{ objectPosition: image.focus }}
           />
         </div>
-        <div className="lg:mt-5" aria-live="polite">
-          <p className="font-display text-[1.625rem] font-medium leading-[1.1] lg:text-[2.1875rem]">
-            {service.name}
-          </p>
-          <p className="mt-1 max-lg:text-meta lg:mt-4">
-            {priceLabel(service)} <span className="text-muted-taupe">— {PRICE_TERMS}</span>
+        <div className="grid gap-2.5" aria-live="polite">
+          <p className="font-display text-title">{service.name}</p>
+          <p className="text-meta text-muted-taupe">
+            {priceLabel(service)} — {PRICE_TERMS}
           </p>
         </div>
       </aside>
@@ -290,18 +300,18 @@ function Reply({
   }[state.status];
 
   return (
-    <div className="grid gap-4 border-y border-rule py-10">
-      <h2 ref={heading} tabIndex={-1} className="font-display text-[2.375rem] font-medium leading-[1.1] outline-none">
+    <div className="grid gap-6">
+      <h2 ref={heading} tabIndex={-1} className="say text-[2.5rem] leading-[1.2] outline-none">
         {copy}
       </h2>
       {state.status === "sent" ? (
-        <p className="max-w-130">
+        <p className="max-w-100 text-muted">
           We will phone you to confirm {state.service}. If you would sooner ring us, we are on{" "}
           {phone}.
         </p>
       ) : (
         <>
-          <p className="max-w-130">
+          <p className="max-w-100 text-muted">
             {state.status === "failed"
               ? "Our booking system is not answering. "
               : ""}
@@ -310,7 +320,7 @@ function Reply({
           </p>
           <a
             href={state.email}
-            className="mt-2 inline-flex h-15 items-center justify-self-start bg-espresso px-9.5 text-base text-plaster transition-colors duration-500 ease-damped hover:bg-umber"
+            className="mt-2 inline-flex h-14 items-center justify-self-start bg-espresso px-10 text-meta tracking-[0.04em] text-plaster transition-colors duration-500 ease-damped hover:bg-umber"
           >
             Open the email
           </a>

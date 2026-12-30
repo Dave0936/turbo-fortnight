@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { hours, nav, site } from "@/content/site";
+import { Hours } from "@/components/Hours";
+import { nav, site } from "@/content/site";
 
 export function Masthead({ bookHref }: { bookHref: string }) {
   const [open, setOpen] = useState(false);
@@ -31,84 +32,62 @@ export function Masthead({ bookHref }: { bookHref: string }) {
 
   return (
     <header ref={header} className="on-taupe sticky top-0 z-30 bg-taupe">
-      <div className="flex h-18 items-center justify-between gap-6 whitespace-nowrap px-margin text-meta">
-        <Link href="/" onClick={close} className="flex items-center gap-5">
+      <div className="grid h-19 grid-cols-[1fr_auto_1fr] items-center px-margin text-meta tracking-[0.02em]">
+        <button
+          ref={trigger}
+          type="button"
+          aria-expanded={open}
+          aria-controls="masthead-drawer"
+          onClick={() => setOpen((value) => !value)}
+          className="drawn-link cursor-pointer justify-self-start py-3"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
+        <Link href="/" onClick={close}>
           {/* Vector logo: nothing for the image optimiser to do. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-ink.svg" alt="Du Beau Salon, home" width={114} height={48} />
-          <span className="hidden text-sm text-muted-taupe sm:inline">Bellsquarry, Livingston</span>
+          <img src="/brand/wordmark-ink.svg" alt="Du Beau Salon, home" width={107} height={45} />
         </Link>
-
-        <nav aria-label="Main" className="hidden gap-7.5 lg:flex">
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="drawn-link py-3">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-7">
-          <button
-            ref={trigger}
-            type="button"
-            aria-expanded={open}
-            aria-controls="masthead-drawer"
-            onClick={() => setOpen((value) => !value)}
-            className="drawn-link cursor-pointer py-3"
-          >
-            <span className="hidden lg:inline">Phone &amp; hours</span>
-            <span className="lg:hidden">{open ? "Close" : "Menu"}</span>
-          </button>
-          <Link href={bookHref} onClick={close} className="quiet-link py-3">
-            Book
-          </Link>
-        </div>
+        <Link href={bookHref} onClick={close} className="drawn-link justify-self-end py-3">
+          Book
+        </Link>
       </div>
 
       <div
         id="masthead-drawer"
         inert={!open}
-        className={`absolute inset-x-0 top-full grid bg-taupe transition-[grid-template-rows] duration-700 ease-damped ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        className={`absolute inset-x-0 top-full grid bg-taupe transition-[grid-template-rows] duration-900 ease-damped ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div
           data-lenis-prevent
-          className="max-h-[calc(100svh-4.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain"
+          className="max-h-[calc(100svh-4.75rem)] overflow-y-auto overflow-x-hidden overscroll-contain"
         >
-          <div className="issue-grid gap-y-8 border-t border-rule-taupe px-margin pb-12 pt-8">
+          <div className="spread gap-y-12 pb-[max(3.5rem,10vw)] pt-[max(1.75rem,6vw)]">
             <nav
-              aria-label="Sections"
-              className="grid gap-1 font-display text-[2.5rem] leading-[1.1] lg:hidden"
+              aria-label="Main"
+              className="caps grid justify-items-start gap-3.5 text-[clamp(2rem,2.8vw,3.25rem)] leading-[1.2]"
             >
               {nav.map((item) => (
-                <Link key={item.href} href={item.href} onClick={close} className="py-1">
+                <Link key={item.href} href={item.href} onClick={close} className="drawn-link">
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <div className="grid content-start justify-items-start font-display text-[2.5rem] lining-nums leading-[1.1] lg:col-span-5 lg:text-[3.25rem]">
-              {site.phones.map((phone) => (
-                <a key={phone.href} href={phone.href} className="drawn-link">
-                  {phone.label}
-                </a>
-              ))}
+            <div className="grid content-start gap-8">
+              <p className="grid justify-items-start font-display text-title lining-nums leading-[1.35]">
+                {site.phones.map((phone) => (
+                  <a key={phone.href} href={phone.href} className="drawn-link">
+                    {phone.label}
+                  </a>
+                ))}
+              </p>
+              <address className="not-italic">
+                {site.address.street}, {site.address.area}
+                <br />
+                {site.address.town} {site.address.postcode}
+              </address>
+              <Hours className="max-w-64" />
             </div>
-            <address className="not-italic lg:col-span-3">
-              {site.address.street}
-              <br />
-              {site.address.area}
-              <br />
-              {site.address.town} {site.address.postcode}
-            </address>
-            <dl className="grid max-w-xs grid-cols-[1fr_auto] gap-x-6 tabular-nums lg:col-span-4 lg:max-w-none">
-              {hours.map((slot) => (
-                <div key={slot.day} className="col-span-2 grid grid-cols-subgrid">
-                  <dt>{slot.day}</dt>
-                  <dd className="text-right">
-                    {slot.opens}–{slot.closes}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </div>

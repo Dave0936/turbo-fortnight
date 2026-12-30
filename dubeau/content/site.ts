@@ -45,9 +45,10 @@ export const nav = [
 ] as const;
 
 export const cancellationTiers = [
-  { notice: "48 hours or more", cost: "Nothing" },
+  { notice: "48 hours or more", cost: "Free" },
   { notice: "24 hours", cost: "50%, or your deposit" },
-  { notice: "Same day, or no-show", cost: "100%, or your deposit" },
+  // The word joiners stop "no-show" breaking at its hyphen.
+  { notice: "Same day, or no\u2060-\u2060show", cost: "100%, or your deposit" },
 ] as const;
 
 export type ClientNote = { quote: string; name: string; service: string };

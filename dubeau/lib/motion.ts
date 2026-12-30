@@ -25,7 +25,7 @@ export function slashWipe(frame: HTMLElement, vars: gsap.TimelineVars = {}) {
         frame.style.clipPath = "";
       },
     })
-    .from(frame.querySelectorAll("img"), { scale: 1.28, duration: 2, ease: "expo.out" }, 0.15);
+    .from(frame.querySelectorAll("img"), { scale: 1.16, duration: 2, ease: "expo.out" }, 0.15);
 }
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";

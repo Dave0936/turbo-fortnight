@@ -1,62 +1,53 @@
-import { Line } from "@/components/Line";
 import { Plate } from "@/components/Plate";
+import { Words } from "@/components/Words";
 import { site } from "@/content/site";
 
+/** The room, then a sentence with a great deal of room around it. */
 export function House() {
   return (
-    <section
-      id="the-house"
-      className="on-dark mt-[clamp(3.5rem,4.4vw,6.5rem)] scroll-mt-18 bg-espresso text-plaster"
-    >
-      <figure
-        data-open
-        className="relative -mt-px aspect-[4/5] overflow-hidden md:aspect-video lg:aspect-[2.25/1]"
-      >
-        <Plate
-          image="salonFloor"
-          wipe="none"
-          focus="50% 100%"
-          className="!absolute inset-0"
-          sizes="(min-width: 48rem) 100vw, 222vw"
-        />
-        <div className="floor-scrim absolute inset-0" />
-      </figure>
+    <section id="the-house" className="scroll-mt-19">
+      <div className="bg-linear-[var(--color-taupe)_50%,var(--color-plaster)_50%]">
+        <figure data-open>
+          <Plate
+            image="salonFloor"
+            wipe="none"
+            className="aspect-[4/5] md:aspect-[2.17/1]"
+            sizes="(min-width: 48rem) 100vw, 222vw"
+          />
+        </figure>
+      </div>
 
-      <div className="px-margin">
-        <h2
-          data-head
-          className="caps relative -mt-[2.2em] text-[12.7vw] leading-[1.06] tracking-[-0.015em] md:-mt-[1.5em] md:text-[6.9vw]"
-        >
-          <Line>
-            Some salons <i className="murmur">you drop into.</i>
-          </Line>{" "}
-          <Line className="md:ml-[7.6vw]">
-            This one <i className="murmur">you set</i>
-          </Line>{" "}
-          <Line className="md:ml-[22.9vw]">
-            <i className="murmur">the afternoon aside for.</i>
-          </Line>
-        </h2>
-
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12 pt-[clamp(2.5rem,4vw,4.5rem)]">
-          <p className="md:col-span-6 lg:col-span-4 lg:pb-16">
-            Kirsty Livingstone and the team work from a converted stone cottage in Bellsquarry: pale
-            plaster, arched mirrors, cognac leather. There is coffee on, the premises are licensed,
-            and your dog is welcome.
-          </p>
-          <p className="text-meta md:max-lg:col-span-6 md:max-lg:pb-14 lg:col-span-2 lg:col-start-7">
-            {site.award.title}.
-            <br />
-            <span className="text-muted-dark">
-              {site.award.body}, {site.award.year}
+      <div className="pb-[max(6.5rem,9vw)] pt-chapter">
+        {/* Two scales for two kinds of salon. The lines step down as the logo does. */}
+        <h2 data-ink className="say px-margin">
+          <span className="block text-[1.875rem] leading-[1.2] md:text-[3.7vw]">
+            <Words>Some salons you drop into.</Words>
+          </span>{" "}
+          <span className="mt-6 block text-[12.6vw] leading-[1.04] tracking-[-0.02em] md:mt-[2.6vw] md:text-[9.6vw] md:leading-[0.98]">
+            <span className="block md:pl-[1.6em]">
+              <Words>This one you set</Words>
+            </span>{" "}
+            <span className="block whitespace-nowrap pl-[0.3em] md:pl-[0.8em]">
+              <Words>the afternoon</Words>
+            </span>{" "}
+            <span className="block">
+              <Words>aside for.</Words>
             </span>
-          </p>
-          <div className="relative z-10 -mx-margin md:-mb-21 md:ml-0 md:self-end md:max-lg:col-span-6 md:max-lg:col-start-7 md:max-lg:row-span-2 md:max-lg:row-start-1 lg:col-span-4 lg:col-start-9">
-            <Plate
-              image="award"
-              className="aspect-video"
-              sizes="(min-width: 64rem) 37vw, (min-width: 48rem) 50vw, 100vw"
-            />
+          </span>
+        </h2>
+        <div className="spread mt-rest md:items-end">
+          <Plate image="award" className="aspect-video" sizes="(min-width: 48rem) 36vw, 82vw" />
+          <div className="grid max-w-105 gap-7">
+            <p>
+              Kirsty Livingstone and the team work from a converted stone cottage in Bellsquarry:
+              pale plaster, arched mirrors, cognac leather.
+            </p>
+            <p className="script">Your dog is welcome</p>
+            <p className="text-meta text-muted">
+              {site.award.title}
+              <br />
+              {site.award.body}, {site.award.year}
+            </p>
           </div>
         </div>
       </div>

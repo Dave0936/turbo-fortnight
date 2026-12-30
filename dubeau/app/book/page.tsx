@@ -18,15 +18,13 @@ export default async function BookPage({ searchParams }: Props) {
   const initial = findService(Array.isArray(service) ? service[0] : service);
   const looks = services.map((item) => ({ service: item, image: getImage(item.image) }));
   return (
-    <main className="book-seam issue-grid relative gap-y-11 overflow-x-clip px-margin pb-[clamp(4.5rem,7vw,8rem)] pt-[clamp(2.5rem,4.2vw,5.75rem)]">
-      <h1 className="caps relative z-10 text-[12.4vw] leading-[0.86] tracking-[-0.025em] [word-spacing:0.1em] max-lg:order-1 lg:col-span-12 lg:text-[9.6vw]">
-        <Line>Book an</Line>{" "}
-        <Line className="voice ml-[0.3em] pb-[0.14em] text-[1.5em] leading-[0.68] lg:ml-[0.7em]">
-          appointment
-        </Line>
-      </h1>
+    <main className="book-seam px-margin pb-[max(6.5rem,11vw)] pt-[max(3.5rem,8vw)] lg:flex lg:items-start lg:justify-between">
       {/* The key resets the form when a link arrives with a different service. */}
-      <BookingForm key={initial.id} looks={looks} initial={initial.id} />
+      <BookingForm key={initial.id} looks={looks} initial={initial.id}>
+        <h1 className="caps text-opening tracking-[0.012em] md:text-[5vw]">
+          <Line>Book an</Line> <Line>appointment</Line>
+        </h1>
+      </BookingForm>
     </main>
   );
 }

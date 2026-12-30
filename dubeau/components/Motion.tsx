@@ -14,11 +14,12 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
  * or without JavaScript, nothing here runs and nothing is hidden.
  *
  *   data-head / data-line   headline lines rise from behind their own baseline
+ *   data-ink / data-word     a statement is inked in word by word as it is read
+ *   data-run                a running title passes from right to left
  *   data-wipe               photographs uncovered along the logo's slash
  *   data-rise               the opening paragraph follows the headline
  *   data-open               the salon floor widens to the full window
- *   data-drift              slow parallax, in pixels
- *   data-idx                a chapter's index row steps forward while it is read
+ *   data-drift              a column travels slightly slower than its neighbour, in pixels
  */
 export function Motion() {
   useGSAP(() => {
@@ -76,9 +77,9 @@ export function Motion() {
           {
             yPercent: 0,
             clipPath: "inset(-40% -12% -45% -12%)",
-            duration: 1.5,
+            duration: 1.7,
             ease: "expo.out",
-            stagger: 0.12,
+            stagger: 0.14,
             delay: now ? 0.15 : 0,
             clearProps: "clipPath,transform",
             scrollTrigger: now ? undefined : arrives(head, "top 90%"),
@@ -98,7 +99,7 @@ export function Motion() {
       all("[data-open]").forEach((frame) => {
         gsap.fromTo(
           frame,
-          { clipPath: "inset(8% 17% 0% 17%)" },
+          { clipPath: "inset(9% 9% 9% 9%)" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
             ease: "none",
@@ -112,25 +113,48 @@ export function Motion() {
         );
       });
 
-      all("[data-drift]").filter(visible).forEach((el) => {
+      all("[data-ink]").forEach((statement) => {
+        gsap.fromTo(
+          all("[data-word]", statement),
+          { opacity: 0.14 },
+          {
+            opacity: 1,
+            ease: "none",
+            duration: 1,
+            stagger: 0.7,
+            scrollTrigger: scrubbed(statement, "top 84%", "bottom 62%"),
+          },
+        );
+      });
+
+      // Far enough for the whole phrase to be read, however narrow the window.
+      all("[data-run]").forEach((title) => {
+        const reach = () => {
+          const spare = (title.firstElementChild as HTMLElement).offsetWidth - window.innerWidth;
+          return Math.max(0, spare / 2) + window.innerWidth * 0.12;
+        };
+        gsap.fromTo(
+          title,
+          { x: reach },
+          {
+            x: () => -reach(),
+            ease: "none",
+            scrollTrigger: {
+              ...scrubbed(title.parentElement!, "top 96%", "bottom 8%"),
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
+      const beside = window.matchMedia("(min-width: 48rem)").matches;
+      all("[data-drift]").filter(() => beside).forEach((el) => {
         const distance = Number(el.dataset.drift);
         gsap.fromTo(
           el,
           { y: distance },
           { y: -distance, ease: "none", scrollTrigger: scrubbed(el, "top bottom", "bottom top") },
         );
-      });
-
-      all("[data-idx]").forEach((row) => {
-        const chapter = document.getElementById(row.dataset.idx ?? "");
-        if (!chapter) return;
-        ScrollTrigger.create({
-          trigger: chapter,
-          start: "top 60%",
-          end: "bottom 40%",
-          onToggle: ({ isActive }) =>
-            gsap.to(row, { x: isActive ? 10 : 0, duration: 0.8, ease: "power3.out" }),
-        });
       });
 
       return () => {

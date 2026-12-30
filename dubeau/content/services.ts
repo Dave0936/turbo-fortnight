@@ -9,17 +9,16 @@ export type Service = {
   /** Colour work asks about a patch test on the booking form. */
   colour: boolean;
   image: ImageKey;
-  shape: "portrait" | "landscape";
 };
 
 export const services: Service[] = [
-  { id: "warm-dimensional-balayage", name: "Warm dimensional balayage", note: "Hand-painted warmth through the mid-lengths and ends.", priceFrom: null, colour: true, image: "balayage", shape: "portrait" },
-  { id: "brunette-ribbons", name: "Brunette ribbons & depth", note: "Caramel ribbons set into a deep brunette base.", priceFrom: null, colour: true, image: "brunette", shape: "landscape" },
-  { id: "creamy-blonde-face-frame", name: "Creamy blonde face-frame", note: "Soft blonde, at its brightest around the face.", priceFrom: null, colour: true, image: "blonde", shape: "landscape" },
-  { id: "textured-precision-bob", name: "Textured precision bob", note: "A clean line, softened with movement.", priceFrom: null, colour: false, image: "bob", shape: "landscape" },
-  { id: "rich-copper-gloss", name: "Rich copper gloss", note: "Saturated copper with a high-shine finish.", priceFrom: null, colour: true, image: "copper", shape: "landscape" },
-  { id: "bridal-occasion", name: "Bridal & occasion styling", note: "Braids, pinned updos and flowers worked in by hand.", priceFrom: null, colour: false, image: "bridal", shape: "portrait" },
-  { id: "training-model", name: "Apprentice & training model", note: "Reduced-rate appointments, supervised by a mentor.", priceFrom: null, colour: true, image: "cut", shape: "landscape" },
+  { id: "warm-dimensional-balayage", name: "Warm dimensional balayage", note: "Hand-painted warmth through the mid-lengths and ends.", priceFrom: null, colour: true, image: "balayage" },
+  { id: "brunette-ribbons", name: "Brunette ribbons & depth", note: "Caramel ribbons set into a deep brunette base.", priceFrom: null, colour: true, image: "brunette" },
+  { id: "creamy-blonde-face-frame", name: "Creamy blonde face-frame", note: "Soft blonde, at its brightest around the face.", priceFrom: null, colour: true, image: "blonde" },
+  { id: "textured-precision-bob", name: "Textured precision bob", note: "A clean line, softened with movement.", priceFrom: null, colour: false, image: "bob" },
+  { id: "rich-copper-gloss", name: "Rich copper gloss", note: "Saturated copper with a high-shine finish.", priceFrom: null, colour: true, image: "copper" },
+  { id: "bridal-occasion", name: "Bridal & occasion styling", note: "Braids, pinned updos and flowers worked in by hand.", priceFrom: null, colour: false, image: "bridal" },
+  { id: "training-model", name: "Apprentice & training model", note: "Reduced-rate appointments, supervised by a mentor.", priceFrom: null, colour: true, image: "cut" },
 ];
 
 export const PRICE_TERMS = "subject to consultation & application";

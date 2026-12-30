@@ -42,7 +42,7 @@ export const images = {
     alt: "The salon floor: leather chairs and a row of arched mirrors beside an exposed stone pillar",
     files: [
       L("3492924147583527410"),
-      { file: "salon-lounge-wide.jpg", ...landscape, focus: "62% 50%" },
+      { file: "salon-lounge-wide.jpg", ...landscape, focus: "50% 80%" },
     ],
   },
   swatches: {
@@ -58,12 +58,8 @@ export const images = {
     files: [L("4218561803237773537", "80% 60%")],
   },
   foils: {
-    alt: "A colourist brushing lightener through a section of hair laid on foil",
-    files: [L("12353842950662134021", "40% 50%")],
-  },
-  foilDetail: {
     alt: "Close view of a tint brush working product into fine woven strands over foil",
-    files: [L("15396670936389468233", "58% 50%")],
+    files: [L("15396670936389468233", "58% 50%"), L("12353842950662134021", "40% 50%")],
   },
   basin: {
     alt: "The backwash basin and leather chair beside the stone wall",
@@ -86,19 +82,19 @@ export const images = {
   },
   brunette: {
     alt: "Deep brunette waves threaded with caramel ribbons, seen from behind",
-    files: [L("13115654012461943129")],
+    files: [L("13115654012461943129", "42% 50%")],
   },
   blonde: {
     alt: "A client smiling, with creamy blonde waves brightest around the face",
-    files: [L("9175370187045564879", "48% 40%")],
+    files: [L("9175370187045564879", "50% 50%")],
   },
   bob: {
     alt: "A textured brunette bob, seen from the side",
-    files: [L("7386102204477215469")],
+    files: [L("7386102204477215469", "38% 50%")],
   },
   copper: {
     alt: "Glossy copper waves, seen from behind",
-    files: [L("17075358692654190424")],
+    files: [L("17075358692654190424", "56% 50%")],
   },
   bridal: {
     alt: "A braided low chignon dressed with gypsophila, loose tendrils at the neck",
@@ -106,11 +102,11 @@ export const images = {
   },
   coffee: {
     alt: "A latte and a glass of water on a brass tray, with the salon’s arched mirrors beyond",
-    files: [L("7473308955121288133", "55% 50%")],
+    files: [L("7473308955121288133", "62% 50%")],
   },
   retail: {
     alt: "Shelves of haircare set against the stone wall",
-    files: [L("6022183023744056813")],
+    files: [L("6022183023744056813", "34% 50%")],
   },
 } satisfies Record<string, Picture>;
 
