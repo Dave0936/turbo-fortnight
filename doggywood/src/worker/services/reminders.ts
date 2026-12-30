@@ -4,20 +4,34 @@ import type { Env } from "../env";
 import type { Repository } from "../repo/types";
 import { notify } from "./notify";
 
+/**
+ * At most this many reminders per run (the cron runs every 15 minutes; the
+ * rest go out on the next run). Keeps a run well inside D1's free-plan cap
+ * of 50 queries per invocation: four lookups up front, then one write each.
+ */
+export const REMINDERS_PER_RUN = 30;
+
 /** Sends one reminder per booking once it is within 48 hours. Idempotent via the outbox. */
 export async function sendDueReminders(env: Env, repo: Repository, at = new Date()): Promise<number> {
   const today = salonNow(at).date;
   const window = at.getTime() + tenant.booking.reminderHoursBefore * 3600_000;
   const candidates = (await repo.bookings.between(today, addDays(today, 3))).filter((b) => b.status === "booked");
   const seriesById = new Map((await repo.series.list()).map((s) => [s.id, s]));
-  let sent = 0;
-  for (const b of candidates) {
+  const due = candidates.filter((b) => {
     const t = salonInstant(b.date, b.startMin).getTime();
-    if (t < at.getTime() || t > window) continue;
-    if (b.seriesId && seriesById.get(b.seriesId)?.reminders48h === false) continue;
-    const already = await repo.outbox.list({ bookingId: b.id, kind: "reminder_48h" });
-    if (already.length) continue;
-    const [client, dog] = await Promise.all([repo.clients.get(b.clientId), repo.dogs.get(b.dogId)]);
+    return t >= at.getTime() && t <= window && !(b.seriesId && seriesById.get(b.seriesId)?.reminders48h === false);
+  });
+  if (!due.length) return 0;
+  const reminded = new Set((await repo.outbox.list({ kind: "reminder_48h" })).map((m) => m.bookingId));
+  const [clients, dogs] = await Promise.all([repo.clients.list(), repo.dogs.list()]);
+  const clientById = new Map(clients.map((c) => [c.id, c]));
+  const dogById = new Map(dogs.map((d) => [d.id, d]));
+  let sent = 0;
+  for (const b of due) {
+    if (sent >= REMINDERS_PER_RUN) break;
+    if (reminded.has(b.id)) continue;
+    const client = clientById.get(b.clientId);
+    const dog = dogById.get(b.dogId);
     if (!client || !dog) continue;
     await notify(env, repo, {
       channel: "sms",

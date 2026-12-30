@@ -107,6 +107,8 @@ D1 is included in the Workers Free plan. Each record is stored as JSON with read
    - **Real salon:** leave `DEMO_AUTH` unset. Nothing is seeded and reset is refused. Staff sign-in for this mode (Cloudflare Access) is still to be added.
 4. Deploy, then open `/api/health` and check it reports `"mode":"d1"`.
 
+The live demo runs this way: `DATA_MODE = "d1"` with `DEMO_AUTH = "true"`, so changes made while testing are kept. The sample bookings are dated from the day the database was filled; use **Reset demo data** to bring them back around today.
+
 Backups: D1 Time Travel can restore the database to any minute in the last 7 days (30 on the paid plan) from the dashboard or `npx wrangler d1 time-travel restore doggywood --timestamp=<ISO time>`. The Settings backup download still works too.
 
 ## Connect Supabase (when ready)

@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
 import { d1Repository, seedD1 } from "../src/worker/repo/d1";
 import { memoryRepository } from "../src/worker/repo/memory";
+import { REMINDERS_PER_RUN, sendDueReminders } from "../src/worker/services/reminders";
+import { salonInstant } from "../src/shared/calendar";
+import { D1_QUERY_CAP } from "./helpers/env";
 import { fakeD1 } from "./helpers/fake-d1";
 
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as ExecutionContext;
@@ -67,5 +70,23 @@ describe("D1 repository", () => {
     expect(await d1Repository(db).profiles.list()).toEqual([]);
     const r = await app.request("/api/admin/demo/reset", { method: "POST", headers: { "x-demo-persona": "owner" } }, env, ctx);
     expect(r.status).toBe(401);
+  });
+
+  it("sends 48-hour reminders within the query cap, once each", async () => {
+    const db = fakeD1();
+    await seedD1(db, { today });
+    const repo = d1Repository(db);
+    const at = salonInstant(today, 8 * 60);
+    db.queries = 0;
+    const first = await sendDueReminders({}, repo, at);
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThanOrEqual(REMINDERS_PER_RUN);
+    expect(db.queries).toBeLessThanOrEqual(D1_QUERY_CAP);
+    let total = first;
+    for (let run = 0; run < 5; run++) total += await sendDueReminders({}, repo, at);
+    const sms = await repo.outbox.list({ kind: "reminder_48h" });
+    expect(new Set(sms.map((m) => m.bookingId)).size).toBe(sms.length);
+    expect(sms.length).toBe(total);
+    expect(await sendDueReminders({}, repo, at)).toBe(0);
   });
 });

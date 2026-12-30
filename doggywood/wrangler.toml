@@ -18,7 +18,7 @@ crons = ["*/15 * * * *"]
 [vars]
 # "mock" (in-memory, optionally persisted to KV), "d1" (the DB binding below)
 # or "supabase".
-DATA_MODE = "mock"
+DATA_MODE = "d1"
 # Demo sign-in personas (client / staff / owner). Must be "false" in production.
 # With DATA_MODE = "d1" they are off unless this is exactly "true"; an empty
 # demo database is then filled with the sample salon on first use.
