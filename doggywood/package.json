@@ -12,6 +12,7 @@
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:d1": "TEST_DATA_MODE=d1 vitest run",
     "lint": "tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters"
   },
   "dependencies": {

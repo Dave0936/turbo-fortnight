@@ -49,15 +49,16 @@ src/shared/      pure TypeScript used by both the Worker and the browser
   status.ts        groom status flow, SMS wording, Facebook caption templates
   seo.ts           LocalBusiness/PetStore JSON-LD
 src/worker/      Hono API (edge-safe: fetch only, no Node runtime APIs)
-  repo/            Repository interface + memory (mock) and Supabase adapters
+  repo/            Repository interface + memory (mock), Cloudflare D1 and Supabase adapters
   routes/          public.ts (/api), staff.ts (/api/staff), admin.ts (/api/admin, owner only)
   services/        bookings, series, notify (Twilio/Resend or mocked), facebook (Graph API), reminders
   auth.ts          role guard: Supabase JWT → profiles.role (or demo persona in mock mode)
   index.ts         app, JSON-LD injection with HTMLRewriter, cron (reminders + scheduled posts)
 src/web/         React app (pages/client, pages/staff, pages/admin)
+d1/              Cloudflare D1 migrations (SQLite)
 supabase/        migrations (schema, RLS, analytics views) + seed.sql
 scripts/         generate-seed-sql.ts
-tests/           vitest: domain rules + API role gating/flows
+tests/           vitest: domain rules + API role gating/flows (run on the mock and on D1)
 ```
 
 Rules are enforced on the server, not just in the UI:
@@ -72,8 +73,8 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 
 | Variable | Kind | Purpose |
 |---|---|---|
-| `DATA_MODE` | var | `mock` (default) or `supabase` |
-| `DEMO_AUTH` | var | `true` shows demo personas. Always off in supabase mode |
+| `DATA_MODE` | var | `mock` (default), `d1` or `supabase` |
+| `DEMO_AUTH` | var | `true` shows demo personas. Always off in supabase mode; in d1 mode only when exactly `true` |
 | `CLIENT_PORTAL` | var | `on` (default) or `off`. `off` is admin-only mode: client pages show "Book by phone for now" with a staff sign-in, and online booking is refused. The owner and groomers keep everything |
 | `PUBLIC_BASE_URL` | var | Canonical site URL for links, SEO and Facebook captions |
 | `FB_PAGE_URL` | var | Doggywood's Facebook page URL. Drives "Follow us" / "Message us" and JSON-LD `sameAs` |
@@ -85,8 +86,28 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 | `FB_GRAPH_VERSION` | var | Optional, default `v21.0` |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | **secret** | Real SMS (status updates, reminders, schedules). Without them, SMS is logged only |
 | `RESEND_API_KEY`, `EMAIL_FROM` | **secret** | Real email (year schedule, confirmations) |
+| `DB` | binding | Cloudflare D1 database for `DATA_MODE = "d1"` |
 | `DOGGYWOOD_KV` | binding | Optional KV, so mock data survives Worker restarts |
 | `MEDIA` | binding | Optional R2 bucket for Facebook before/after photos (otherwise photos up to 1.5MB are kept inline) |
+
+## Use Cloudflare D1 (database on the same account as the app)
+
+D1 is included in the Workers Free plan. Each record is stored as JSON with readable, indexed columns generated from it (see `d1/migrations/0001_init.sql`), so the app behaves identically on D1, Supabase and the mock. `npm run test:d1` runs the whole API suite against the D1 schema and checks every request stays under the free plan's 50 queries per request.
+
+1. Create the database (Western Europe) and put its id in `wrangler.toml` under `[[d1_databases]]`:
+   ```bash
+   npx wrangler d1 create doggywood --location weur
+   ```
+2. Create the tables:
+   ```bash
+   npx wrangler d1 migrations apply doggywood --remote
+   ```
+3. In `[vars]` set `DATA_MODE = "d1"`.
+   - **Demo:** also `DEMO_AUTH = "true"`. The empty database fills itself with the sample salon on first use, and **Settings → Reset demo data** starts it again.
+   - **Real salon:** leave `DEMO_AUTH` unset. Nothing is seeded and reset is refused. Staff sign-in for this mode (Cloudflare Access) is still to be added.
+4. Deploy, then open `/api/health` and check it reports `"mode":"d1"`.
+
+Backups: D1 Time Travel can restore the database to any minute in the last 7 days (30 on the paid plan) from the dashboard or `npx wrangler d1 time-travel restore doggywood --timestamp=<ISO time>`. The Settings backup download still works too.
 
 ## Connect Supabase (when ready)
 

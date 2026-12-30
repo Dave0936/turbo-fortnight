@@ -1,5 +1,5 @@
 // The repository boundary. Services and routes only ever talk to this
-// interface; `DATA_MODE` picks the adapter (memory/KV mock or Supabase).
+// interface; `DATA_MODE` picks the adapter (memory/KV mock, Cloudflare D1 or Supabase).
 
 import type { Booking, CallbackRequest, Client, ClosedDate, Dog, Groomer, Leave, OutboxMessage, Series, SocialPost } from "../../shared/types";
 
@@ -21,7 +21,7 @@ export interface Profile {
 }
 
 export interface Repository {
-  readonly mode: "mock" | "supabase";
+  readonly mode: "mock" | "supabase" | "d1";
   clients: Table<Client>;
   dogs: Table<Dog>;
   groomers: Table<Groomer>;
@@ -36,6 +36,6 @@ export interface Repository {
   outbox: Table<OutboxMessage>;
   callbacks: Table<CallbackRequest>;
   profiles: Table<Profile>;
-  /** Called after mutating requests (KV snapshot in mock mode; no-op for Supabase). */
+  /** Called after mutating requests (KV snapshot in mock mode; no-op for D1 and Supabase). */
   flush(): Promise<void>;
 }

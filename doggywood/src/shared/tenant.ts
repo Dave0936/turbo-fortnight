@@ -186,7 +186,7 @@ export interface PublicTenantConfig {
   dropOff: Tenant["dropOff"];
   policy: Tenant["policy"];
   pricesConfirmed: boolean;
-  dataMode: "mock" | "supabase";
+  dataMode: "mock" | "supabase" | "d1";
   demoAuth: boolean;
   /** false = admin-only mode: no public booking pages. */
   clientPortal: boolean;

@@ -2,18 +2,19 @@
 // managing their own bookings, and admin-only mode.
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
-import { resetMemory } from "../src/worker/repo/memory";
+import { freshEnv, withQueryCap } from "./helpers/env";
 import { addDays, salonNow } from "../src/shared/calendar";
 import { formatPhone } from "../src/shared/format";
 
-const baseEnv = { DATA_MODE: "mock", DEMO_AUTH: "true", PUBLIC_BASE_URL: "https://example.test" };
+let baseEnv = freshEnv();
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as ExecutionContext;
 
 async function call(path: string, init: RequestInit & { persona?: string; json?: unknown; env?: Record<string, string> } = {}) {
   const headers = new Headers(init.headers);
   if (init.persona) headers.set("x-demo-persona", init.persona);
   if (init.json !== undefined) headers.set("content-type", "application/json");
-  const res = await app.request(path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body }, { ...baseEnv, ...init.env }, ctx);
+  const env = { ...baseEnv, ...init.env };
+  const res = await withQueryCap(env, () => app.request(path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body }, env, ctx));
   const text = await res.text();
   let body: any = text;
   try {
@@ -36,7 +37,9 @@ async function freeSlot(minDays = 0, packageId = "nail_paw") {
 
 const intake = { coat: "good", temperament: [], socialPhotoConsent: false, policyAccepted: false };
 
-beforeEach(() => resetMemory());
+beforeEach(() => {
+  baseEnv = freshEnv();
+});
 
 describe("owner tools", () => {
   it("adds a client and dog, books them by phone, records deposit and payment", async () => {

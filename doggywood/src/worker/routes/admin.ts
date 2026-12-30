@@ -9,7 +9,8 @@ import { postTemplates } from "../../shared/status";
 import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
 import { cleanDog } from "../services/records";
 import { requireRole, type AppEnv } from "../auth";
-import { baseUrl, facebookConnected } from "../env";
+import { baseUrl, demoAuthEnabled, facebookConnected, forgetD1Seed } from "../env";
+import { clearD1, seedD1 } from "../repo/d1";
 import { resetMemory } from "../repo/memory";
 import { cancelBooking, completeBooking, createBooking, markNoShow, moveBooking, normaliseMobile, reassign, recordDeposit, type CreateBookingInput } from "../services/bookings";
 import { attemptPublish } from "../services/facebook";
@@ -423,7 +424,15 @@ adminRoutes.get("/outbox", async (c) => {
 });
 
 adminRoutes.post("/demo/reset", async (c) => {
-  if (c.get("repo").mode !== "mock") throw new HTTPException(400, { message: "Only available in mock mode" });
+  const mode = c.get("repo").mode;
+  if (mode === "d1" && demoAuthEnabled(c.env)) {
+    // Demo databases only: a real salon database (no demo sign-in) is never wiped.
+    await clearD1(c.env.DB!);
+    await seedD1(c.env.DB!);
+    forgetD1Seed(c.env.DB!);
+    return c.json({ ok: true });
+  }
+  if (mode !== "mock") throw new HTTPException(400, { message: "Only available with demo data" });
   await resetMemory(c.env.DOGGYWOOD_KV);
   return c.json({ ok: true });
 });

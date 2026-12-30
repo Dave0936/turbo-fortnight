@@ -16,13 +16,24 @@ run_worker_first = true
 crons = ["*/15 * * * *"]
 
 [vars]
-# "mock" (in-memory, optionally persisted to KV) or "supabase".
+# "mock" (in-memory, optionally persisted to KV), "d1" (the DB binding below)
+# or "supabase".
 DATA_MODE = "mock"
 # Demo sign-in personas (client / staff / owner). Must be "false" in production.
+# With DATA_MODE = "d1" they are off unless this is exactly "true"; an empty
+# demo database is then filled with the sample salon on first use.
 DEMO_AUTH = "true"
 # Public base URL used in SMS / Facebook booking links.
 PUBLIC_BASE_URL = "https://doggywood-pet-grooming.david-e1a.workers.dev"
 # FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+
+# Cloudflare D1 database, used when DATA_MODE = "d1".
+# Create tables: npx wrangler d1 migrations apply doggywood --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "doggywood"
+database_id = "0b709f44-22aa-494f-b4a4-ea56525b13f3"
+migrations_dir = "d1/migrations"
 
 # Optional: persist the mock store between Worker restarts while previewing.
 # Create with: npx wrangler kv namespace create DOGGYWOOD_KV

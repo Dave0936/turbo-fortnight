@@ -1,16 +1,16 @@
 // End-to-end API checks against the Hono app with the in-memory store.
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
-import { resetMemory } from "../src/worker/repo/memory";
+import { freshEnv, testMode, withQueryCap } from "./helpers/env";
 
-const env = { DATA_MODE: "mock", DEMO_AUTH: "true", PUBLIC_BASE_URL: "https://example.test" };
+let env = freshEnv();
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as ExecutionContext;
 
 async function call(path: string, init: RequestInit & { persona?: string; json?: unknown } = {}) {
   const headers = new Headers(init.headers);
   if (init.persona) headers.set("x-demo-persona", init.persona);
   if (init.json !== undefined) headers.set("content-type", "application/json");
-  const res = await app.request(path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body }, env, ctx);
+  const res = await withQueryCap(env, () => app.request(path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body }, env, ctx));
   const text = await res.text();
   let body: any = text;
   try {
@@ -19,12 +19,14 @@ async function call(path: string, init: RequestInit & { persona?: string; json?:
   return { status: res.status, body };
 }
 
-beforeEach(() => resetMemory());
+beforeEach(() => {
+  env = freshEnv();
+});
 
 describe("API", () => {
-  it("serves tenant config in mock mode", async () => {
+  it("serves tenant config", async () => {
     const r = await call("/api/tenant");
-    expect(r.body).toMatchObject({ name: "Doggywood Pet Grooming", companyNumber: "SC494226", dataMode: "mock", facebookConnected: false });
+    expect(r.body).toMatchObject({ name: "Doggywood Pet Grooming", companyNumber: "SC494226", dataMode: testMode, facebookConnected: false });
     expect(r.body.phone.display).toBe("01506 238370");
   });
 

@@ -1,4 +1,5 @@
 import type { Repository } from "./repo/types";
+import { d1IsEmpty, d1Repository, seedD1 } from "./repo/d1";
 import { memoryRepository } from "./repo/memory";
 import { supabaseRepository } from "./repo/supabase";
 
@@ -22,20 +23,51 @@ export interface Env {
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   DOGGYWOOD_KV?: KVNamespace;
+  /** Cloudflare D1 database (DATA_MODE = "d1"). */
+  DB?: D1Database;
   MEDIA?: R2Bucket;
 }
 
-/** Supabase only when explicitly selected AND fully configured; otherwise mock. */
-export function dataMode(env: Env): "mock" | "supabase" {
-  return env.DATA_MODE === "supabase" && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && env.SUPABASE_ANON_KEY ? "supabase" : "mock";
+export type DataMode = "mock" | "supabase" | "d1";
+
+/** A real database only when explicitly selected AND fully configured; otherwise mock. */
+export function dataMode(env: Env): DataMode {
+  if (env.DATA_MODE === "supabase" && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && env.SUPABASE_ANON_KEY) return "supabase";
+  if (env.DATA_MODE === "d1" && env.DB) return "d1";
+  return "mock";
 }
 
+// Checked once per Worker isolate: a brand-new demo database gets the demo data.
+const demoSeeded = new WeakSet<D1Database>();
+
 export async function getRepository(env: Env): Promise<Repository> {
-  if (dataMode(env) === "supabase") return supabaseRepository({ SUPABASE_URL: env.SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY! });
+  const mode = dataMode(env);
+  if (mode === "supabase") return supabaseRepository({ SUPABASE_URL: env.SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY! });
+  if (mode === "d1") {
+    const db = env.DB!;
+    if (demoAuthEnabled(env) && !demoSeeded.has(db)) {
+      if (await d1IsEmpty(db)) await seedD1(db);
+      demoSeeded.add(db);
+    }
+    return d1Repository(db);
+  }
   return memoryRepository(env.DOGGYWOOD_KV);
 }
 
-export const demoAuthEnabled = (env: Env) => env.DEMO_AUTH !== "false" && dataMode(env) === "mock";
+/** Forget the "already seeded" check (after the owner resets the demo data). */
+export const forgetD1Seed = (db: D1Database) => demoSeeded.delete(db);
+
+/**
+ * Demo personas (anyone can sign in as client / staff / owner). On by default
+ * for the mock; a D1 database must opt in with DEMO_AUTH = "true", so a real
+ * salon database is never open by accident. Never with Supabase.
+ */
+export function demoAuthEnabled(env: Env) {
+  const mode = dataMode(env);
+  if (mode === "mock") return env.DEMO_AUTH !== "false";
+  if (mode === "d1") return env.DEMO_AUTH === "true";
+  return false;
+}
 export const facebookConnected = (env: Env) => Boolean(env.FB_PAGE_ID && env.FB_PAGE_ACCESS_TOKEN);
 export const baseUrl = (env: Env) => (env.PUBLIC_BASE_URL ?? "").replace(/\/$/, "");
 export const clientPortalEnabled = (env: Env) => (env.CLIENT_PORTAL ?? "on").toLowerCase() !== "off";

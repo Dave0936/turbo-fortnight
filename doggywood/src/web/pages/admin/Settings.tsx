@@ -82,13 +82,13 @@ export function Settings() {
               </div>
             ))}
           </div>
-          {tenant?.dataMode === "mock" && (
+          {tenant?.demoAuth && tenant.dataMode !== "supabase" && (
             <button className="dw-btn dw-btn--outline" onClick={async () => { if (!(await confirm({ title: "Reset the demo?", body: "Everything goes back to the sample salon. Changes anyone made while testing are lost.", confirmLabel: "Reset demo data" }))) return; await post("/admin/demo/reset"); toast("Demo data reset"); location.reload(); }}>Reset demo data</button>
           )}
         </section>
         <section className="dw-card stack">
           <h2 className="h6">Backup</h2>
-          <p className="sub2">Download every client, dog, booking, groomer and closure as one file. Keep it somewhere safe, for example once a week. {tenant?.dataMode === "supabase" ? "The free database plan doesn't keep automatic backups." : ""}</p>
+          <p className="sub2">Download every client, dog, booking, groomer and closure as one file. Keep it somewhere safe, for example once a week. {tenant?.dataMode === "supabase" ? "The free database plan doesn't keep automatic backups." : tenant?.dataMode === "d1" ? "The database can also be rewound to any point in the last week from the Cloudflare dashboard." : ""}</p>
           <button className="dw-btn dw-btn--outline" disabled={backingUp} onClick={backup}>{backingUp ? "Preparing…" : "Download backup"}</button>
         </section>
       </div>
