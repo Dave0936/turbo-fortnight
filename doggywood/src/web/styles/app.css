@@ -275,3 +275,13 @@ p { margin: 0; }
 .install-steps__icon svg { width: 22px; height: 22px; }
 .install-steps__icon--logo { background: none; }
 .install-steps__icon--logo img { width: 44px; height: 44px; border-radius: 12px; }
+.install-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--accent-pale); border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.install-pill img { border-radius: 50%; }
+/* Shorter phones: tighten the welcome page so Sign in stays on screen with the install button. */
+@media (max-height: 760px) {
+  .welcome { padding-top: 18px; }
+  .welcome > img { width: 88px; height: 88px; }
+  .welcome > div:not(.welcome__hero) { margin-top: 14px !important; gap: 10px !important; }
+  .welcome h1 { font-size: 30px !important; }
+  .welcome__hero { margin-top: 14px; min-height: 262px; }
+}

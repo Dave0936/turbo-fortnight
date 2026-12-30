@@ -73,7 +73,7 @@ The app installs from the website, so no App Store or Google Play listing is nee
 - **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**.
 - **Android:** open the site in Chrome and tap **Install app** (or menu → Add to Home screen).
 
-Clients see an "Add Doggywood to your phone" card on Home and on the booking confirmation (`src/web/components/InstallPrompt.tsx`). On Android it opens the browser's install sheet; on iPhone it shows the Share → Add to Home Screen steps. It stays hidden on desktop, once installed, in admin-only mode, and for 30 days after "Not now".
+Clients see an "Add Doggywood to your phone" card on Home and on the booking confirmation (`src/web/components/InstallPrompt.tsx`). On Android it opens the browser's install sheet; on iPhone it shows the Share → Add to Home Screen steps. It stays hidden on desktop, once installed, in admin-only mode, and for 30 days after "Not now". The Welcome page has a small "Add Doggywood to your phone" button too. To link from another website, point a "Get the app" button at `/?install=1`: on a phone it opens the install steps straight away.
 
 ## Environment variables
 

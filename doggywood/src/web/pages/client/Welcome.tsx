@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Icon } from "../../components/Icon";
+import { InstallPrompt } from "../../components/InstallPrompt";
 import { LOGO_BLACK } from "../../components/ui";
 import { useSession } from "../../session";
 
@@ -26,6 +27,7 @@ export function Welcome() {
               Try the demo: client, owner or groomer
             </Link>
           )}
+          <InstallPrompt compact />
         </div>
         {/* Photo, arches and sign-in share one block below the text, so they can never overlap it. */}
         <div className="welcome__hero">

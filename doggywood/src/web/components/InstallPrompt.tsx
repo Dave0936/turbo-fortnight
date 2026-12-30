@@ -6,9 +6,14 @@ import { useSession } from "../session";
 /**
  * "Add Doggywood to your home screen" card for clients.
  *
- * - Android / Chrome: the browser's own install sheet, one tap.
+ * - Android / Chrome: the browser's own install sheet, one tap, once Chrome
+ *   offers it (it can hold back until the visitor has used the site a bit).
+ *   Until then, and in other Android browsers, we show the menu steps.
  * - iPhone / iPad: Safari has no install prompt, so we show the Share →
  *   Add to Home Screen steps.
+ * `compact` is a single button for the Welcome page; it has no "Not now".
+ * A link to `/?install=1` (e.g. a "Get the app" button on another website)
+ * opens the steps straight away on a phone.
  * Hidden when: the client pages are off, the app is already installed,
  * it's a desktop browser, or the client dismissed it (for 30 days).
  */
@@ -53,11 +58,11 @@ function dismissed() {
   }
 }
 
-export function InstallPrompt() {
+export function InstallPrompt({ compact = false }: { compact?: boolean }) {
   const { tenant } = useSession();
   const [, rerender] = useState(0);
-  const [hidden, setHidden] = useState(() => typeof window === "undefined" || isStandalone() || dismissed());
-  const [howTo, setHowTo] = useState(false);
+  const [hidden, setHidden] = useState(() => typeof window === "undefined" || isStandalone() || (!compact && dismissed()));
+  const [howTo, setHowTo] = useState(() => compact && typeof window !== "undefined" && new URLSearchParams(location.search).get("install") === "1" && isPhone() && !isStandalone());
 
   useEffect(() => {
     const f = () => rerender((n) => n + 1);
@@ -67,22 +72,69 @@ export function InstallPrompt() {
 
   if (hidden || !tenant || tenant.clientPortal === false || !isPhone()) return null;
   const ios = isIos();
-  if (!ios && !deferred) return null;
 
   const dismiss = () => {
     try { localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 864e5)); } catch { /* private mode */ }
     setHidden(true);
   };
   const install = async () => {
-    if (ios) return setHowTo(true);
     const e = deferred;
-    if (!e) return;
+    if (ios || !e) return setHowTo(true);
     await e.prompt();
     const { outcome } = await e.userChoice;
     deferred = null;
     if (outcome === "accepted") setHidden(true);
     else rerender((n) => n + 1);
   };
+
+  const steps = howTo && (
+    <Modal title="Add to your home screen" onClose={() => setHowTo(false)}>
+      {ios ? (
+        <ol className="install-steps">
+          <li>
+            <span className="install-steps__icon"><Icon name="share" /></span>
+            <span>Tap the <b>Share</b> button: at the bottom of Safari, or top right in Chrome.</span>
+          </li>
+          <li>
+            <span className="install-steps__icon"><Icon name="add-box" /></span>
+            <span>Scroll down and tap <b>Add to Home Screen</b>.</span>
+          </li>
+          <li>
+            <span className="install-steps__icon install-steps__icon--logo"><img src="/icons/apple-touch-icon.png" alt="" /></span>
+            <span>Tap <b>Add</b>. Doggywood is now on your home screen, ready to open like any app.</span>
+          </li>
+        </ol>
+      ) : (
+        <ol className="install-steps">
+          <li>
+            <span className="install-steps__icon"><Icon name="more-vert" /></span>
+            <span>Tap the <b>menu</b> (three dots), top right in Chrome or bottom right in Samsung Internet.</span>
+          </li>
+          <li>
+            <span className="install-steps__icon"><Icon name="add-box" /></span>
+            <span>Tap <b>Install app</b> or <b>Add to Home screen</b>.</span>
+          </li>
+          <li>
+            <span className="install-steps__icon install-steps__icon--logo"><img src="/icons/icon-192.png" alt="" /></span>
+            <span>Tap <b>Install</b>. Doggywood is now on your home screen, ready to open like any app.</span>
+          </li>
+        </ol>
+      )}
+      <button type="button" className="dw-btn dw-btn--block" onClick={() => setHowTo(false)}>Got it</button>
+    </Modal>
+  );
+
+  if (compact) {
+    return (
+      <>
+        <button type="button" className="install-pill tap" onClick={install}>
+          <img src="/icons/icon-192.png" alt="" width={22} height={22} />
+          Add Doggywood to your phone
+        </button>
+        {steps}
+      </>
+    );
+  }
 
   return (
     <>
@@ -92,32 +144,14 @@ export function InstallPrompt() {
           <h2 className="install-card__title">Add Doggywood to your phone</h2>
           <p className="sub2">Book in two taps and follow the groom live. No app store needed.</p>
           <button type="button" className="dw-btn dw-btn--accent dw-btn--sm" onClick={install}>
-            {ios ? "Show me how" : "Add to home screen"}
+            {ios || !deferred ? "Show me how" : "Add to home screen"}
           </button>
         </div>
         <button type="button" className="dw-round dw-round--sm dw-round--outline install-card__close" aria-label="Not now" onClick={dismiss}>
           <Icon name="close" />
         </button>
       </section>
-      {howTo && (
-        <Modal title="Add to your home screen" onClose={() => setHowTo(false)}>
-          <ol className="install-steps">
-            <li>
-              <span className="install-steps__icon"><Icon name="share" /></span>
-              <span>Tap the <b>Share</b> button: at the bottom of Safari, or top right in Chrome.</span>
-            </li>
-            <li>
-              <span className="install-steps__icon"><Icon name="add-box" /></span>
-              <span>Scroll down and tap <b>Add to Home Screen</b>.</span>
-            </li>
-            <li>
-              <span className="install-steps__icon install-steps__icon--logo"><img src="/icons/apple-touch-icon.png" alt="" /></span>
-              <span>Tap <b>Add</b>. Doggywood is now on your home screen, ready to open like any app.</span>
-            </li>
-          </ol>
-          <button type="button" className="dw-btn dw-btn--block" onClick={() => setHowTo(false)}>Got it</button>
-        </Modal>
-      )}
+      {steps}
     </>
   );
 }
