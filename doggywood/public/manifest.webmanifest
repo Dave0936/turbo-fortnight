@@ -1,0 +1,15 @@
+{
+  "name": "Doggywood Pet Grooming",
+  "short_name": "Doggywood",
+  "description": "Book a groom, follow your dog's groom live, and the salon's own run-sheet and admin.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FEFEFE",
+  "theme_color": "#C9A7EB",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -67,6 +67,12 @@ Rules are enforced on the server, not just in the UI:
 - **Yearly series are owner/admin only.** This applies in the API and in RLS. Clients book one visit at a time, at most 8 weeks ahead, with one upcoming booking per dog.
 - **Photo consent gate.** The API returns 403, and a Postgres trigger refuses, any post with photos of a dog whose owner hasn't opted in.
 
+## Install on a phone
+
+The app installs from the website, so no App Store or Google Play listing is needed. `public/manifest.webmanifest` and the icons in `public/icons/` give it a Doggywood icon and a full-screen window:
+- **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**.
+- **Android:** open the site in Chrome and tap **Install app** (or menu → Add to Home screen).
+
 ## Environment variables
 
 Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret put NAME`. For local dev, copy `.dev.vars.example` to `.dev.vars`.
