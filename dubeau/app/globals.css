@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* Every ground is sampled from the building: plaster walls, sandstone, the
+   leather chairs, the timber beams. Hair and photography carry the rest. */
+@theme {
+  --color-plaster: #e8e1d9;
+  --color-taupe: #b8ab9d;
+  --color-leather: #3e2e26;
+  --color-espresso: #261c17;
+  --color-umber: #6b4a37; /* accent on plaster */
+  --color-clay: #d9bca3; /* accent on leather and espresso */
+
+  --color-muted: #65554a; /* quiet text on plaster */
+  --color-muted-taupe: #48392f; /* quiet text on taupe */
+  --color-muted-dark: #c2b5a8; /* quiet text on leather and espresso */
+
+  --color-rule: #cdc2b6;
+  --color-rule-taupe: #9a8b7c;
+  --color-rule-leather: #6a564a;
+  --color-rule-espresso: #5e4b40;
+  --color-field: #83746a;
+
+  --font-caps: var(--font-caslon), "Libre Caslon Text", Georgia, serif;
+  --font-display: var(--font-cormorant), Garamond, Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+
+  --text-lead: 1.75rem;
+  --text-lead--line-height: 1.25;
+  --text-chapter: 2.125rem;
+  --text-chapter--line-height: 1.08;
+  --text-title: 2rem;
+  --text-title--line-height: 1.1;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-meta: 0.9375rem;
+  --text-meta--line-height: 1.45;
+
+  --ease-damped: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spacing-margin: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-plaster);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  h3,
+  legend {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    text-wrap: pretty;
+  }
+  .amp {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-umber);
+    outline-offset: 4px;
+  }
+  .on-taupe :focus-visible {
+    outline-color: var(--color-espresso);
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-clay);
+  }
+  ::selection {
+    background: var(--color-espresso);
+    color: var(--color-plaster);
+  }
+}
+
+/* The two voices of every headline. Capitals name the thing. The italic says
+   the rest quietly. Text stays in sentence case in the markup. */
+@utility caps {
+  font-family: var(--font-caps);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+/* The italic on a line of its own. */
+@utility voice {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  text-transform: none;
+  letter-spacing: -0.045em;
+}
+/* The italic inside a line of capitals, enlarged to match their height. */
+@utility murmur {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  text-transform: none;
+  font-size: 1.22em;
+  line-height: 0;
+  letter-spacing: -0.03em;
+}
+@utility numeral {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 7rem;
+  line-height: 0.74;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+  @media (min-width: 64rem) {
+    font-size: 10.5rem;
+  }
+}
+
+@utility issue-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.5rem;
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* The taupe band stops short and the shopfront breaks across the seam. */
+@utility hero-seam {
+  background: linear-gradient(var(--color-taupe) 0 128vw, var(--color-plaster) 0);
+  @media (min-width: 48rem) {
+    background: linear-gradient(
+      var(--color-taupe) 0 calc(100% - 11rem),
+      var(--color-plaster) 0
+    );
+  }
+}
+@utility book-seam {
+  @media (min-width: 64rem) {
+    background: linear-gradient(90deg, var(--color-plaster) 0 61.7vw, var(--color-taupe) 0);
+  }
+}
+@utility floor-scrim {
+  background: linear-gradient(
+    rgb(38 28 23 / 0) 38%,
+    rgb(38 28 23 / 0.78) 82%,
+    var(--color-espresso) 97%
+  );
+}
+
+@utility quiet-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-underline-offset 0.5s var(--ease-damped);
+  &:hover {
+    text-underline-offset: 9px;
+  }
+}
+/* A hairline drawn from the left on hover. */
+@utility drawn-link {
+  background: linear-gradient(currentColor, currentColor) 0 78% / 0 1px no-repeat;
+  transition: background-size 0.6s var(--ease-damped);
+  &:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Set in the document head when movement is allowed, cleared as soon as the
+   opening sequence takes over, or after two and a half seconds regardless. */
+[data-motion="wait"] :is([data-head="now"], [data-wipe="now"], [data-rise]) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
