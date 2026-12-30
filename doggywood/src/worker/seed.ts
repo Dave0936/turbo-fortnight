@@ -151,6 +151,9 @@ export function buildSeed(todayArg?: string): SeedData {
       updatedAt: at,
     };
     if (o.status !== "booked") b.statusHistory.push({ status: o.status, at });
+    // Payments as Debbie would record them, so takings and the accounts export have something to show.
+    if (b.depositPaid) b.payment = { depositMethod: "online", depositAt: at };
+    if (o.status === "collected") b.payment = { ...b.payment, finalTotal: b.price.total, method: b.reference.charCodeAt(4) % 3 === 0 ? "cash" : "card", paidAt: `${o.date}T15:00:00.000Z` };
     return b;
   };
 

@@ -3,6 +3,7 @@
 
 import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { accountLines, accountsCSV, type AccountsFormat } from "../../shared/accounts";
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
 import { addDays, salonNow } from "../../shared/calendar";
 import { isEmail } from "../../shared/format";
@@ -379,6 +380,33 @@ adminRoutes.get("/analytics.csv", async (c) => {
   const table = (c.req.query("table") as CsvTable) || "summary";
   return new Response(analyticsCSV(data, table), {
     headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="doggywood-${table}-${range.from}-to-${range.to}.csv"` },
+  });
+});
+
+// --- Accounts: takings by the day money moved, for Xero / QuickBooks / the accountant ---
+
+async function accountsFor(c: Context<AppEnv>) {
+  const from = c.req.query("from") ?? "";
+  const to = c.req.query("to") ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new HTTPException(400, { message: "Pick a start and end date" });
+  const repo = c.get("repo");
+  const [bookings, clients, dogs] = await Promise.all([repo.bookings.list(), repo.clients.list(), repo.dogs.list()]);
+  // Finished grooms in the period with no payment recorded: their money is missing from the file.
+  const unpaid = bookings.filter((b) => b.status === "collected" && b.date >= from && b.date <= to && b.payment?.finalTotal === undefined).length;
+  return { from, to, unpaid, lines: accountLines(bookings, clients, dogs, from, to, c.req.query("method")) };
+}
+
+adminRoutes.get("/accounts", async (c) => {
+  const { from, to, lines, unpaid } = await accountsFor(c);
+  const sum = (t?: string) => lines.filter((l) => !t || l.type === t).reduce((s, l) => s + l.amount, 0);
+  return c.json({ from, to, count: lines.length, total: sum(), deposits: sum("deposit"), payments: sum("payment"), refunds: sum("deposit_refund"), unrecorded: lines.filter((l) => l.method === "unknown").length, unpaid });
+});
+
+adminRoutes.get("/accounts.csv", async (c) => {
+  const { from, to, lines } = await accountsFor(c);
+  const format = (["xero", "quickbooks", "full"].includes(c.req.query("format") ?? "") ? c.req.query("format") : "full") as AccountsFormat;
+  return new Response(accountsCSV(lines, format), {
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="doggywood-takings-${format}-${from}-to-${to}.csv"` },
   });
 });
 

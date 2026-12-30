@@ -107,6 +107,21 @@ describe("owner tools", () => {
     expect(r.body.affectedBookings).toBeGreaterThan(0);
   });
 
+  it("exports takings for the accounts, owner only", async () => {
+    const cal = await call("/api/admin/bookings", { persona: "owner" });
+    const b = cal.body.bookings.find((x: any) => x.status === "booked");
+    await call(`/api/admin/bookings/${b.id}/deposit`, { method: "POST", persona: "owner", json: { method: "cash" } });
+    const today = salonNow().date;
+    const sum = await call(`/api/admin/accounts?from=${today}&to=${today}`, { persona: "owner" });
+    expect(sum.body.deposits).toBeGreaterThan(0);
+    const csv = await call(`/api/admin/accounts.csv?from=${today}&to=${today}&format=xero&method=cash`, { persona: "owner" });
+    expect(csv.status).toBe(200);
+    expect(csv.body).toContain("*Date,*Amount");
+    expect(csv.body).toContain(b.reference);
+    expect((await call(`/api/admin/accounts?from=${today}&to=${today}`, { persona: "staff" })).status).toBe(403);
+    expect((await call("/api/admin/accounts?from=bad&to=x", { persona: "owner" })).status).toBe(400);
+  });
+
   it("marks a no-show, keeps a paid deposit, and undoes it", async () => {
     const cal = await call("/api/admin/bookings", { persona: "owner" });
     const b = cal.body.bookings.find((x: any) => x.status === "booked");

@@ -75,6 +75,16 @@ The app installs from the website, so no App Store or Google Play listing is nee
 
 Clients see an "Add Doggywood to your phone" card on Home and on the booking confirmation (`src/web/components/InstallPrompt.tsx`). On Android it opens the browser's install sheet; on iPhone it shows the Share → Add to Home Screen steps. It stays hidden on desktop, once installed, in admin-only mode, and for 30 days after "Not now". The Welcome page has a small "Add Doggywood to your phone" button too. To link from another website, point a "Get the app" button at `/?install=1`: on a phone it opens the install steps straight away.
 
+## Takings for the accounts
+
+Admin → Analytics → **Takings for your accounts** downloads the money taken in any period (last month, last 3 months, the UK tax year, or any dates):
+
+- **Xero**: a bank statement file (`*Date, *Amount, Payee, Description, Reference`). In Xero, open the bank account and choose Import a statement.
+- **QuickBooks**: a 3-column bank upload (`Date, Description, Amount`). In QuickBooks, Banking → Upload transactions.
+- **Full sheet**: every line with client, dog, service and reference, plus totals by how it was paid, for an accountant.
+
+Each line is dated the day the money moved: a deposit on the day it was marked paid, the final payment (less the deposit) on the day it was taken, and a deposit refund (negative) on the day a booking was cancelled in time. Card, cash and bank transfers normally sit in separate accounts, so **Paid by** filters the file to one. The card warns about finished grooms with no payment recorded, as their money isn't in the file. Amounts are gross; there's no VAT split, as Doggywood's VAT status isn't confirmed.
+
 ## Environment variables
 
 Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret put NAME`. For local dev, copy `.dev.vars.example` to `.dev.vars`.
