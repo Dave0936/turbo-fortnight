@@ -56,12 +56,16 @@ p { margin: 0; }
 .loc svg { width: 20px; height: 20px; fill: currentColor; }
 
 /* Welcome arches */
-.welcome { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 32px; }
-.welcome__hero { position: relative; align-self: stretch; flex: 1; min-height: 274px; margin-top: 24px; overflow: hidden; }
-.welcome__arches { position: absolute; inset: 0; }
-.welcome__arch { position: absolute; bottom: 0; width: 21.5%; border-radius: 42px 42px 0 0; }
-.welcome__photo { position: absolute; left: 50%; transform: translateX(-50%); width: min(300px, 77%); bottom: 112px; height: min(250px, calc(100% - 124px)); border-radius: 150px 150px 24px 24px; object-fit: cover; object-position: center 30%; background: var(--grey-subtle); }
-.welcome__actions { position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; gap: 12px; align-items: center; }
+.welcome { min-height: 100dvh; display: flex; flex-direction: column; }
+.welcome__photo { position: relative; flex: 1; min-height: 250px; background: var(--accent-pale); overflow: hidden; }
+.welcome__photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.welcome__logo { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; width: 84px; height: 84px; border-radius: 50%; background: var(--ground); display: grid; place-items: center; box-shadow: var(--shadow-card); }
+.welcome__logo img { width: 60px; height: 60px; object-fit: contain; }
+.welcome__demo { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + 24px); right: 14px; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--ground); font-size: 14px; font-weight: 700; text-decoration: none; }
+.welcome__sheet { position: relative; margin-top: -32px; background: var(--ground); border-radius: 32px 32px 0 0; padding: 26px 22px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.welcome__title { font-size: 30px; line-height: 1.1; }
+.welcome__meta { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
+.welcome__actions { display: flex; flex-direction: column; gap: 10px; }
 
 /* Hero / dog cards */
 .hero-card { position: relative; border-radius: var(--radius-xl); overflow: hidden; background: var(--grey-subtle); min-height: 168px; }
@@ -275,13 +279,5 @@ p { margin: 0; }
 .install-steps__icon svg { width: 22px; height: 22px; }
 .install-steps__icon--logo { background: none; }
 .install-steps__icon--logo img { width: 44px; height: 44px; border-radius: 12px; }
-.install-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--accent-pale); border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.install-pill { display: flex; align-self: center; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 14px 8px 8px; border-radius: 999px; background: transparent; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
 .install-pill img { border-radius: 50%; }
-/* Shorter phones: tighten the welcome page so Sign in stays on screen with the install button. */
-@media (max-height: 760px) {
-  .welcome { padding-top: 18px; }
-  .welcome > img { width: 88px; height: 88px; }
-  .welcome > div:not(.welcome__hero) { margin-top: 14px !important; gap: 10px !important; }
-  .welcome h1 { font-size: 30px !important; }
-  .welcome__hero { margin-top: 14px; min-height: 262px; }
-}

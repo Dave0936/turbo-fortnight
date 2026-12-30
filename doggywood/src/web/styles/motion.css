@@ -53,15 +53,9 @@ html { scroll-behavior: smooth; }
 :is(.stack-sm, .grid-2, .grid-3, .slot-grid, .client-list, ol) > :nth-child(n+7) { animation-delay: 180ms; }
 
 /* ---------- Welcome: arches grow up from the ground, the photo settles ---------- */
-.welcome__arch { transform-origin: bottom; animation: dw-grow-y 900ms var(--ease-out) backwards; }
-.welcome__arch:nth-child(1) { animation-delay: 120ms; }
-.welcome__arch:nth-child(2) { animation-delay: 40ms; }
-.welcome__arch:nth-child(3) { animation-delay: 200ms; }
-.welcome__arch:nth-child(4) { animation-delay: 80ms; }
-.welcome__arch:nth-child(5) { animation-delay: 160ms; }
-.welcome__photo { animation: dw-rise 900ms var(--ease-out) 260ms backwards; }
-.welcome__actions { animation: dw-rise var(--t-slow) var(--ease-out) 420ms backwards; }
-.welcome > img, .welcome > div:not(.welcome__hero) { animation: dw-fade 700ms var(--ease-out) backwards; }
+.welcome__photo > img { animation: dw-fade 900ms var(--ease-out) backwards; }
+.welcome__logo, .welcome__demo { animation: dw-fade 700ms var(--ease-out) 200ms backwards; }
+.welcome__sheet { animation: dw-rise var(--t-slow) var(--ease-out) 160ms backwards; }
 
 /* Hero and profile photos settle from a touch of zoom. */
 .hero-card > img, .dog-card > img, .profile-photo { animation: dw-settle 1400ms var(--ease-out) backwards; }
