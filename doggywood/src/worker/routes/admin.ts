@@ -5,6 +5,7 @@ import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
 import { addDays, salonNow } from "../../shared/calendar";
+import { isEmail } from "../../shared/format";
 import { postTemplates } from "../../shared/status";
 import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
 import { cleanDog } from "../services/records";
@@ -109,7 +110,10 @@ adminRoutes.post("/closed-dates", async (c) => {
   const body = await c.req.json<Omit<ClosedDate, "id">>();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date)) throw new HTTPException(400, { message: "Date must be YYYY-MM-DD" });
   const row: ClosedDate = { id: crypto.randomUUID(), date: body.date, reason: body.reason || "Salon closed", kind: body.kind ?? "salon_closed" };
-  return c.json({ closedDate: await c.get("repo").closedDates.insert(row) }, 201);
+  const closedDate = await c.get("repo").closedDates.insert(row);
+  // Say how many bookings are already on a newly closed day, so they can be moved.
+  const affected = row.kind === "open_override" ? [] : (await c.get("repo").bookings.list({ date: row.date })).filter((b) => b.status === "booked");
+  return c.json({ closedDate, affectedBookings: affected.length }, 201);
 });
 adminRoutes.delete("/closed-dates/:id", async (c) => {
   await c.get("repo").closedDates.remove(c.req.param("id"));
@@ -251,7 +255,10 @@ function cleanClient(body: Partial<Client>): Partial<Client> {
     if (!/^\+?[0-9 ]{10,15}$/.test(body.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
     out.mobile = normaliseMobile(body.mobile);
   }
-  if (body.email !== undefined) out.email = body.email.trim().slice(0, 120) || undefined;
+  if (body.email !== undefined) {
+    if (body.email.trim() && !isEmail(body.email)) throw new HTTPException(400, { message: "That email doesn't look right" });
+    out.email = body.email.trim().slice(0, 120) || undefined;
+  }
   if (body.notes !== undefined) out.notes = body.notes.trim().slice(0, 2000) || undefined;
   return out;
 }

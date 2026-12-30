@@ -1,5 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import { addDays, formatDate, formatTime, salonInstant, salonNow } from "../../shared/calendar";
+import { isEmail } from "../../shared/format";
 import { firstAvailableGroomer, groomerFree, hasSkills, planDuration, preferredSkills, priceFor, requiredSkills, type Ctx, type DogFactors } from "../../shared/scheduling";
 import { planReassignment } from "../../shared/series";
 import { nextStatus, postTemplates, slotPostVars, statusLabels, statusMessage } from "../../shared/status";
@@ -44,6 +45,7 @@ export async function createBooking(env: Env, repo: Repository, actor: Actor | n
   if (!staffBooking && !input.intake.policyAccepted && (tenant.policy.depositEnabled || tenant.policy.noShowPolicyEnabled))
     throw new HTTPException(400, { message: "Please agree to the deposit and cancellation policy" });
   if (!(staffBooking && input.clientId) && !/^\+?[0-9 ]{10,15}$/.test(input.owner.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
+  if (input.owner.email?.trim() && !isEmail(input.owner.email)) throw new HTTPException(400, { message: "That email doesn't look right. Check it, or leave it blank." });
   const today = salonNow().date;
   if (!staffBooking && input.date > addDays(today, tenant.booking.clientHorizonDays))
     throw new HTTPException(400, { message: `Online booking is open up to ${tenant.booking.clientHorizonDays / 7} weeks ahead. Call us for later dates.` });

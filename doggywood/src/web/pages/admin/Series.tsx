@@ -33,7 +33,7 @@ export function SeriesList() {
           {groomers.data?.groomers.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </div>
-      <div className="dw-scroll-x">
+      <div className="dw-scroll-x" tabIndex={0} role="region" aria-label="Series">
       <table className="table dw-table dw-table--stack">
         <thead><tr><th>Dog</th><th>Package</th><th>Every</th><th>Slot</th><th>Groomer</th><th>Next visit</th><th>Left</th><th>Done</th><th /></tr></thead>
         <tbody>

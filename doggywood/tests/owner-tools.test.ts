@@ -96,6 +96,17 @@ describe("owner tools", () => {
     expect(again.status).toBe(404);
   });
 
+  it("rejects a bad email and warns when a closed day already has bookings", async () => {
+    expect((await call("/api/me", { method: "PATCH", persona: "client", json: { email: "not-an-email" } })).status).toBe(400);
+    expect((await call("/api/me", { method: "PATCH", persona: "client", json: { email: "sarah@example.com" } })).status).toBe(200);
+    const cl = await call("/api/admin/clients", { method: "POST", persona: "owner", json: { firstName: "Em", mobile: "07700 900613", email: "em@" } });
+    expect(cl.status).toBe(400);
+    const b = (await call("/api/admin/bookings", { persona: "owner" })).body.bookings.find((x: any) => x.status === "booked" && x.date > salonNow().date);
+    const r = await call("/api/admin/closed-dates", { method: "POST", persona: "owner", json: { date: b.date, reason: "Training" } });
+    expect(r.status).toBe(201);
+    expect(r.body.affectedBookings).toBeGreaterThan(0);
+  });
+
   it("marks a no-show, keeps a paid deposit, and undoes it", async () => {
     const cal = await call("/api/admin/bookings", { persona: "owner" });
     const b = cal.body.bookings.find((x: any) => x.status === "booked");

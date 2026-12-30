@@ -49,7 +49,7 @@ export function Settings() {
           </div>
           <label className="dw-field">Note<input className="dw-input" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder={bankHoliday(f.date) ?? "e.g. Staff training"} /></label>
           <ErrorText error={error} />
-          <button className="dw-btn" onClick={async () => { try { setError(null); await post("/admin/closed-dates", f); toast("Saved"); closed.reload(); } catch (e) { setError((e as Error).message); } }}>Add date</button>
+          <button className="dw-btn" onClick={async () => { try { setError(null); const r = await post<{ affectedBookings: number }>("/admin/closed-dates", f); toast(r.affectedBookings ? `Saved. ${r.affectedBookings} booking${r.affectedBookings === 1 ? " is" : "s are"} already on that day: move or cancel ${r.affectedBookings === 1 ? "it" : "them"} from the calendar.` : "Saved"); closed.reload(); } catch (e) { setError((e as Error).message); } }}>Add date</button>
           <div className="stack-sm">
             {closed.data?.closedDates.map((c) => (
               <div key={c.id} className="dw-post" style={{ background: "var(--ground)" }}>
@@ -74,7 +74,7 @@ export function Settings() {
           ))}
           <h2 className="h6">Messages sent</h2>
           <p className="sub2">{tenant?.dataMode === "mock" ? "SMS and email are mocked until Twilio/Resend keys are added; this is exactly what would have gone out." : "Latest 100 messages."}</p>
-          <div className="stack-sm" style={{ maxHeight: 520, overflow: "auto" }}>
+          <div className="stack-sm" style={{ maxHeight: 520, overflow: "auto" }} tabIndex={0} role="region" aria-label="Messages sent">
             {outbox.data?.outbox.map((m) => (
               <div key={m.id} className="dw-card" style={{ background: "var(--ground)", padding: 14 }}>
                 <div className="row row--between sub2"><b>{m.channel.toUpperCase()} → {m.to}</b><span>{m.status} · {new Date(m.createdAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</span></div>

@@ -183,8 +183,8 @@ export function CompleteModal({ b, onClose, onDone }: { b: any; onClose: () => v
         {paymentMethods.filter((m) => m.id !== "online").map((m) => <button key={m.id} className="dw-chip" aria-pressed={method === m.id} onClick={() => setMethod(m.id)}>{m.label}</button>)}
       </div>
       <ErrorText error={error} />
-      <button className="dw-btn dw-btn--block" onClick={async () => { try { await post(`/admin/bookings/${b.id}/complete`, { finalTotal: pence, method }); onDone(); } catch (e) { setError((e as Error).message); } }}>
-        {b.status === "collected" ? "Save payment" : `Paid ${formatMoney(pence)} · mark collected`}
+      <button className="dw-btn dw-btn--block" disabled={!amount.trim() || Number.isNaN(pence)} onClick={async () => { try { await post(`/admin/bookings/${b.id}/complete`, { finalTotal: pence, method }); onDone(); } catch (e) { setError((e as Error).message); } }}>
+        {!amount.trim() ? "Enter the final price" : b.status === "collected" ? "Save payment" : `Paid ${formatMoney(pence)} · mark collected`}
       </button>
     </Modal>
   );
@@ -227,6 +227,10 @@ function MoveModal({ b, groomers, onClose, onDone }: { b: any; groomers: Groomer
   const [time, setTime] = useState(formatTime(b.startMin));
   const [groomerId, setGroomerId] = useState(b.groomerId);
   const [error, setError] = useState<string | null>(null);
+  const qs = new URLSearchParams({ packageId: b.packageId, size: b.sizeAtBooking ?? "medium", coat: b.intake?.coat ?? "good", temperament: (b.intake?.temperament ?? []).join(","), groomerId, date, from: date, days: "1" });
+  const avail = useLoad<any>(date ? `/availability?${qs}` : null, [date, groomerId]);
+  const free: { startMin: number }[] = (avail.data?.slots ?? []).filter((s: any) => s.available);
+  const closed = avail.data?.days?.[0]?.closedReason;
   return (
     <Modal title={`Move ${b.dogName}`} onClose={onClose}>
       <div className="grid-2">
@@ -238,6 +242,20 @@ function MoveModal({ b, groomers, onClose, onDone }: { b: any; groomers: Groomer
           {groomers.filter((g) => g.active).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </label>
+      <div className="stack-sm">
+        <span className="field-label">Free times for {groomers.find((g) => g.id === groomerId)?.name ?? "this groomer"}</span>
+        {closed ? (
+          <p className="sub2">Closed: {closed}.</p>
+        ) : avail.data && !free.length ? (
+          <p className="sub2">No free times that day. You can still type a time above.</p>
+        ) : (
+          <div className="slot-grid" role="group" aria-label="Free times">
+            {free.map((s) => (
+              <button key={s.startMin} type="button" className="dw-chip" aria-pressed={time === formatTime(s.startMin)} onClick={() => setTime(formatTime(s.startMin))}>{formatTime(s.startMin)}</button>
+            ))}
+          </div>
+        )}
+      </div>
       <ErrorText error={error} />
       <button className="dw-btn dw-btn--block" onClick={async () => { try { await post(`/admin/bookings/${b.id}/move`, { date, startMin: parseTime(time), groomerId }); onDone(); } catch (e) { setError((e as Error).message); } }}>Move booking</button>
     </Modal>

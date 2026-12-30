@@ -18,3 +18,6 @@ export const paymentMethods = [
   { id: "bank_transfer", label: "Bank transfer" },
   { id: "online", label: "Online" },
 ] as const;
+
+/** A light sanity check on an email address (something@something.tld). */
+export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());

@@ -178,7 +178,7 @@ function Lanes({ day, data }: { day: string; data: any }) {
   if (!data) return null;
   return (
     <div className="stack-sm">
-      <div className="dw-scroll-x">
+      <div className="dw-scroll-x" tabIndex={0} role="region" aria-label="Day by groomer">
       <div className="dw-lanes">
       <div className="lanes-axis">{[9, 10, 11, 12, 13, 14, 15, 16, 17].map((h) => <span key={h}>{String(h).padStart(2, "0")}:00</span>)}</div>
       {data.groomers.filter((g: Groomer) => g.active).map((g: Groomer) => {

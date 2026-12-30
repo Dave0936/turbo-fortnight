@@ -4,6 +4,7 @@
 import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { addDays, salonNow } from "../../shared/calendar";
+import { isEmail } from "../../shared/format";
 import { closedMessage, daysFrom, nextAvailableSlot, openNow, planDuration, priceFor, requiredSkills, slotsFor, type DogFactors } from "../../shared/scheduling";
 import { addOns, getPackage, packages, tenant, type PublicTenantConfig } from "../../shared/tenant";
 import type { Booking, Dog, SizeTier, Temperament } from "../../shared/types";
@@ -227,7 +228,10 @@ publicRoutes.patch("/me", requireRole("client"), async (c) => {
     patch.firstName = body.firstName.trim().slice(0, 60);
   }
   if (body.lastName !== undefined) patch.lastName = body.lastName.trim().slice(0, 60);
-  if (body.email !== undefined) patch.email = body.email.trim().slice(0, 120) || undefined;
+  if (body.email !== undefined) {
+    if (body.email.trim() && !isEmail(body.email)) throw new HTTPException(400, { message: "That email doesn't look right. Check it and try again." });
+    patch.email = body.email.trim().slice(0, 120) || undefined;
+  }
   if (body.mobile !== undefined) {
     if (!/^\+?[0-9 ]{10,15}$/.test(body.mobile)) throw new HTTPException(400, { message: "Please enter a valid UK mobile number" });
     const mobile = normaliseMobile(body.mobile);

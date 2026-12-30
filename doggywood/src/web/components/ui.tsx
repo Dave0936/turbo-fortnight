@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { AnimatePresence, NavPill, motion, spring } from "../motion";
@@ -79,9 +79,14 @@ export function Notice({ children, muted, icon = true }: { children: ReactNode; 
 }
 
 export function ErrorText({ error }: { error: string | null }) {
+  // Bring a new message into view: on long forms it can appear below the fold.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [error]);
   if (!error) return null;
   return (
-    <div className="error-text" role="alert">
+    <div ref={ref} className="error-text" role="alert">
       {error}
     </div>
   );

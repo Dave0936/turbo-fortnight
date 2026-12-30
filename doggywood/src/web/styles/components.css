@@ -253,7 +253,8 @@
 
 /* App additions in the same spirit */
 .dw-sheet .dw-btn:disabled { background: var(--ground, #FEFEFE); border-color: var(--ground, #FEFEFE); }
-.dw-booking--cancelled { opacity: 0.5; }
+.dw-booking--cancelled { opacity: 0.85; background: var(--surface, #F4F4F4); }
+.dw-booking--cancelled .dw-booking__main { text-decoration: line-through; text-decoration-thickness: 1px; }
 @media (max-width: 767px) {
   .table.dw-table--stack { border-spacing: 0; }
   .table.dw-table--stack td, .table.dw-table--stack td:first-child, .table.dw-table--stack td:last-child { background: transparent; border-radius: 0; padding: 0; }
