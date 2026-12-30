@@ -4,6 +4,7 @@ import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { homeCategories, packages } from "../../../shared/tenant";
 import { Icon } from "../../components/Icon";
+import { InstallPrompt } from "../../components/InstallPrompt";
 import { BottomNav, LogoButton, SiteFooter, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
@@ -70,6 +71,8 @@ export function Home() {
             )}
           </div>
         </section>
+
+        <InstallPrompt />
 
         <section className="section">
           <div className="section__head">

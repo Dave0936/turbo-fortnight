@@ -3,6 +3,7 @@ import { formatDate, formatTime, salonInstant } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { getPackage, tenant as tenantConfig } from "../../../shared/tenant";
 import { Icon } from "../../components/Icon";
+import { InstallPrompt } from "../../components/InstallPrompt";
 import { useSession } from "../../session";
 import { ContactActions, DropOffCard, FacebookLinks, Loading, Notice, useLoad } from "../../components/ui";
 
@@ -70,6 +71,7 @@ export function Confirmed() {
             Track the groom on the day
           </Link>
         </div>
+        <InstallPrompt />
         <section className="section" aria-labelledby="change">
           <h2 id="change" className="h6">Need to change something?</h2>
           <p className="sub2">You can move or cancel up to {tenantConfig.policy.cancellationHours} hours before{actor?.role === "client" ? " from My bookings" : ""}. After that, give us a call.</p>

@@ -73,6 +73,8 @@ The app installs from the website, so no App Store or Google Play listing is nee
 - **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**.
 - **Android:** open the site in Chrome and tap **Install app** (or menu → Add to Home screen).
 
+Clients see an "Add Doggywood to your phone" card on Home and on the booking confirmation (`src/web/components/InstallPrompt.tsx`). On Android it opens the browser's install sheet; on iPhone it shows the Share → Add to Home Screen steps. It stays hidden on desktop, once installed, in admin-only mode, and for 30 days after "Not now".
+
 ## Environment variables
 
 Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret put NAME`. For local dev, copy `.dev.vars.example` to `.dev.vars`.
