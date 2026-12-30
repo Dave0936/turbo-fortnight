@@ -23,6 +23,7 @@ npm run build && npm start
 | Starting prices | `priceFrom` in `content/services.ts` | Shows "From £X", subject to consultation & application |
 | Closed days | `closedDays` in `content/site.ts` | Lists opening days only, and never says a day is closed |
 | Holiday closures | `closures` in `content/site.ts` | Every Wednesday to Saturday is offered, including New Year |
+| Whether extensions and workshops are still offered | `content/services.ts` | Neither is on the site. The current one mentions both: see [docs/MIGRATION.md](docs/MIGRATION.md) |
 | Agreement on 24 to 48 hours' notice | `lib/salon/cancellation.ts` | Anything under 48 hours, up to the day itself, counts as 50% or the deposit |
 | Privacy notice checked | `content/privacy.ts`, then `status` in `content/policies.ts` | Marked as a draft and left out of the sitemap |
 | Journal articles approved | `status` in each file in `content/journal/` | Marked as drafts and left out of the sitemap |

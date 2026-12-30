@@ -75,7 +75,7 @@ export default function HairPage() {
           <Plate image="mixing" sizes="(max-width: 820px) 74vw, 33vw" wipe="now" />
         </section>
 
-        <section className="dk mst" aria-labelledby="masters-title">
+        <section id="colour-masters" className="dk mst" aria-labelledby="masters-title">
           <Plate image="foilsWide" className="r45" sizes="(max-width: 820px) 180vw, 76vw" focus="38% 50%" />
           <div className="st st--3">
             <Chapter lines={["The Colour", "Masters"]} id="masters-title" />

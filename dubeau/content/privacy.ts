@@ -44,7 +44,7 @@ export const privacySections: PolicySection[] = [
     "We only photograph your hair if you say yes, and only publish a picture if you say yes to that as well. Change your mind and we’ll take it down.",
   ] },
   { id: "how-long", title: "How long we keep it", body: [
-    "Client records: [number] years after your last visit. Patch-test records: [number] years, in case of a claim. Payment records: six years, as tax law requires. After that we delete them.",
+    "Client records: five years after your last visit. Patch-test records: [number] years, in case of a claim. Payment records: six years, as tax law requires. After that we delete them.",
   ] },
   { id: "your-rights", title: "Your rights", body: [
     `You can ask for a copy of what we hold, ask us to correct or delete it, ask us to stop using it, or withdraw your consent. Write to ${site.email} and we’ll reply within one month.`,
