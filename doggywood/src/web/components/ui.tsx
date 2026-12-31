@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { AnimatePresence, NavPill, motion, spring } from "../motion";
+import { mapLink } from "../../shared/contact";
 import { closedDaysText, hoursText } from "../../shared/settings";
 import { api, post } from "../api";
 import { useSession } from "../session";
@@ -184,18 +185,18 @@ export function DropOffCard() {
   if (!tenant) return null;
   return (
     <section className="dw-card" aria-labelledby="dropoff-title">
-      <h2 id="dropoff-title" className="h7">{tenant.dropOff.title}</h2>
+      <h2 id="dropoff-title" className="h7">Drop-off &amp; collection</h2>
       <div className="row" style={{ alignItems: "flex-start" }}>
         <Icon name="location" />
         <p className="sub1">{tenant.address.oneLine}</p>
       </div>
       <ul className="stack-sm" style={{ margin: 0, paddingLeft: 20, fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
-        {tenant.dropOff.notes.slice(1).map((n) => (
+        {tenant.dropOff.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>
-      <p className="sub2">{tenant.dropOff.disclaimer}</p>
-      <a className="link-btn tap" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Doggywood Pet Grooming, Craigshill Mall, Livingston EH54 5ED")}`} target="_blank" rel="noopener">
+      {tenant.dropOff.smallPrint && <p className="sub2">{tenant.dropOff.smallPrint}</p>}
+      <a className="link-btn tap" href={mapLink(tenant.address)} target="_blank" rel="noopener">
         Open in Maps
       </a>
     </section>

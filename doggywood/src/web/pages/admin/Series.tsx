@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { addDays, formatDate, formatTime, parseTime, salonNow } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
+import { daysBefore } from "../../../shared/messages";
 import { choices, groomLabel, offered, sizeLabel, type OpeningHours } from "../../../shared/settings";
 import type { Booking, Groomer, Series as SeriesT } from "../../../shared/types";
 import { patch, post } from "../../api";
@@ -142,7 +143,9 @@ export function SeriesNew() {
             </select>
           </label>
           <label className="dw-check"><input type="checkbox" checked={f.sendYearSummary} onChange={(e) => setF({ ...f, sendYearSummary: e.target.checked })} />Send the owner one schedule for the year (SMS + email)</label>
-          <label className="dw-check"><input type="checkbox" checked={f.reminders48h} onChange={(e) => setF({ ...f, reminders48h: e.target.checked })} />Remind them 48 hours before each visit</label>
+          {salon.texts.reminderDays ? (
+            <label className="dw-check"><input type="checkbox" checked={f.reminders48h} onChange={(e) => setF({ ...f, reminders48h: e.target.checked })} />Remind them {daysBefore(salon.texts.reminderDays)} each visit</label>
+          ) : <p className="sub2">Reminders are stopped in Settings, so they won't get one before each visit.</p>}
           {dog && <p className="sub2">{dog.name}: {sizeLabel(salon, dog.size).toLowerCase()} · {dog.temperament.join(", ") || "no temperament flags"}. Only the owner can reserve a year; clients book one visit at a time.</p>}
         </section>
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
+import { mapLink, placeName } from "../../../shared/contact";
 import { formatMoney } from "../../../shared/scheduling";
 import { offered, packageCategories, saysFrom, smallest } from "../../../shared/settings";
 import { Icon } from "../../components/Icon";
@@ -22,7 +23,7 @@ export function Home() {
   );
   const today = salonNow().date;
   const next = data?.next;
-  const panelText = data?.closedMessage ?? (next ? (next.date === today ? `Next free slot today at ${formatTime(next.startMin)}` : `Next slot ${formatDate(next.date)}, ${formatTime(next.startMin)}`) : "Checking today's slots…");
+  const panelText = data?.closedMessage ?? (next ? (next.date === today ? `Next free slot today at ${formatTime(next.startMin)}` : `Next slot ${formatDate(next.date)}, ${formatTime(next.startMin)}`) : data ? "Call us for the next free slot" : "Checking today's slots…");
 
   const start = (packageId: string) => {
     setDraft({ packageId });
@@ -33,9 +34,11 @@ export function Home() {
     <div className="phone">
       <main className="screen screen--nav">
         <header className="app-header">
-          <a className="loc" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Craigshill Mall Livingston EH54 5ED")}`} target="_blank" rel="noopener">
-            <Icon name="location" /> Craigshill Mall, Livingston
-          </a>
+          {tenant ? (
+            <a className="loc" href={mapLink(tenant.address)} target="_blank" rel="noopener">
+              <Icon name="location" /> {placeName(tenant.address)}
+            </a>
+          ) : <span />}
           <div className="row" style={{ gap: 8 }}>
             {tenant && (
               <a className="dw-round dw-round--outline" href={tenant.facebook.messageUrl ?? tenant.facebook.followUrl} target="_blank" rel="noopener" aria-label="Message us on Facebook">

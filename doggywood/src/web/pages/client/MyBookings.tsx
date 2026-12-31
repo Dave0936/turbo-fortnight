@@ -176,7 +176,7 @@ function MoveVisit({ visit, onClose, onDone }: { visit: Visit; onClose: () => vo
           <button key={d.date} className="dw-chip" aria-pressed={chosen === d.date} onClick={() => setDay(d.date)}>{formatDate(d.date)}</button>
         ))}
       </div>
-      {days.data && !open.length && <Notice muted>No free days in the next three weeks. Give us a call.</Notice>}
+      {days.data && !open.length && <Notice muted>No free days to move to online. Give us a call.</Notice>}
       {chosen && (
         <>
           <span className="field-label">Time</span>

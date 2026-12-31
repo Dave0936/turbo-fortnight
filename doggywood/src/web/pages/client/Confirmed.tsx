@@ -2,13 +2,14 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { formatDate, formatTime, salonInstant } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { groomLabel, termsOf } from "../../../shared/settings";
-import { tenant as tenantConfig } from "../../../shared/tenant";
+import type { PublicTenantConfig } from "../../../shared/tenant";
 import { Icon } from "../../components/Icon";
 import { InstallPrompt } from "../../components/InstallPrompt";
 import { useSession } from "../../session";
 import { ContactActions, DropOffCard, FacebookLinks, Loading, Notice, useLoad } from "../../components/ui";
 
-function icsFor(b: any, dogName: string, groom: string) {
+function icsFor(b: any, dogName: string, groom: string, salon: PublicTenantConfig) {
+  const plain = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const start = salonInstant(b.date, b.startMin);
   const end = salonInstant(b.date, b.readyMin);
@@ -16,8 +17,8 @@ function icsFor(b: any, dogName: string, groom: string) {
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Doggywood//Booking//EN", "BEGIN:VEVENT",
     `UID:${b.id}@doggywood`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
     `SUMMARY:${dogName} at Doggywood (${groom})`,
-    `LOCATION:${tenantConfig.address.oneLine.replace(/,/g, "\\,")}`,
-    `DESCRIPTION:Ref ${b.reference}. Call ${tenantConfig.phone.display} to change.`,
+    `LOCATION:${plain(salon.address.oneLine)}`,
+    `DESCRIPTION:Ref ${b.reference}. Call ${salon.phone.display} to change.`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
@@ -25,12 +26,12 @@ function icsFor(b: any, dogName: string, groom: string) {
 
 export function Confirmed() {
   const { id } = useParams();
-  const { actor, salon } = useSession();
+  const { actor, salon, tenant } = useSession();
   const [params] = useSearchParams();
   const t = params.get("t") ?? "";
   const { data, error } = useLoad<any>(`/bookings/${id}?t=${encodeURIComponent(t)}`);
   if (error) return <div className="phone"><main className="screen"><Notice>{error}</Notice></main></div>;
-  if (!data) return <div className="phone"><Loading /></div>;
+  if (!data || !tenant) return <div className="phone"><Loading /></div>;
   const b = data.booking;
   return (
     <div className="phone">
@@ -66,7 +67,7 @@ export function Confirmed() {
         {b.consultationRequired && <Notice>We'll have a quick look at {data.dog?.name}'s coat at drop-off and confirm any de-matting surcharge before we start.</Notice>}
         <DropOffCard />
         <div className="stack-sm">
-          <a className="dw-btn dw-btn--block" href={icsFor(b, data.dog?.name ?? "Groom", groomLabel(salon, b))} download={`doggywood-${b.reference}.ics`}>
+          <a className="dw-btn dw-btn--block" href={icsFor(b, data.dog?.name ?? "Groom", groomLabel(salon, b), tenant)} download={`doggywood-${b.reference}.ics`}>
             Add to my calendar
           </a>
           <Link className="dw-btn dw-btn--accent dw-btn--block" to={`/status/${b.id}?t=${encodeURIComponent(t)}`}>

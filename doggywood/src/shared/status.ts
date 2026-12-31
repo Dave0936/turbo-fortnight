@@ -1,8 +1,10 @@
 import { formatDate, formatTime } from "./calendar";
+import { placeName, shortAddress } from "./contact";
+import { formatPhone } from "./format";
+import type { MessageId, MessageValues } from "./messages";
 import { fillWords, SLOT_SUBJECT, startingSubjects, type PostDetail } from "./posts";
-import { daysText, hoursText, type OpeningHours, type SalonSettings } from "./settings";
-import { tenant } from "./tenant";
-import type { GroomStatus } from "./types";
+import { daysText, hoursText, packageOf, type SalonSettings } from "./settings";
+import type { Booking, Dog, GroomStatus, Groomer } from "./types";
 
 export const statusFlow: GroomStatus[] = ["booked", "checked_in", "bathing", "drying_styling", "ready_for_collection", "collected"];
 
@@ -22,27 +24,30 @@ export function nextStatus(s: GroomStatus): GroomStatus | null {
   return i >= 0 && i < statusFlow.length - 1 ? statusFlow[i + 1] : null;
 }
 
-/** The SMS/push text sent when a groom moves to a status. */
-export function statusMessage(s: GroomStatus, dogName: string): string | null {
-  switch (s) {
-    case "checked_in":
-      return `${dogName} is checked in at Doggywood and settling in. We'll text you when they're ready.`;
-    case "bathing":
-      return `${dogName} is in the bath now.`;
-    case "drying_styling":
-      return `Nearly there: ${dogName} is drying & styling.`;
-    case "ready_for_collection":
-      return `${dogName} is ready for collection at Doggywood, Unit 4a Craigshill Mall. Questions? Call ${tenant.phone.display}.`;
-    default:
-      return null;
-  }
-}
+/** The message a client gets when a groom moves to a status. */
+export const statusMessages: Partial<Record<GroomStatus, MessageId>> = { checked_in: "checked_in", bathing: "bathing", drying_styling: "drying_styling", ready_for_collection: "ready_for_collection" };
+
+/** The salon's own details, for the texts and emails that mention them. */
+export const contactDetails = ({ contact }: Pick<SalonSettings, "contact">): MessageValues => ({ "phone number": formatPhone(contact.phone), address: shortAddress(contact) });
+
+/** What a message can say about a visit. */
+export const visitDetails = (s: Pick<SalonSettings, "packages">, b: Pick<Booking, "packageId" | "date" | "startMin" | "readyMin" | "reference">, dog?: Pick<Dog, "name"> | null, groomer?: Pick<Groomer, "name"> | null): MessageValues => ({
+  "dog name": dog?.name,
+  groom: packageOf(s, b.packageId).name.toLowerCase(),
+  groomer: groomer?.name,
+  day: formatDate(b.date),
+  "day and time": dayAndTime(b),
+  "ready time": formatTime(b.readyMin),
+  reference: b.reference,
+});
+/** "Tue 12 Jan at 14:00" */
+export const dayAndTime = (b: { date: string; startMin: number }): string => `${formatDate(b.date)} at ${formatTime(b.startMin)}`;
 
 /** The salon's own details, for the posts that mention them. */
-export const salonDetails = (h: OpeningHours, link: string): Partial<Record<PostDetail, string>> => ({ "opening days": daysText(h.days), "opening hours": hoursText(h), "opening time": formatTime(h.openMin), "phone number": tenant.phone.display, "booking link": link });
+export const salonDetails = ({ hours: h, contact }: Pick<SalonSettings, "hours" | "contact">, link: string): Partial<Record<PostDetail, string>> => ({ "opening days": daysText(h.days), "opening hours": hoursText(h), "opening time": formatTime(h.openMin), "phone number": formatPhone(contact.phone), address: placeName(contact), "booking link": link });
 
 /** The post for a slot that's come free, in the salon's own words. */
-export function slotPost(s: Pick<SalonSettings, "postSubjects" | "hours">, slot: { date: string; startMin: number; groomer?: string; service: string }, link: string): string {
+export function slotPost(s: Pick<SalonSettings, "postSubjects" | "hours" | "contact">, slot: { date: string; startMin: number; groomer?: string; service: string }, link: string): string {
   const subject = s.postSubjects.find((x) => x.id === SLOT_SUBJECT) ?? startingSubjects.find((x) => x.id === SLOT_SUBJECT)!;
-  return fillWords(subject.words, { ...salonDetails(s.hours, link), "day and time": `${formatDate(slot.date)} at ${formatTime(slot.startMin)}`, groomer: slot.groomer, service: slot.service.toLowerCase() });
+  return fillWords(subject.words, { ...salonDetails(s, link), "day and time": dayAndTime(slot), groomer: slot.groomer, service: slot.service.toLowerCase() });
 }

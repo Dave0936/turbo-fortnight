@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { placeName } from "../../../shared/contact";
 import { hoursText } from "../../../shared/settings";
 import { Icon } from "../../components/Icon";
 import { InstallPrompt } from "../../components/InstallPrompt";
@@ -26,7 +27,7 @@ export function Welcome() {
         </div>
         <section className="welcome__sheet" aria-label="Welcome">
           <h1 className="welcome__title">Fresh, fluffy &amp; home by teatime</h1>
-          <p className="welcome__meta">Craigshill Mall, Livingston{tenant && ` · ${hoursText(tenant.salon.hours)}`}</p>
+          <p className="welcome__meta">{tenant ? `${placeName(tenant.address)} · ${hoursText(tenant.salon.hours)}` : "\u00a0"}</p>
           <div className="welcome__actions">
             <Link to="/home" className="dw-btn dw-btn--accent dw-btn--block">
               Book a groom <Icon name="arrow-forward" size={20} />

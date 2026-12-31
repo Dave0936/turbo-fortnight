@@ -3,8 +3,10 @@ import type { Analytics as A } from "../../../shared/analytics";
 import { addDays, formatDate, salonNow } from "../../../shared/calendar";
 import { paymentMethods } from "../../../shared/format";
 import { formatMoney } from "../../../shared/scheduling";
+import { extraTimeText } from "../../../shared/settings";
 import { apiFetch } from "../../api";
 import { Notice, SkeletonRows, useLoad } from "../../components/ui";
+import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 
 type Data = A & { label: string };
@@ -73,6 +75,7 @@ export function Analytics() {
 }
 
 function Body({ d }: { d: Data }) {
+  const { salon } = useSession();
   const c = d.capacity, r = d.revenue, rel = d.reliability, m = d.mix;
   const maxPkg = Math.max(1, ...r.byPackage.map((p) => p.average));
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -167,9 +170,11 @@ function Body({ d }: { d: Data }) {
             {m.byTemperament.filter((t) => t.count).map((t) => <span key={t.id} className="dw-tag" style={{ background: "var(--ground)" }}>{t.name} {t.count}</span>)}
             {m.byCoat.map((c) => <span key={c.id} className={`dw-tag${c.id === "matted" ? " dw-tag--accent" : ""}`}>{c.id === "good" ? "Good coat" : c.id === "tangles" ? "Tangles" : "Matted"} {c.count}</span>)}
           </div>
-          <Notice muted>
-            {m.extraBufferDogs} of {m.total} bookings were nervous, senior or reactive dogs, adding about {m.extraBufferHours} extra hours. Plan staffing for those days.
-          </Notice>
+          {extraTimeText(salon.rules) && (
+            <Notice muted>
+              {m.extraBufferDogs} of {m.total} bookings were for dogs that get extra time ({extraTimeText(salon.rules)}), adding about {m.extraBufferHours} extra hours. Plan staffing for those days.
+            </Notice>
+          )}
         </section>
       </div>
       </details>

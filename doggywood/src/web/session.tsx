@@ -1,6 +1,6 @@
 // App-wide context: tenant config, who's signed in, the booking draft, toasts.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { startingSettings, type PublicSettings } from "../shared/settings";
+import { publicSettings, startingSettings, type PublicSettings } from "../shared/settings";
 import type { PublicTenantConfig } from "../shared/tenant";
 import type { Actor, CoatCondition, SizeTier, Temperament } from "../shared/types";
 import { api, getPersona, setAccessToken, setPersona } from "./api";
@@ -74,7 +74,7 @@ interface Undoable {
 const UNDO_SECONDS = 10;
 
 const Ctx = createContext<Session | null>(null);
-const notLoaded: PublicSettings = { ...startingSettings, packages: [], addOns: [] };
+const notLoaded: PublicSettings = publicSettings({ ...startingSettings, packages: [], addOns: [] });
 
 function loadDraft(): BookingDraft {
   try {

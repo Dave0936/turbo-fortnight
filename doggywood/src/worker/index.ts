@@ -4,7 +4,7 @@
 
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { localBusinessJsonLd } from "../shared/seo";
+import { localBusinessJsonLd, pageDescription } from "../shared/seo";
 import { BadSetting, startingSettings } from "../shared/settings";
 import { tenant } from "../shared/tenant";
 import { resolveActor, type AppEnv } from "./auth";
@@ -50,7 +50,7 @@ app.onError((err, c) => {
   if (err instanceof SlotTaken) return c.json({ error: err.message }, 409);
   if (err instanceof BadSetting) return c.json({ error: err.message }, 400);
   console.error(err);
-  return c.json({ error: "Something went wrong. Please try again or call " + tenant.phone.display }, 500);
+  return c.json({ error: "Something went wrong. Please try again, or call the salon." }, 500);
 });
 
 // Everything else: static assets / SPA, with SEO data added to HTML.
@@ -60,9 +60,12 @@ app.all("*", async (c) => {
   if (!res.headers.get("content-type")?.includes("text/html")) return res;
   const origin = baseUrl(c.env) || new URL(c.req.url).origin;
   // The page still has to open if the database can't be read.
-  const { hours } = await getRepository(c.env).then(loadSalon).catch(() => startingSettings);
-  const ld = JSON.stringify(localBusinessJsonLd({ url: origin, hours, facebookUrl: c.env.FB_PAGE_URL || tenant.facebook.pageUrl })).replace(/</g, "\\u003c");
+  const salon = await getRepository(c.env).then(loadSalon).catch(() => startingSettings);
+  const ld = JSON.stringify(localBusinessJsonLd({ url: origin, salon, facebookUrl: c.env.FB_PAGE_URL || tenant.facebook.pageUrl })).replace(/</g, "\\u003c");
+  const about = pageDescription(salon);
   return new HTMLRewriter()
+    .on('meta[name="description"]', { element: (el) => void el.setAttribute("content", about.search) })
+    .on('meta[property="og:description"]', { element: (el) => void el.setAttribute("content", about.shared) })
     .on("script#local-business", { element: (el) => void el.setInnerContent(ld, { html: true }) })
     .on('link[rel="canonical"]', { element: (el) => void el.setAttribute("href", origin + new URL(c.req.url).pathname) })
     .transform(res);

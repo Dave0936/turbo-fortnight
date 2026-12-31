@@ -3,12 +3,13 @@ import { addDays, formatDate, formatTime, salonNow } from "../../shared/calendar
 import { groomerFree, hasSkills, planDuration, priceFor, requiredSkills } from "../../shared/scheduling";
 import { defaultEndDate, previewSeries, type PreviewRow, type SeriesInput } from "../../shared/series";
 import { offered, packageOf, termsNow } from "../../shared/settings";
-import { tenant } from "../../shared/tenant";
+import { daysBefore, reminderDays, type MessageValues } from "../../shared/messages";
+import { dayAndTime } from "../../shared/status";
 import type { Actor, Booking, Series } from "../../shared/types";
 import type { Env } from "../env";
 import { SlotTaken, type Repository } from "../repo/types";
 import { factorsOf, loadCtx } from "./bookings";
-import { notify } from "./notify";
+import { tellClient } from "./notify";
 import { loadSalon } from "./settings";
 
 export interface SeriesRequest {
@@ -118,7 +119,7 @@ export async function createSeries(env: Env, repo: Repository, actor: Actor, r: 
     if (e instanceof SlotTaken) throw new HTTPException(409, { message: "Somebody has just booked one of those times. Check the preview and save again." });
     throw e;
   }
-  if (series.sendYearSummary) await sendSchedule(env, repo, series.id);
+  if (series.sendYearSummary && bookings.length) await sendSchedule(env, repo, series.id);
   return { series, bookings };
 }
 
@@ -184,21 +185,34 @@ export async function cancelRemaining(env: Env, repo: Repository, id: string, by
   for (const b of future) await repo.bookings.update(b.id, { status: "cancelled", statusHistory: [...b.statusHistory, { status: "cancelled", at, by }], updatedAt: at });
   await repo.series.update(id, { status: "cancelled" });
   if (client && dog && future.length)
-    await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog.name}'s remaining ${future.length} standing visits are cancelled. Call ${tenant.phone.display} any time to rebook.`, kind: "cancellation", seriesId: id });
+    await tellClient(env, repo, await loadSalon(repo), client, "year_cancelled", { "dog name": dog.name, "number of visits": visits(future.length) }, { kind: "cancellation", seriesId: id });
   return { cancelled: future.length };
 }
 
-/** One consolidated schedule by SMS + email. Individual 48h reminders go out from the cron. */
+const visits = (n: number) => `${n} visit${n === 1 ? "" : "s"}`;
+
+/** One consolidated schedule by text and email. The reminders for each visit go out from the cron. */
 export async function sendSchedule(env: Env, repo: Repository, id: string) {
   const { series, bookings, client, dog } = await seriesDetail(repo, id);
   if (!client || client.removedAt || !dog) throw new HTTPException(404, { message: "Client not found" });
   const [salon, groomer] = await Promise.all([loadSalon(repo), repo.groomers.get(series.groomerId)]);
-  const upcoming = bookings.filter((b) => b.status === "booked");
-  const lines = upcoming.map((b) => `${formatDate(b.date, true)} ${formatTime(b.startMin)}${b.movedReason ? " (moved)" : ""}`);
-  const pkg = packageOf(salon, series.packageId).name;
-  const body = `${dog.name}'s grooming year at Doggywood: ${pkg}, every ${series.intervalWeeks} weeks with ${groomer?.name ?? "your groomer"}.\n${lines.join("\n")}\nWe'll remind you 48 hours before each visit. Unit 4a Craigshill Mall · ${tenant.phone.display}`;
-  await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog.name}'s ${upcoming.length} visits are booked: first ${lines[0] ?? "TBC"}. Full schedule sent by email. Doggywood ${tenant.phone.display}`, kind: "series_schedule", seriesId: id });
-  if (client.email) await notify(env, repo, { channel: "email", to: client.email, subject: `${dog.name}'s grooming year at Doggywood`, body, kind: "series_schedule", seriesId: id });
+  const today = salonNow().date;
+  const upcoming = bookings.filter((b) => isFutureOpen(b, today));
+  if (!upcoming.length) throw new HTTPException(409, { message: "There are no visits left in this plan to send" });
+  const values: MessageValues = {
+    "dog name": dog.name,
+    groom: packageOf(salon, series.packageId).name.toLowerCase(),
+    groomer: groomer?.name,
+    "how often": `every ${series.intervalWeeks} weeks`,
+    "number of visits": visits(upcoming.length),
+    "first visit": dayAndTime(upcoming[0]),
+    "list of visits": upcoming.map((b) => `${formatDate(b.date, true)} ${formatTime(b.startMin)}${b.movedReason ? " (moved)" : ""}`).join("\n"),
+  };
+  const about = { kind: "series_schedule", seriesId: id } as const;
+  const days = series.reminders48h ? reminderDays(salon.messages) : null;
+  // Only say there's an email, or that reminders are coming, when it's true.
+  const body = await tellClient(env, repo, salon, client, "year_text", values, about, client.email ? " The full list is in your email." : "");
+  await tellClient(env, repo, salon, client, "year_email", values, about, days ? `\n\nWe'll remind you ${daysBefore(days)} each visit.` : "");
   return { sent: true, visits: upcoming.length, body };
 }
 

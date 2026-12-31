@@ -23,18 +23,18 @@ export interface SlotPlan {
 
 export function planDuration(s: SalonSettings, packageId: string, f: DogFactors, addOnIds: string[] = []): SlotPlan {
   const pkg = packageOf(s, packageId);
-  const b = tenant.booking;
+  const { gapMin, extraMin, extraFor } = s.rules;
   let groomMin = pkg.durationMin;
   if (pkg.sizeScales) groomMin += sizeOf(s, f.size).extraMin;
   groomMin += addOnIds.reduce((n, id) => n + (s.addOns.find((a) => a.id === id)?.durationMin ?? 0), 0);
   if (f.coat === "matted") groomMin += s.matting.minutes;
-  const extra = f.temperament.filter((t) => b.extraBufferFor.includes(t));
-  const bufferMin = b.bufferMin + (extra.length ? b.extraBufferMin : 0);
+  const extra = f.temperament.filter((t) => extraFor.includes(t));
+  const bufferMin = gapMin + (extra.length ? extraMin : 0);
   return {
     groomMin,
     bufferMin,
     totalMin: groomMin + bufferMin,
-    extraTimeReason: extra.length ? `${extra.map(cap).join(", ")}: extra ${b.extraBufferMin}m` : undefined,
+    extraTimeReason: extra.length && extraMin ? `${extra.map(cap).join(", ")}: extra ${extraMin}m` : undefined,
   };
 }
 

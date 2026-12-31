@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDate, formatTime } from "../../../shared/calendar";
 import { detailsFor, fillWords, SLOT_SUBJECT, type PostDetail, type PostSubject } from "../../../shared/posts";
-import { salonDetails } from "../../../shared/status";
 import type { SocialPost } from "../../../shared/types";
 import { api, del, patch, post } from "../../api";
+import { Example, useSave, WordsBox } from "../../components/editing";
 import { Icon } from "../../components/Icon";
 import { ErrorText, LOGO_BLACK, Modal, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 
-type FbData = { connected: boolean; subjects: PostSubject[]; bookingLink: string; posts: SocialPost[] };
+type FbData = { connected: boolean; subjects: PostSubject[]; details: Partial<Record<PostDetail, string>>; posts: SocialPost[] };
 type Saved = { salon: { postSubjects: PostSubject[] }; id: string };
 type Photo = { url: string; previewUrl: string } | null;
 
@@ -34,7 +34,7 @@ const preview = (url: string) => (url.startsWith("r2:") ? `/api/media/${url.slic
 const statusTag: Record<SocialPost["status"], string> = { draft: "dw-tag--outline", scheduled: "dw-tag--pale", published: "dw-tag--ink", failed: "dw-tag--error" };
 
 export function Facebook() {
-  const { tenant, salon, toast } = useSession();
+  const { tenant, toast } = useSession();
   const { data, reload } = useLoad<FbData>("/admin/facebook");
   const dogs = useLoad<{ dogs: any[] }>("/admin/dogs");
   const [template, setTemplate] = useState("");
@@ -60,7 +60,7 @@ export function Facebook() {
   const dog = dogs.data?.dogs.find((d) => d.id === dogId);
   const subjects = data?.subjects ?? [];
   const subject = subjects.find((s) => s.id === template);
-  const values = (name?: string): Partial<Record<PostDetail, string>> => ({ ...salonDetails(salon.hours, data?.bookingLink ?? ""), "dog name": name });
+  const values = (name?: string): Partial<Record<PostDetail, string>> => ({ ...data?.details, "dog name": name });
   const fill = (s: PostSubject, id = dogId) => fillWords(s.words, values(dogs.data?.dogs.find((d) => d.id === id)?.name));
   /** Words nobody has changed yet can be written again. Anything typed is left alone. */
   const untouched = !!subject && caption === fill(subject);
@@ -224,49 +224,18 @@ export function Facebook() {
 
 function SubjectModal({ subject, example, onClose, onSaved, onRemoved }: { subject?: PostSubject; example: (words: string) => string; onClose: () => void; onSaved: (s: PostSubject) => void; onRemoved: (s: PostSubject) => void }) {
   const [f, setF] = useState({ name: subject?.name ?? "", words: subject?.words ?? "" });
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const box = useRef<HTMLTextAreaElement>(null);
-  const send = async (go: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await go();
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  };
+  const { error, busy, save: send } = useSave(() => {});
   const save = () => send(async () => {
     const r = subject ? await patch<Saved>(`/admin/settings/subjects/${subject.id}`, f) : await post<Saved>("/admin/settings/subjects", f);
     onSaved(r.salon.postSubjects.find((s) => s.id === r.id)!);
   });
-  /** Puts [dog name] where the cursor was. */
-  const add = (d: PostDetail) => {
-    const el = box.current!;
-    const [from, to] = [el.selectionStart, el.selectionEnd];
-    const put = `[${d}]`;
-    setF({ ...f, words: f.words.slice(0, from) + put + f.words.slice(to) });
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(from + put.length, from + put.length); });
-  };
   return (
     <Modal title={subject ? `Edit ${subject.name}` : "New subject"} onClose={onClose}>
       {subject?.id === SLOT_SUBJECT && <Notice>The app also uses these words when a booking is cancelled, to offer the slot that's come free.</Notice>}
       <label className="dw-field">Name<input className="dw-input" maxLength={30} placeholder="Such as Meet the team" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-      <label className="dw-field">Words to start with
-        <textarea ref={box} className="dw-input dw-textarea" rows={6} maxLength={2000} value={f.words} onChange={(e) => setF({ ...f, words: e.target.value })} />
-      </label>
-      <div className="stack-sm">
-        <span className="label">Add a detail for the app to fill in</span>
-        <div className="row wrap" style={{ gap: 8 }}>{detailsFor(subject?.id).map((d) => <button key={d} type="button" className="dw-chip" onClick={() => add(d)}>{d[0].toUpperCase() + d.slice(1)}</button>)}</div>
-      </div>
-      {f.words.trim() && (
-        <div className="stack-sm">
-          <span className="label">How it could look</span>
-          <p className="fb-example">{example(f.words)}</p>
-        </div>
-      )}
+      <WordsBox label="Words to start with" words={f.words} onChange={(words) => setF({ ...f, words })} details={detailsFor(subject?.id)} />
+      {f.words.trim() && <Example>{example(f.words)}</Example>}
       <ErrorText error={error} />
       <button className="dw-btn dw-btn--block" disabled={busy} onClick={save}>Save subject</button>
       {subject && subject.id !== SLOT_SUBJECT && (removing ? (

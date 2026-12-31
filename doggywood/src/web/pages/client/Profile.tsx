@@ -3,7 +3,7 @@ import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { dogPhoto } from "../../../shared/breeds";
 import { statusLabels } from "../../../shared/status";
 import { groomLabel, sizeLabel } from "../../../shared/settings";
-import { temperamentTags, tenant } from "../../../shared/tenant";
+import { temperamentTags } from "../../../shared/tenant";
 import { patch } from "../../api";
 import { BackButton, BottomNav, Loading, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
@@ -54,7 +54,7 @@ export function Profile() {
         <div className="row wrap" style={{ gap: 8 }}>
           {d.temperament.map((t: string) => {
             const tag = temperamentTags.find((x) => x.id === t);
-            return <span key={t} className="dw-tag dw-tag--ink">{tag?.label}{tag?.extraTime ? `: extra ${tenant.booking.extraBufferMin}m` : ""}</span>;
+            return <span key={t} className="dw-tag dw-tag--ink">{tag?.label}{tag && salon.rules.extraMin && salon.rules.extraFor.includes(tag.id) ? `: extra ${salon.rules.extraMin}m` : ""}</span>;
           })}
           {data.past[0]?.intake.coat !== "good" && data.past[0] && <span className="dw-tag dw-tag--pale">{data.past[0].intake.coat === "matted" ? "Matting last visit" : "Tangles last visit"}</span>}
         </div>

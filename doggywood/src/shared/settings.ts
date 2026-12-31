@@ -1,13 +1,18 @@
 // What the owner can change for herself: packages, add-ons, prices, dog sizes,
-// groomer skills, the deposit and cancellation policy, the opening hours, and
-// the words her Facebook posts start with.
+// groomer skills, the deposit and cancellation policy, the opening hours, the
+// booking rules, the contact details and drop-off notes, and the words her
+// texts, emails and Facebook posts use.
 // They're kept in the database, one record per salon. Until she saves something, the salon runs on
 // `startingSettings` below. Everything that needs a price or the hours is
 // handed the settings, so nothing can read an out-of-date copy.
 
+import { mentions, unknownIn } from "./fill";
+import { phoneE164 } from "./format";
+import { detailsOf, messageOf, REMINDER_DAYS, reminderDays, stepTexts, type MessageChange, type MessageChanges, type MessageId, type StepMessage } from "./messages";
 import { startingSubjects, unknownDetail, type PostSubject } from "./posts";
+import { temperamentTags } from "./tenant";
 import { formatTime } from "./time";
-import type { Booking, SkillTag } from "./types";
+import type { Booking, SkillTag, Temperament } from "./types";
 
 /** Everything on offer, plus the one already chosen even if it's been switched off since. */
 export const choices = <T extends { id: string; off?: boolean }>(list: T[], chosen?: string): T[] => list.filter((x) => !x.off || x.id === chosen);
@@ -75,6 +80,37 @@ export interface SalonPolicy {
   wording: string;
 }
 
+export interface Contact {
+  /** +441506238370 */
+  phone: string;
+  /** Where the salon's own alerts go. Clients only see it if they can text it. */
+  mobile: string;
+  clientsCanText: boolean;
+  unit: string;
+  building: string;
+  street: string;
+  town: string;
+  postcode: string;
+}
+
+export interface DropOff {
+  /** One line each, on the card clients see once they've booked. */
+  notes: string[];
+  smallPrint: string;
+}
+
+export interface BookingRules {
+  /** How far ahead clients can book for themselves. */
+  weeksAhead: number;
+  /** Upcoming visits one dog can have booked online. */
+  perDog: number;
+  /** Between one dog and the next. */
+  gapMin: number;
+  /** Added once for a dog with any of these. */
+  extraMin: number;
+  extraFor: Temperament[];
+}
+
 export interface SalonSettings {
   id: "salon";
   packages: ServicePackage[];
@@ -88,6 +124,11 @@ export interface SalonSettings {
   pricesConfirmed: boolean;
   hours: OpeningHours;
   policy: SalonPolicy;
+  rules: BookingRules;
+  contact: Contact;
+  dropOff: DropOff;
+  /** Only the messages she's changed. */
+  messages: MessageChanges;
   postSubjects: PostSubject[];
   updatedAt?: string;
 }
@@ -137,6 +178,17 @@ export const startingSettings: SalonSettings = {
   pricesConfirmed: false,
   hours: { days: [1, 2, 3, 4, 5], openMin: 9 * 60, closeMin: 17 * 60 },
   policy: { ...startingPolicy, wording: standardWording(startingPolicy) },
+  rules: { weeksAhead: 8, perDog: 1, gapMin: 15, extraMin: 15, extraFor: ["nervous", "senior", "reactive"] },
+  contact: { phone: "+441506238370", mobile: "", clientsCanText: false, unit: "Unit 4a", building: "Craigshill Mall", street: "The Mall", town: "Livingston", postcode: "EH54 5ED" },
+  dropOff: {
+    notes: [
+      "Free parking at the mall. Come in through the main entrance; we're a short walk along on the left.",
+      "Please pop your dog to the toilet before drop-off and keep them on a lead in the mall.",
+      "We'll text you when your dog is ready for collection.",
+    ],
+    smallPrint: "Add-on prices and coat assessments are confirmed on inspection.",
+  },
+  messages: {},
   postSubjects: startingSubjects,
 };
 
@@ -164,7 +216,7 @@ export const groomLabel = (s: Pick<SalonSettings, "packages" | "addOns">, b: { p
   [s.packages.find((p) => p.id === b.packageId)?.name ?? "Groom", ...(b.addOnIds ?? []).map((id) => s.addOns.find((a) => a.id === id)?.name).filter(Boolean)].join(" + ");
 
 /** Whether to say "from": prices are still a guide, or a bigger dog would cost more. */
-export const saysFrom = (s: PublicSettings, p: ServicePackage): boolean => !s.pricesConfirmed || (p.sizeScales && offered(s.sizes).some((z) => z.extraPrice > 0));
+export const saysFrom = (s: Pick<SalonSettings, "pricesConfirmed" | "sizes">, p: ServicePackage): boolean => !s.pricesConfirmed || (p.sizeScales && offered(s.sizes).some((z) => z.extraPrice > 0));
 
 // --- Dog sizes ---
 
@@ -206,7 +258,13 @@ export const termsNow = ({ policy: p }: Pick<SalonSettings, "policy">): BookingT
 const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays"];
 export const dayPlural = (iso: number) => LONG[iso - 1];
-const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}` : words[0] ?? "");
+/** "one, two and three" */
+export const listed = (words: string[], last = "and") => (words.length > 1 ? `${words.slice(0, -1).join(", ")} ${last} ${words[words.length - 1]}` : words[0] ?? "");
+
+/** "nervous, senior or reactive", or "" when nobody gets extra time. */
+export const extraTimeText = ({ extraMin, extraFor }: BookingRules): string => (extraMin ? listed(temperamentTags.filter((t) => extraFor.includes(t.id)).map((t) => t.label.toLowerCase()), "or") : "");
+/** "8 weeks" */
+export const weeksText = ({ weeksAhead: n }: BookingRules): string => `${n} week${n === 1 ? "" : "s"}`;
 
 /** "Mon–Fri", or "Mon, Wed–Fri" with a gap. */
 export function daysText(days: number[]): string {
@@ -223,7 +281,7 @@ export function daysText(days: number[]): string {
 export const hoursText = (h: OpeningHours): string => `${daysText(h.days)}, ${formatTime(h.openMin)}–${formatTime(h.closeMin)}`;
 
 /** "weekends", or "Mondays and weekends". `also` adds to the end of the list. */
-export const closedDaysText = (h: OpeningHours, ...also: string[]): string => list([...[1, 2, 3, 4, 5].filter((d) => !h.days.includes(d)).map(dayPlural), "weekends", ...also]);
+export const closedDaysText = (h: OpeningHours, ...also: string[]): string => listed([...[1, 2, 3, 4, 5].filter((d) => !h.days.includes(d)).map(dayPlural), "weekends", ...also]);
 
 // --- Reading what the owner typed. The Worker runs these on every save. ---
 
@@ -331,11 +389,9 @@ export function readSubject(body: Partial<PostSubject>, id: string, s: SalonSett
   const b = { ...old, ...body };
   const name = text(b.name, "a name", 30);
   freeName(name, id, s.postSubjects);
-  const words = typeof b.words === "string" ? b.words.trim() : "";
-  if (!words) throw new BadSetting("Add the words it starts with");
-  if (words.length > 2000) throw new BadSetting("Keep the words under 2,000 characters");
+  const words = wording(b.words, 2000, "the words it starts with");
   const odd = unknownDetail(words);
-  if (odd) throw new BadSetting(`The app can't fill in ${odd}. Pick a detail from the buttons, or use round brackets.`);
+  if (odd) throw cantFill(odd);
   return { id, name, words };
 }
 
@@ -360,6 +416,84 @@ export function readPolicy(b: Partial<SalonPolicy>): SalonPolicy {
   };
 }
 
+function between(v: unknown, what: string, min: number, max: number): number {
+  if (!whole(v) || v < min || v > max) throw new BadSetting(`Enter ${what}, from ${min} to ${max}`);
+  return v;
+}
+
+export function readRules(b: Partial<BookingRules>): BookingRules {
+  return {
+    weeksAhead: between(b.weeksAhead, "how many weeks ahead clients can book", 1, 52),
+    perDog: between(b.perDog, "how many visits a dog can have booked", 1, 10),
+    gapMin: minutes(b.gapMin, "the gap between dogs", 0, 120),
+    extraMin: minutes(b.extraMin, "the extra time", 0, 120),
+    extraFor: temperamentTags.map((t) => t.id).filter((id) => Array.isArray(b.extraFor) && b.extraFor.includes(id)),
+  };
+}
+
+const optional = (v: unknown, what: string, max: number): string => (typeof v === "string" && v.trim() ? text(v, what, max) : "");
+
+export function readContact(b: Partial<Contact>): Contact {
+  const phone = phoneE164(String(b.phone ?? ""));
+  if (!/^\+44[1-9]\d{8,9}$/.test(phone)) throw new BadSetting("That phone number doesn't look right. Check it and try again.");
+  const mobile = String(b.mobile ?? "").trim() && phoneE164(String(b.mobile));
+  if (mobile && !/^\+447\d{9}$/.test(mobile)) throw new BadSetting("That mobile number doesn't look right. It should start 07.");
+  const clientsCanText = !!b.clientsCanText;
+  if (clientsCanText && !mobile) throw new BadSetting("Add the mobile clients can text, or untick it");
+  const [unit, building, street] = [optional(b.unit, "the unit", 40), optional(b.building, "the building", 60), optional(b.street, "the street", 60)];
+  if (!building && !street) throw new BadSetting("Add a building or a street");
+  const postcode = text(b.postcode, "the postcode", 10).toUpperCase().replace(/\s+/g, "").replace(/(...)$/, " $1");
+  if (!/^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/.test(postcode)) throw new BadSetting("That postcode doesn't look right. Check it and try again.");
+  return { phone, mobile, clientsCanText, unit, building, street, town: text(b.town, "the town", 40), postcode };
+}
+
+export const MAX_NOTES = 8;
+
+export function readDropOff(b: Partial<DropOff>): DropOff {
+  const notes = (Array.isArray(b.notes) ? b.notes : []).filter((n) => typeof n === "string" && n.trim()).map((n) => text(n, "each note", 200));
+  if (notes.length > MAX_NOTES) throw new BadSetting(`There's room for ${MAX_NOTES} notes. Put some of them together.`);
+  return { notes, smallPrint: optional(b.smallPrint, "the small print", 200) };
+}
+
+/** Words with line breaks kept, checked for details the app can't fill in. */
+function wording(v: unknown, max: number, what: string): string {
+  const words = typeof v === "string" ? v.trim().replace(/\r\n/g, "\n") : "";
+  if (!words) throw new BadSetting(`Add ${what}`);
+  if (words.length > max) throw new BadSetting(`Keep ${what} under ${max.toLocaleString("en-GB")} characters`);
+  return words;
+}
+const cantFill = (odd: string) => new BadSetting(`The app can't fill in ${odd}. Pick a detail from the buttons, or use round brackets.`);
+
+/** A text or email as she's left it. Only what's different from the standard one is kept, so better standard words still reach her. */
+export function readMessage(b: MessageChange, id: string): MessageChange {
+  const m = messageOf(id);
+  if (!m) throw new BadSetting("That message isn't on the list");
+  const out: MessageChange = {};
+  const words = wording(b.words, m.email ? 2000 : 480, "the words");
+  const subject = m.subject && wording(b.subject, 100, "a subject line").replace(/\s+/g, " ");
+  for (const w of [words, subject ?? ""]) {
+    const odd = unknownIn(w, detailsOf(m));
+    if (odd) throw cantFill(odd);
+  }
+  if (m.needs && !mentions(words, m.needs)) throw new BadSetting(`Keep [${m.needs}] in it, or they won't know ${m.needs === "list of visits" ? "when their visits are" : "when it is"}`);
+  if (words !== m.words) out.words = words;
+  if (subject && subject !== m.subject) out.subject = subject;
+  if (b.off) {
+    if (!m.canStop) throw new BadSetting("Clients need this one, so it can't be stopped. You can change its words.");
+    out.off = true;
+  }
+  if (id === "reminder" && b.days !== undefined) {
+    if (!REMINDER_DAYS.includes(b.days)) throw new BadSetting("Choose when the reminder goes out");
+    if (b.days !== reminderDays({})) out.days = b.days;
+  }
+  return out;
+}
+/** The changes with one message's put in, or taken out if it's back to standard. */
+export function withMessage(changes: MessageChanges, id: MessageId, change: MessageChange): MessageChanges {
+  const { [id]: _old, ...rest } = changes;
+  return Object.keys(change).length ? { ...rest, [id]: change } : rest;
+}
+
 /** The settings that are saved a section at a time. The lists are saved a row at a time, above. */
 export function readSettings(b: Partial<SalonSettings>): Partial<SalonSettings> {
   const out: Partial<SalonSettings> = {};
@@ -367,14 +501,20 @@ export function readSettings(b: Partial<SalonSettings>): Partial<SalonSettings> 
   if (b.pricesConfirmed !== undefined) out.pricesConfirmed = b.pricesConfirmed === true;
   if (b.hours) out.hours = readHours(b.hours);
   if (b.policy) out.policy = readPolicy(b.policy);
+  if (b.rules) out.rules = readRules(b.rules);
+  if (b.contact) out.contact = readContact(b.contact);
+  if (b.dropOff) out.dropOff = readDropOff(b.dropOff);
   if (!Object.keys(out).length) throw new BadSetting("There's nothing to save");
   return out;
 }
 
-export type PublicSettings = Omit<SalonSettings, "postSubjects" | "updatedAt">;
+export interface PublicSettings extends Omit<SalonSettings, "postSubjects" | "messages" | "contact" | "dropOff" | "updatedAt"> {
+  /** What gets sent, so the app never promises a text that's been stopped. */
+  texts: { steps: StepMessage[]; reminderDays: number | null };
+}
 
 /** What anybody can see. A package that's switched off keeps its name, for past visits, but not its price. */
 export function publicSettings(s: SalonSettings): PublicSettings {
-  const { updatedAt: _when, postSubjects: _hers, ...rest } = s;
-  return { ...rest, packages: s.packages.map((p) => (p.off ? { ...p, basePrice: 0, description: "" } : p)), addOns: s.addOns.map((a) => (a.off ? { ...a, price: 0 } : a)) };
+  const { updatedAt: _when, postSubjects: _hers, messages, contact: _private, dropOff: _shown, ...rest } = s;
+  return { ...rest, texts: { steps: stepTexts(messages), reminderDays: reminderDays(messages) }, packages: s.packages.map((p) => (p.off ? { ...p, basePrice: 0, description: "" } : p)), addOns: s.addOns.map((a) => (a.off ? { ...a, price: 0 } : a)) };
 }

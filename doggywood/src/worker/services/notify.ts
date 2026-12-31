@@ -4,7 +4,11 @@
 
 import type { Env } from "../env";
 import type { Repository } from "../repo/types";
-import type { OutboxMessage } from "../../shared/types";
+import { alertsTo } from "../../shared/contact";
+import { messageOf, plainText, write, type MessageId, type MessageValues } from "../../shared/messages";
+import type { SalonSettings } from "../../shared/settings";
+import { contactDetails } from "../../shared/status";
+import type { Client, OutboxMessage } from "../../shared/types";
 
 type Msg = Omit<OutboxMessage, "id" | "status" | "createdAt" | "error">;
 
@@ -28,10 +32,10 @@ async function sendEmail(env: Env, to: string, subject: string, body: string): P
 }
 
 export async function notify(env: Env, repo: Repository, msg: Msg): Promise<OutboxMessage> {
-  const row: OutboxMessage = { ...msg, id: crypto.randomUUID(), status: "queued", createdAt: new Date().toISOString() };
+  const row: OutboxMessage = { ...msg, body: msg.channel === "sms" ? plainText(msg.body) : msg.body, id: crypto.randomUUID(), status: "queued", createdAt: new Date().toISOString() };
   try {
     if (msg.channel === "sms" && env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM) {
-      await sendSms(env, msg.to, msg.body);
+      await sendSms(env, msg.to, row.body);
       row.status = "sent";
     } else if (msg.channel === "email" && env.RESEND_API_KEY && env.EMAIL_FROM) {
       await sendEmail(env, msg.to, msg.subject ?? "Doggywood Pet Grooming", msg.body);
@@ -46,3 +50,22 @@ export async function notify(env: Env, repo: Repository, msg: Msg): Promise<Outb
   await repo.outbox.insert(row);
   return row;
 }
+
+type About = Pick<Msg, "kind" | "bookingId" | "seriesId">;
+
+/**
+ * One of the messages in messages.ts, as the owner has it worded. Nothing goes
+ * out if she's stopped it. `also` is for what the app adds itself. Returns the
+ * words that were sent.
+ */
+export async function tellClient(env: Env, repo: Repository, salon: SalonSettings, client: Client, id: MessageId, values: MessageValues, about: About, also = ""): Promise<string | null> {
+  const m = write(salon.messages, id, { ...contactDetails(salon), "first name": client.firstName, ...values });
+  if (!m) return null;
+  const body = m.words + also;
+  if (!messageOf(id)!.email) await notify(env, repo, { ...about, channel: "sms", to: client.mobile, body });
+  if (m.subject && client.email) await notify(env, repo, { ...about, channel: "email", to: client.email, subject: m.subject, body });
+  return body;
+}
+
+/** Something the salon needs to know, to its own mobile. */
+export const tellSalon = (env: Env, repo: Repository, salon: Pick<SalonSettings, "contact">, body: string, about: About) => notify(env, repo, { ...about, channel: "sms", to: alertsTo(salon.contact), body });

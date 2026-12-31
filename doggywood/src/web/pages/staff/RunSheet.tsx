@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { addDays, formatDate, formatTime } from "../../../shared/calendar";
+import { listed } from "../../../shared/settings";
 import { nextStatus, statusLabels } from "../../../shared/status";
 import { temperamentTags } from "../../../shared/tenant";
 import type { GroomStatus } from "../../../shared/types";
@@ -18,7 +19,9 @@ function badge(s: GroomStatus) {
 }
 
 export function RunSheet() {
-  const { actor, toast } = useSession();
+  const { actor, salon, toast } = useSession();
+  /** The steps that text the dog's owner. The salon chooses them in Settings. */
+  const textsAt: GroomStatus[] = [...salon.texts.steps, "ready_for_collection"];
   const confirm = useConfirm();
   // Groomers see their own dogs first; the owner sees everyone.
   const [groomer, setGroomer] = useState(actor?.role === "staff" ? actor.groomerId ?? "" : "");
@@ -44,7 +47,7 @@ export function RunSheet() {
       await post(`/staff/bookings/${r.id}/${kind}`);
       if (kind === "advance") {
         const next = nextStatus(r.status)!;
-        toast(`${r.dogName}: ${statusLabels[next].label}.${next === "collected" ? "" : " Owner updated by text."}`);
+        toast(`${r.dogName}: ${statusLabels[next].label}.${textsAt.includes(next) ? " Owner updated by text." : ""}`);
       } else if (kind === "undo") toast(`${r.dogName}: step undone. No text sent.`);
       else toast(`${r.dogName} marked as a no-show`);
       await reload();
@@ -141,7 +144,7 @@ export function RunSheet() {
           {!data && !error && <SkeletonRows n={3} h={150} />}
           {data && !rows.length && <Notice muted>No dogs booked{groomer ? " for this groomer" : ""} on this day.</Notice>}
         </div>
-        <p className="sub2">Steps go Check in → Bathing → Drying &amp; styling → Ready for collection → Collected. Each step before Collected texts the owner. Tapped the wrong one? Undo steps back without texting anyone.</p>
+        <p className="sub2">Steps go Check in → Bathing → Drying &amp; styling → Ready for collection → Collected. The dog's owner gets a text at {listed(textsAt.map((x) => statusLabels[x].label))}. Tapped the wrong one? Undo steps back without texting anyone.</p>
       </main>
     </div>
   );

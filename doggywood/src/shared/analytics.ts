@@ -3,7 +3,7 @@
 
 import { addDays, diffDays, groomerWindow, isoWeekday, rangeDates, salonClosedReason, startOfWeek } from "./calendar";
 import { termsOf, type OpeningHours, type SalonSettings } from "./settings";
-import { temperamentTags, tenant } from "./tenant";
+import { temperamentTags } from "./tenant";
 import type { Booking, ClosedDate, Groomer, Leave, Series } from "./types";
 
 export type RangeKey = "week" | "month" | "quarter" | "year";
@@ -164,14 +164,14 @@ export function computeAnalytics(i: AnalyticsInput) {
   };
 
   // Groomer & coat mix
-  const extraBufferDogs = booked.filter((b) => b.intake.temperament.some((t) => tenant.booking.extraBufferFor.includes(t)));
+  const extraBufferDogs = booked.filter((b) => b.intake.temperament.some((t) => i.salon.rules.extraFor.includes(t)));
   const mix = {
     perGroomer,
     bySize: i.salon.sizes.map((s) => ({ id: s.id, name: s.label, count: booked.filter((b) => b.sizeAtBooking === s.id).length })),
     byTemperament: temperamentTags.map((t) => ({ id: t.id, name: t.label, count: booked.filter((b) => b.intake.temperament.includes(t.id)).length })),
     byCoat: (["good", "tangles", "matted"] as const).map((c) => ({ id: c, count: booked.filter((b) => b.intake.coat === c).length })),
     extraBufferDogs: extraBufferDogs.length,
-    extraBufferHours: Math.round((extraBufferDogs.length * tenant.booking.extraBufferMin) / 6) / 10,
+    extraBufferHours: Math.round((extraBufferDogs.length * i.salon.rules.extraMin) / 6) / 10,
     total: booked.length,
   };
 

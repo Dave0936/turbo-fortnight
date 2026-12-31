@@ -36,21 +36,24 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Owner: Services & prices | `/admin/prices` | Packages, extras, dog sizes and matted coats (price, time, on/off, and the skill a groomer needs), the "prices are a guide" switch, deposit and cancellation wording, opening hours. Visits already booked keep the price, time and terms they were booked on |
 | Owner: Analytics | `/admin/analytics` | Week/Month/Quarter/Year. Capacity (series vs one-off), revenue and the 12-month series projection, average ticket by package/size, matting/add-ons, rebooking 4–8 weeks, no-shows, peak heatmap, groomer and coat/temperament mix. CSV export for six tables |
 | Owner: Facebook | `/admin/facebook` | Subjects the owner can add, reword and remove, one photo, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
-| Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, **Download backup** (all data as one JSON file), demo reset |
+| Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides. **Texts and emails**: reword each one, choose when reminders go out, stop the ones that aren't essential, and see how many texts each costs. **Booking rules**, **contact details** and **drop-off notes**. Callback requests, message log, **Download backup** (all data as one JSON file), demo reset |
 
 ## How it's put together
 
 ```
 src/shared/      pure TypeScript used by both the Worker and the browser
-  tenant.ts        brand, address, phone, booking rules  ← edit here
+  tenant.ts        the brand, and the few rules that don't change
   settings.ts      what the owner edits: starting values, checks and wording
-  posts.ts         Facebook subjects: their starting words, and filling in [dog name] and the like
+  messages.ts      the texts and emails clients get: standard words, what each can mention, what a text costs
+  posts.ts         Facebook subjects: their starting words
+  fill.ts          filling in [dog name] and the like, for both
+  contact.ts       the address and phone number, each way they're shown
   bank-holidays.ts Scottish bank holidays, worked out for any year
   calendar.ts      Europe/London dates, closures
   scheduling.ts    durations + buffers, prices, slots, capacity, first-available groomer
   series.ts        yearly series preview, clash detection, nearest free weekday, reassignment
   analytics.ts     every dashboard number + CSV
-  status.ts        groom status flow, SMS wording
+  status.ts        groom status flow
   seo.ts           LocalBusiness/PetStore JSON-LD
 src/worker/      Hono API (edge-safe: fetch only, no Node runtime APIs)
   repo/            Repository interface + memory (mock), Cloudflare D1 and Supabase adapters
@@ -66,9 +69,10 @@ tests/           vitest: domain rules + API role gating/flows (run on the mock a
 ```
 
 Rules are enforced on the server, not just in the UI:
-- **Weekdays only, 09:00–17:00.** Slots must end by 17:00. Bank holidays and closures are blocked, and an "open override" re-opens a day.
+- **Weekdays only, within the opening hours.** Slots must end by closing time. Bank holidays and closures are blocked, and an "open override" re-opens a day.
 - **No double-booking.** Slots are checked against each groomer's bookings, hours and leave. Postgres also has an exclusion constraint.
-- **Yearly series are owner/admin only.** This applies in the API and in RLS. Clients book one visit at a time, at most 8 weeks ahead, with one upcoming booking per dog.
+- **Yearly series are owner/admin only.** This applies in the API and in RLS. Clients book one visit at a time, as far ahead, and with as many upcoming per dog, as the owner's booking rules allow (8 weeks and one to start with).
+- **Messages only say what's true.** The owner words them, but the app adds "the full list is in your email" and "we'll remind you" itself, only when there's an email or a reminder. A reminder has to say the day and time, never goes twice for the same one, and isn't sent to somebody who booked after it was due.
 - **Photo consent gate.** The API returns 403, and a Postgres trigger refuses, any post with photos of a dog whose owner hasn't opted in.
 
 ## Install on a phone
@@ -197,7 +201,7 @@ Access on `workers.dev` covers the whole site, which suits admin-only mode. To o
 ## Connect Supabase (when ready)
 
 1. Create a project at supabase.com (the free plan is fine). Region: London (`eu-west-2`).
-2. In **SQL Editor**, run in order: `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_analytics_views.sql` and `0004_owner_tools.sql` (payments, client notes, takings view).
+2. In **SQL Editor**, run in order: `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_analytics_views.sql`, `0004_owner_tools.sql` (payments, client notes, takings view), and then the rest up to `0009_messages_contact_rules.sql`.
    - Or, with the CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 3. Optional demo data: run `npx vite-node --mode test scripts/generate-seed-sql.ts`, then run `supabase/seed.sql`. Skip this for a clean start.
 4. **Auth → Providers**: enable Email (magic link). Optionally enable Phone (SMS OTP), which needs Twilio in Supabase. Under **Auth → URL configuration**, set the site URL to your `PUBLIC_BASE_URL`.
@@ -233,7 +237,7 @@ Until then the composer runs in **practice mode**: drafts and schedules are save
 
 ## Assumptions for Debbie to confirm
 
-Points 1, 2, 3 and 5 are starting values that Debbie changes herself under **Prices** in the admin, along with the opening hours and the skills in point 6. The rest lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`.
+These are starting values. Debbie changes points 1, 2, 3 and 5 herself under **Prices**, along with the opening hours, the skills in point 6 under **Groomers**, and points 4, 7, 10 and the drop-off notes in 12 under **Settings**. The rest lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`.
 
 1. **Prices and durations** are placeholders, shown as a guide until she unticks "These prices are a guide for now".
    - Full groom £45 / 2h; Bath & blow-dry £30 / 1h15; Puppy intro £20 / 45m; De-shed £38 / 1h30; Nail & paw tidy £10 / 20m; Tidy & bandana £15 / 30m.
@@ -254,7 +258,7 @@ Points 1, 2, 3 and 5 are starting values that Debbie changes herself under **Pri
 7. **Booking limits for clients**: up to 8 weeks ahead, and one upcoming booking per dog.
 8. **Groomers in the demo**: Debbie is set up as the owner and a groomer (Mon–Fri 09:00–17:00, all skills). She is always bookable and can't be deactivated; add leave for her days off. Kerry, Jade and Amy, and their hours and skills, are made up. Replace them in Admin → Groomers.
 9. **Scottish bank holidays** are worked out for any year, with the weekdays they move to. The dates were checked against an independent list up to 2050. One-off ones, such as a coronation, have to be added in Settings, which is also where to open or close other days.
-10. **Phone and SMS**: calls go to 01506 238370. The salon has no SMS-capable mobile set (`phone.smsNumber: null`), so the "Text us" button is hidden and a callback request form shows instead.
+10. **Phone and SMS**: calls go to 01506 238370. No salon mobile is set, so the salon's own alerts go to that landline, which can't show texts, and the "Text us" button is hidden. Adding a mobile under Settings fixes both.
 11. **Facebook page URL** is unknown. Until `FB_PAGE_URL` is set, links fall back to a Facebook search for "Doggywood Pet Grooming Livingston", and `sameAs` is omitted.
-12. **Map position** (`tenant.address.geo`) is approximate for Craigshill Mall. **Drop-off notes** (parking, entrance, toilet break) are drafts.
+12. **Map position** (`tenant.map`) is approximate for Craigshill Mall, and is left out if the postcode changes. **Drop-off notes** (parking, entrance, toilet break) are drafts.
 13. **Push notifications** are a logged placeholder. Status updates go by SMS.

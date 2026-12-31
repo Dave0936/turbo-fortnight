@@ -4,6 +4,7 @@
 import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { addDays, salonNow } from "../../shared/calendar";
+import { addressOf, phoneOf } from "../../shared/contact";
 import { isEmail } from "../../shared/format";
 import { closedMessage, daysFrom, nextAvailableSlot, openNow, planDuration, priceFor, requiredSkills, slotsFor, type DogFactors } from "../../shared/scheduling";
 import { groomLabel, offered, publicSettings, termsOf, type SalonSettings } from "../../shared/settings";
@@ -11,9 +12,9 @@ import { tenant, type PublicTenantConfig } from "../../shared/tenant";
 import type { Booking, Dog, Temperament } from "../../shared/types";
 import { isOwner, isStaff, requireRole, type AppEnv } from "../auth";
 import { clientPortalEnabled, dataMode, demoAuthEnabled, facebookConnected, staffSignIn } from "../env";
-import { clientCancel, clientMove, createBooking, hoursUntil, loadCtx, normaliseMobile } from "../services/bookings";
+import { clientCancel, clientMove, createBooking, hoursUntil, lastBookable, loadCtx, normaliseMobile } from "../services/bookings";
 import { cleanDog } from "../services/records";
-import { notify } from "../services/notify";
+import { tellSalon } from "../services/notify";
 import { loadSalon } from "../services/settings";
 
 export const publicRoutes = new Hono<AppEnv>();
@@ -25,10 +26,10 @@ export function publicConfig(env: AppEnv["Bindings"], salon: SalonSettings): Pub
     name: tenant.name,
     legalName: tenant.legalName,
     companyNumber: tenant.companyNumber,
-    address: tenant.address,
-    phone: tenant.phone,
+    address: addressOf(salon.contact),
+    phone: phoneOf(salon.contact),
     facebook: { pageUrl, messageUrl: slug ? `https://m.me/${slug}` : null, followUrl: pageUrl ?? tenant.facebook.searchFallback },
-    dropOff: tenant.dropOff,
+    dropOff: salon.dropOff,
     salon: publicSettings(salon),
     dataMode: dataMode(env),
     demoAuth: demoAuthEnabled(env),
@@ -44,7 +45,7 @@ publicRoutes.get("/tenant", async (c) => c.json(publicConfig(c.env, await loadSa
 /** What can be booked now, and the prices. */
 publicRoutes.get("/catalogue", async (c) => {
   const s = await loadSalon(c.get("repo"));
-  return c.json({ packages: offered(s.packages), addOns: offered(s.addOns), sizes: offered(s.sizes), pricesConfirmed: s.pricesConfirmed, bufferMin: tenant.booking.bufferMin });
+  return c.json({ packages: offered(s.packages), addOns: offered(s.addOns), sizes: offered(s.sizes), pricesConfirmed: s.pricesConfirmed, bufferMin: s.rules.gapMin });
 });
 
 function factorsFromQuery(q: (k: string) => string | undefined, s: SalonSettings): DogFactors {
@@ -71,15 +72,19 @@ publicRoutes.get("/availability", async (c) => {
   const minutes = Number(q("minutes"));
   if (minutes >= 5 && minutes <= 720) plan.totalMin = minutes;
   const opts = { groomerId: q("groomerId") || null, required: requiredSkills(ctx.salon, packageId, f), now };
-  const dayList = daysFrom(ctx, from, days, plan.totalMin, opts);
+  // Clients can only book so far ahead. The salon can go as far as it likes.
+  const last = isStaff(c) ? null : lastBookable(ctx.salon, now.date);
+  const tooFar = (d: string) => !!last && d > last;
+  const dayList = daysFrom(ctx, from, days, plan.totalMin, opts).map((d) => (tooFar(d.date) ? { ...d, available: false } : d));
   const date = q("date") || dayList.find((d) => d.available)?.date || from;
-  const next = nextAvailableSlot(ctx, plan.totalMin, { ...opts, horizonDays: 60 });
+  const next = nextAvailableSlot(ctx, plan.totalMin, { ...opts, horizonDays: last ? Math.min(60, ctx.salon.rules.weeksAhead * 7 + 1) : 60 });
   return c.json({
     plan,
     price: priceFor(ctx.salon, packageId, f, addOnIds),
     days: dayList,
     date,
-    slots: slotsFor(ctx, date, plan.totalMin, opts).map(({ groomerIds, ...s }) => ({ ...s, groomers: groomerIds.length })),
+    slots: slotsFor(ctx, date, plan.totalMin, opts).map(({ groomerIds, ...s }) => (tooFar(date) ? { ...s, available: false, groomers: 0 } : { ...s, groomers: groomerIds.length })),
+    last,
     groomers: ctx.groomers.filter((g) => g.active).map((g) => ({ id: g.id, name: g.name, initials: g.initials, skills: g.skills, avatarUrl: g.avatarUrl })),
     next,
     openNow: openNow(ctx.closed, ctx.salon.hours),
@@ -120,7 +125,7 @@ publicRoutes.post("/bookings/:id/on-my-way", async (c) => {
   const b = await visibleBooking(c, c.req.param("id"));
   const repo = c.get("repo");
   const [dog, client] = await Promise.all([repo.dogs.get(b.dogId), repo.clients.get(b.clientId)]);
-  await notify(c.env, repo, { channel: "sms", to: tenant.phone.smsNumber ?? tenant.phone.e164, body: `${client?.firstName ?? "Owner"} is on the way to collect ${dog?.name ?? "their dog"} (${b.reference}).`, kind: "on_my_way", bookingId: b.id });
+  await tellSalon(c.env, repo, await loadSalon(repo), `${client?.firstName ?? "Owner"} is on the way to collect ${dog?.name ?? "their dog"} (${b.reference}).`, { kind: "on_my_way", bookingId: b.id });
   return c.json({ ok: true });
 });
 
@@ -130,7 +135,7 @@ publicRoutes.post("/callback", async (c) => {
   const repo = c.get("repo");
   const row = { id: crypto.randomUUID(), name: body.name.slice(0, 80), mobile: body.mobile.slice(0, 20), message: body.message?.slice(0, 500), createdAt: new Date().toISOString(), handled: false };
   await repo.callbacks.insert(row);
-  await notify(c.env, repo, { channel: "sms", to: tenant.phone.smsNumber ?? tenant.phone.e164, body: `Callback request: ${row.name} ${row.mobile}${row.message ? ` · ${row.message}` : ""}`, kind: "callback_request" });
+  await tellSalon(c.env, repo, await loadSalon(repo), `Callback request: ${row.name} ${row.mobile}${row.message ? `, ${row.message}` : ""}`, { kind: "callback_request" });
   return c.json({ ok: true }, 201);
 });
 

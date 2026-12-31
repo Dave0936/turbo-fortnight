@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { dogPhoto } from "../../../shared/breeds";
 import { formatDate, formatTime } from "../../../shared/calendar";
-import { offered, sizeFromWeight, sizeRange, termsNow } from "../../../shared/settings";
+import { extraTimeText, offered, sizeFromWeight, sizeRange, termsNow } from "../../../shared/settings";
 import { temperamentTags } from "../../../shared/tenant";
 import { formatMoney } from "../../../shared/scheduling";
 import type { CoatCondition } from "../../../shared/types";
@@ -189,7 +189,7 @@ export function Intake() {
               </button>
             ))}
           </div>
-          <span className="sub2">Nervous, senior and reactive dogs get an extra 15 minutes so nobody's rushed.</span>
+          {extraTimeText(salon.rules) && <span className="sub2">We allow {salon.rules.extraMin} minutes more for dogs ticked as {extraTimeText(salon.rules)}, so nobody's rushed.</span>}
         </section>
 
         {slotCheck && !slotCheck.ok && (
@@ -233,7 +233,7 @@ export function Intake() {
         {slotCheck?.price && (
           <p className="sub1">
             Estimated total {formatMoney(slotCheck.price.total)}
-            {slotCheck.price.matting ? ` incl. ${formatMoney(slotCheck.price.matting)} de-matting` : ""}. {tenant?.dropOff.disclaimer}
+            {slotCheck.price.matting ? ` incl. ${formatMoney(slotCheck.price.matting)} de-matting` : ""}. {tenant?.dropOff.smallPrint}
           </p>
         )}
         <ErrorText error={error} />

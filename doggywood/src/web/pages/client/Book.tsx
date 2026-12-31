@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { addDays, dayOfMonth, dowShort, formatDate, formatDuration, formatMonthYear, formatTime, isWeekend, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { dogPhoto } from "../../../shared/breeds";
-import { closedDaysText, groomLabel, offered, sizeLabel } from "../../../shared/settings";
+import { closedDaysText, groomLabel, offered, sizeLabel, weeksText } from "../../../shared/settings";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
 import { BackButton, Notice, useLoad } from "../../components/ui";
@@ -84,6 +84,9 @@ export function Book() {
   const pkg = packages.find((p) => p.id === draft.packageId);
   const photo = draft.dog.name ? dogPhoto(draft.dog) ?? "/assets/photos/welcome-cockapoo.jpg" : "/assets/photos/welcome-cockapoo.jpg";
   const closedNotes = useMemo(() => (data?.days ?? []).filter((d: any) => d.closedReason && !d.closedReason.startsWith("Closed ")).map((d: any) => `${dowShort(d.date)} ${dayOfMonth(d.date)} ${d.closedReason.replace(/ \(bank holiday\)/, "")}`), [data]);
+  // The last day clients can book. The salon can go further, so it doesn't get one.
+  const last: string | null = data?.last ?? null;
+  const tooFar = (d: string) => !!last && d > last;
   const ready = draft.date && draft.startMin != null;
   const age = ageLabel(draft.dog.birthDate);
 
@@ -171,7 +174,7 @@ export function Book() {
               <button type="button" className="dw-round dw-round--outline" aria-label="Previous week" disabled={weekStart <= startOfWeek(today)} onClick={() => setWeekStart(addDays(weekStart, -7))}>
                 <Icon name="arrow-back" />
               </button>
-              <button type="button" className="dw-round dw-round--outline" aria-label="Next week" onClick={() => setWeekStart(addDays(weekStart, 7))}>
+              <button type="button" className="dw-round dw-round--outline" aria-label="Next week" disabled={!!last && addDays(weekStart, 7) > last} onClick={() => setWeekStart(addDays(weekStart, 7))}>
                 <Icon name="arrow-forward" />
               </button>
             </span>
@@ -183,8 +186,8 @@ export function Book() {
                 type="button"
                 className="dw-day"
                 aria-pressed={draft.date === d.date}
-                disabled={!!d.closedReason || isWeekend(d.date) || d.date < today}
-                aria-label={`${formatDate(d.date)}${d.closedReason ? `: ${d.closedReason}` : isWeekend(d.date) ? ": closed weekends" : !d.available ? ": fully booked" : ""}`}
+                disabled={!!d.closedReason || isWeekend(d.date) || d.date < today || tooFar(d.date)}
+                aria-label={`${formatDate(d.date)}${d.closedReason ? `: ${d.closedReason}` : isWeekend(d.date) ? ": closed weekends" : tooFar(d.date) ? ": too far ahead to book online" : !d.available ? ": fully booked" : ""}`}
                 onClick={() => setDraft({ date: d.date, startMin: undefined })}
               >
                 <span>{dowShort(d.date)}</span>
@@ -195,6 +198,7 @@ export function Book() {
           <span className="sub2">
             {formatMonthYear(weekStart)} · {closedNotes.length ? `${closedNotes.join(", ")} · ` : ""}closed {closedDaysText(salon.hours)}
           </span>
+          {tooFar(addDays(weekStart, 4)) && <Notice muted>You can book up to {weeksText(salon.rules)} ahead online. Call us for later dates.</Notice>}
           {data?.closedMessage && <Notice>{data.closedMessage}</Notice>}
           <div className="dw-slots" aria-busy={loading}>
             {data && data.date === draft.date &&
@@ -204,7 +208,7 @@ export function Book() {
                 </button>
               ))}
           </div>
-          {data && data.date === draft.date && !data.slots.some((s: any) => s.available) && <Notice muted>No free times this day. {data.next ? `Next free: ${data.next.label}.` : ""}</Notice>}
+          {data && data.date === draft.date && !tooFar(data.date) && !data.slots.some((s: any) => s.available) && <Notice muted>No free times this day. {data.next ? `Next free: ${data.next.label}.` : ""}</Notice>}
         </section>
 
         <section className="section">

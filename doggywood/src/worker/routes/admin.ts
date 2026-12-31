@@ -7,8 +7,10 @@ import { accountLines, accountsCSV, type AccountsFormat } from "../../shared/acc
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
 import { addDays, isoWeekday, salonNow } from "../../shared/calendar";
 import { isEmail } from "../../shared/format";
+import { messageOf, type MessageChange, type MessageId } from "../../shared/messages";
 import { SLOT_SUBJECT } from "../../shared/posts";
-import { readAddOn, readPackage, readSettings, readSize, readSkill, readSubject, type DogSize, type OpeningHours, type SalonSettings } from "../../shared/settings";
+import { readAddOn, readMessage, readPackage, readSettings, readSize, readSkill, readSubject, withMessage, type DogSize, type OpeningHours, type SalonSettings } from "../../shared/settings";
+import { salonDetails } from "../../shared/status";
 import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
 import { cleanDog } from "../services/records";
 import { requireRole, type AppEnv } from "../auth";
@@ -24,7 +26,7 @@ import { bulkEditFuture, cancelRemaining, createSeries, preview, sendSchedule, s
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use("*", requireRole("owner"));
 
-// --- Services, prices, sizes, skills, hours, policy and Facebook subjects ---
+// --- Everything the owner edits about the salon: see shared/settings.ts ---
 // Every visit keeps the time, price and cancellation terms it was booked on,
 // so nothing saved here changes a visit that's already in the calendar.
 
@@ -41,6 +43,16 @@ adminRoutes.patch("/settings", async (c) => {
   const patch = readSettings(await c.req.json<Partial<SalonSettings>>());
   const salon = await saveSalon(repo, patch);
   return c.json({ salon, ...(patch.hours ? { affectedBookings: await outsideHours(repo, patch.hours) } : {}) });
+});
+
+/** One of the texts and emails clients get. */
+adminRoutes.patch("/settings/messages/:id", async (c) => {
+  const id = c.req.param("id");
+  if (!messageOf(id)) throw new HTTPException(404, { message: "That message isn't on the list" });
+  const repo = c.get("repo");
+  const change = readMessage(await c.req.json<MessageChange>(), id);
+  const { messages } = await loadSalon(repo);
+  return c.json({ salon: await saveSalon(repo, { messages: withMessage(messages, id as MessageId, change) }) });
 });
 
 /** The lists she edits a row at a time. Rows are switched off rather than deleted, so past visits keep their names. */
@@ -479,9 +491,9 @@ adminRoutes.get("/accounts.csv", async (c) => {
 // --- Facebook ---
 
 adminRoutes.get("/facebook", async (c) => {
-  const [all, { postSubjects }] = await Promise.all([c.get("repo").posts.list(), loadSalon(c.get("repo"))]);
+  const [all, salon] = await Promise.all([c.get("repo").posts.list(), loadSalon(c.get("repo"))]);
   const posts = all.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return c.json({ connected: facebookConnected(c.env), subjects: postSubjects, bookingLink: `${baseUrl(c.env)}/book`, posts });
+  return c.json({ connected: facebookConnected(c.env), subjects: salon.postSubjects, details: salonDetails(salon, `${baseUrl(c.env)}/book`), posts });
 });
 
 /** Upload a photo for a post. Stored in R2 when bound, else kept inline (preview only, 1.5MB cap). */

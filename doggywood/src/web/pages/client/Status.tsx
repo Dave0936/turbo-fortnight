@@ -25,6 +25,7 @@ export function Status() {
   if (!data) return <div className="phone"><Loading /></div>;
   const b = data.booking;
   const idx = statusFlow.indexOf(b.status);
+  const texts = salon.texts.steps.length;
   const isToday = b.date === salonNow().date;
   return (
     <div className="phone">
@@ -56,7 +57,7 @@ export function Status() {
             );
           })}
         </ol>
-        <p className="sub2">We text you at each step, and always when {data.dog?.name} is ready for collection. This page updates itself.</p>
+        <p className="sub2">{texts === 3 ? "We text you at each step, and always when" : texts ? "We text you along the way, and always when" : "We'll text you when"} {data.dog?.name} is ready for collection. This page updates itself.</p>
       </main>
       <div className="fixed-bottom">
         <div className="dw-sheet">

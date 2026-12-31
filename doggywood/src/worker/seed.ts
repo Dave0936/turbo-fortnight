@@ -148,7 +148,7 @@ export function buildSeed(todayArg?: string): SeedData {
       consultationRequired: coat === "matted",
       movedReason: o.movedReason,
       statusHistory: [{ status: "booked", at }],
-      createdAt: at,
+      createdAt: `${addDays(o.date, -21)}T08:00:00.000Z`,
       updatedAt: at,
     };
     if (o.status !== "booked") b.statusHistory.push({ status: o.status, at });

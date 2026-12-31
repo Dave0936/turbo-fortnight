@@ -12,6 +12,15 @@ export function formatPhone(e164?: string | null): string {
   return `${n.slice(0, 5)} ${n.slice(5)}`;
 }
 
+/** A phone number however it's typed, as +44…. */
+export function phoneE164(typed: string): string {
+  const d = typed.replace(/[^0-9+]/g, "").replace(/^00/, "+");
+  if (d.startsWith("+")) return d.replace(/^\+440/, "+44");
+  if (d.startsWith("44")) return `+${d}`;
+  if (d.startsWith("0")) return `+44${d.slice(1)}`;
+  return `+44${d}`;
+}
+
 /** "45", "£45" or "45.50" -> pence. null if it isn't an amount. */
 export function parsePounds(s: string): number | null {
   const m = s.replace(/[£,\s]/g, "").match(/^(\d+)(?:\.(\d{1,2}))?$/);

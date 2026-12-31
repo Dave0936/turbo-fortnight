@@ -1,6 +1,6 @@
 // The owner's own prices, sizes, hours and policy. Each part saves by itself,
 // and nothing here touches a visit that's already booked.
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatDuration, formatTime } from "../../../shared/calendar";
 import { parsePounds } from "../../../shared/format";
@@ -8,14 +8,13 @@ import { formatMoney, planDuration, priceFor } from "../../../shared/scheduling"
 import { offered, packageCategories, sizeRange, standardWording, type AddOn, type DogSize, type PackageCategory, type SalonSettings, type ServicePackage } from "../../../shared/settings";
 import type { Groomer } from "../../../shared/types";
 import { patch, post } from "../../api";
+import { Amount, Head, Money, pounds, Row, useSave, whole } from "../../components/editing";
 import { ErrorText, Modal, Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 import { AdminLayout } from "./AdminLayout";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-const pounds = (p: number) => (p / 100).toFixed(p % 100 ? 2 : 0);
-/** Whole numbers only. Anything else goes to the server as null, which says what's wrong. */
-const whole = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s) : null);
+const NOBODY = "Nobody can do this yet";
 
 type Editing =
   | { kind: "package"; row?: ServicePackage }
@@ -61,7 +60,7 @@ export function Prices() {
           <section className="dw-card" aria-labelledby="packages">
             <Head id="packages" title="Packages" onAdd={() => setEditing({ kind: "package" })} add="+ New package" />
             {s.packages.map((p) => (
-              <Row key={p.id} name={p.name} off={p.off} price={formatMoney(p.basePrice)} onEdit={() => setEditing({ kind: "package", row: p })} warn={!p.off && nobody(p.requiresSkills)}>
+              <Row key={p.id} name={p.name} off={p.off && "Not offered"} value={formatMoney(p.basePrice)} onEdit={() => setEditing({ kind: "package", row: p })} warn={!p.off && nobody(p.requiresSkills) && NOBODY}>
                 {formatDuration(p.durationMin)}{p.sizeScales ? " · more for bigger dogs" : ""}{p.requiresSkills?.length ? ` · needs ${skillNames(p.requiresSkills)}` : ""}
               </Row>
             ))}
@@ -70,7 +69,7 @@ export function Prices() {
             <Head id="addons" title="Extras" onAdd={() => setEditing({ kind: "addOn" })} add="+ New extra" />
             <p className="sub2">Clients can add these to any package when they book.</p>
             {s.addOns.map((a) => (
-              <Row key={a.id} name={a.name} off={a.off} price={formatMoney(a.price)} onEdit={() => setEditing({ kind: "addOn", row: a })}>
+              <Row key={a.id} name={a.name} off={a.off && "Not offered"} value={formatMoney(a.price)} onEdit={() => setEditing({ kind: "addOn", row: a })}>
                 {a.durationMin ? `adds ${formatDuration(a.durationMin)}` : "no extra time"}
               </Row>
             ))}
@@ -85,11 +84,11 @@ export function Prices() {
               <p className="sub2">For example: {example.name} for {biggest.label.toLowerCase()} dogs is {formatMoney(priceFor(s, example.id, big).total)} and takes {formatDuration(planDuration(s, example.id, big).groomMin)}.</p>
             )}
             {s.sizes.map((z) => (
-              <Row key={z.id} name={z.label} off={z.off} price={z.extraPrice ? `+${formatMoney(z.extraPrice)}` : "No extra"} onEdit={() => setEditing({ kind: "size", row: z })} warn={!z.off && !!z.needsSkill && nobody([z.needsSkill])}>
+              <Row key={z.id} name={z.label} off={z.off && "Not offered"} value={z.extraPrice ? `+${formatMoney(z.extraPrice)}` : "No extra"} onEdit={() => setEditing({ kind: "size", row: z })} warn={!z.off && !!z.needsSkill && nobody([z.needsSkill]) && NOBODY}>
                 {z.off ? `from ${z.fromKg}kg` : sizeRange(s, z)}{z.extraMin ? ` · adds ${formatDuration(z.extraMin)}` : ""}{z.needsSkill && skillNames([z.needsSkill]) ? ` · needs ${skillNames([z.needsSkill])}` : ""}
               </Row>
             ))}
-            <Row name="Matted coat" price={`+${formatMoney(s.matting.price)}`} onEdit={() => setEditing({ kind: "matting" })}>
+            <Row name="Matted coat" value={`+${formatMoney(s.matting.price)}`} onEdit={() => setEditing({ kind: "matting" })}>
               any size{s.matting.minutes ? ` · adds ${formatDuration(s.matting.minutes)}` : ""} · confirmed at drop-off
             </Row>
           </section>
@@ -106,59 +105,6 @@ export function Prices() {
   );
 }
 
-function Head({ id, title, add, onAdd }: { id: string; title: string; add: string; onAdd: () => void }) {
-  return (
-    <div className="row row--between wrap">
-      <h2 id={id} className="h6">{title}</h2>
-      <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={onAdd}>{add}</button>
-    </div>
-  );
-}
-
-function Row({ name, price, off, warn, onEdit, children }: { name: string; price: string; off?: boolean; warn?: boolean; onEdit: () => void; children: ReactNode }) {
-  return (
-    <div className={`dw-post dw-post--line${off ? " dw-post--off" : ""}`}>
-      <span className="dw-post__text">{name}<span>{children}</span>{warn && <b className="dw-tag dw-tag--mini dw-tag--error" style={{ alignSelf: "flex-start", marginTop: 4 }}>Nobody can do this yet</b>}</span>
-      <span className="dw-post__actions">
-        {off ? <span className="dw-tag dw-tag--mini dw-tag--outline">Not offered</span> : <b className="tnum">{price}</b>}
-        <button className="dw-btn dw-btn--outline dw-btn--sm" aria-label={`Edit ${name}`} onClick={onEdit}>Edit</button>
-      </span>
-    </div>
-  );
-}
-
-function Money({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <label className="dw-field">{label}
-      <span className="dw-input-group"><span className="dw-prefix">£</span><input className="dw-input" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} /></span>
-    </label>
-  );
-}
-function Amount({ label, unit, value, onChange }: { label: string; unit: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <label className="dw-field">{label}
-      <span className="input-suffix"><input className="dw-input" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} /><span aria-hidden="true">{unit}</span></span>
-    </label>
-  );
-}
-
-/** Saving with one error message underneath, shared by every form on the page. */
-function useSave(onSaved: () => void) {
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const save = async (send: () => Promise<unknown>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await send();
-      onSaved();
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  };
-  return { error, busy, save };
-}
 const send = (list: string, id: string | undefined, body: unknown) => (id ? patch(`/admin/settings/${list}/${id}`, body) : post(`/admin/settings/${list}`, body));
 
 const NobodyNotice = () => <Notice>Nobody on the team has that skill yet, so clients couldn't book this. Tick it for somebody under <Link to="/admin/groomers">Groomers</Link>.</Notice>;
