@@ -3,7 +3,6 @@
 
 import { addDays, formatDate, formatTime, isoWeekday, isWeekend, salonClosedReason } from "./calendar";
 import { firstAvailableGroomer, groomerFree, hasSkills, type Ctx } from "./scheduling";
-import { tenant } from "./tenant";
 import type { Booking, Groomer, SkillTag } from "./types";
 
 export interface SeriesInput {
@@ -49,10 +48,10 @@ export function targetDates(startDate: string, endDate: string, weekday: number,
 
 function classify(ctx: Ctx, g: Groomer | undefined, date: string, startMin: number, totalMin: number): { kind: ConflictKind; reason: string } | null {
   if (isWeekend(date)) return { kind: "weekend", reason: "Weekend" };
-  const closed = salonClosedReason(date, ctx.closed);
+  const closed = salonClosedReason(date, ctx.closed, ctx.salon.hours);
   if (closed) {
     const extra = ctx.closed.find((c) => c.date === date);
-    return { kind: extra?.kind === "salon_closed" ? "salon_closed" : "bank_holiday", reason: closed };
+    return { kind: extra?.kind === "salon_closed" || !ctx.salon.hours.days.includes(isoWeekday(date)) ? "salon_closed" : "bank_holiday", reason: closed };
   }
   if (!g) return { kind: "groomer_off_day", reason: "Groomer not found" };
   const free = groomerFree(ctx, g, date, startMin, totalMin);
@@ -78,7 +77,7 @@ export function nearestFree(
   maxDays = 14,
 ): { date: string; startMin: number } | null {
   const times = [startMin, startMin + 30, startMin - 30, startMin + 60, startMin - 60, startMin + 90, startMin - 90, startMin + 120, startMin - 120].filter(
-    (t) => t >= tenant.hours.openMin && t + totalMin <= tenant.hours.closeMin,
+    (t) => t >= ctx.salon.hours.openMin && t + totalMin <= ctx.salon.hours.closeMin,
   );
   for (let i = 0; i <= maxDays; i++) {
     for (const off of i === 0 ? [0] : [i, -i]) {

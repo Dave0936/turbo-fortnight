@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { AnimatePresence, NavPill, motion, spring } from "../motion";
+import { closedDaysText, hoursText } from "../../shared/settings";
 import { api, post } from "../api";
 import { useSession } from "../session";
 import { Icon } from "./Icon";
@@ -202,7 +203,7 @@ export function DropOffCard() {
 }
 
 export function SiteFooter() {
-  const { tenant } = useSession();
+  const { tenant, salon } = useSession();
   if (!tenant) return null;
   return (
     <footer className="site-footer">
@@ -210,7 +211,7 @@ export function SiteFooter() {
         {tenant.legalName} · Company no. {tenant.companyNumber}
       </span>
       <span>{tenant.address.oneLine}</span>
-      <span>{tenant.hours.display} · {tenant.hours.closedDisplay}</span>
+      <span>{hoursText(salon.hours)} · Closed {closedDaysText(salon.hours, "Scottish bank holidays")}</span>
       <a className="tap" href={`tel:${tenant.phone.e164}`}>Call {tenant.phone.display}</a>
       <FacebookLinks variant="inline" />
     </footer>

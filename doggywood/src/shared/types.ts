@@ -3,9 +3,12 @@
 // times are minutes after local midnight (09:00 = 540). This keeps slot
 // maths free of time-zone bugs; the Supabase adapter maps to date + time columns.
 
+import type { BookingTerms } from "./settings";
+
 export type Role = "client" | "staff" | "owner" | "admin";
 
-export type SizeTier = "small" | "medium" | "large" | "giant";
+/** The id of one of the salon's dog sizes (SalonSettings.sizes). */
+export type SizeTier = string;
 export type CoatCondition = "good" | "tangles" | "matted";
 export type Temperament =
   | "nervous"
@@ -27,12 +30,8 @@ export type GroomStatus =
 
 export type BookingSource = "client" | "owner" | "series";
 
-export type SkillTag =
-  | "nervous_dogs"
-  | "puppies"
-  | "large_breeds"
-  | "reactive_dogs"
-  | "hand_scissoring";
+/** The id of one of the salon's groomer skills (SalonSettings.skills). */
+export type SkillTag = string;
 
 export interface Client {
   id: string;
@@ -147,6 +146,8 @@ export interface Booking {
   sizeAtBooking: SizeTier;
   /** Pricing snapshot in pence. */
   price: { base: number; sizeUplift: number; addOns: number; matting: number; total: number; deposit: number };
+  /** The cancellation policy as it stood when this was booked. */
+  terms?: BookingTerms;
   depositPaid: boolean;
   /** Recorded by the owner: how the deposit and the final bill were paid. */
   payment?: Payment;
@@ -198,8 +199,8 @@ export interface SocialPost {
   template: PostTemplate;
   caption: string;
   dogId?: string;
-  beforeUrl?: string;
-  afterUrl?: string;
+  /** One photo, usually the dog after the groom. */
+  photoUrl?: string;
   status: PostStatus;
   scheduledFor?: string; // ISO instant
   publishedAt?: string;

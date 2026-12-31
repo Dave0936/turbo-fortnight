@@ -29,10 +29,9 @@ async function loadImage(env: Env, url: string, origin: string): Promise<Blob> {
 /** Publishes now. Returns the Graph post id. */
 export async function publishToPage(env: Env, post: SocialPost, origin: string): Promise<string> {
   if (!facebookConnected(env)) throw new Error("Practice mode: set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN to post to Facebook");
-  const photo = post.afterUrl ?? post.beforeUrl;
+  const photo = post.photoUrl;
   let res: Response;
   if (photo) {
-    // One photo post (the "after"); before/after pairs are best as a single collage image.
     const form = new FormData();
     form.append("source", await loadImage(env, photo, origin), "groom.jpg");
     form.append("caption", post.caption);

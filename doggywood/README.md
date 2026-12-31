@@ -23,7 +23,7 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Area | Route | What it does |
 |---|---|---|
 | Welcome / Home | `/`, `/home` | Brand welcome; services; next free weekday slot; "Closed weekends" card with Facebook fallback |
-| Book | `/book` → `/book/dog` → `/confirmed/:id` | Package, week picker (weekdays only), time slots, groomer or "Any". Then intake: owner, dog, weight → size tier, coat (matting → surcharge + consultation), temperament, vaccination/vet notes, photo consent, policy. Confirmation with ICS, drop-off card and Facebook links |
+| Book | `/book` → `/book/dog` → `/confirmed/:id` | Package, extras, week picker (weekdays only), time slots, groomer or "Any". Then intake: owner, dog, weight → size tier, coat (matting → surcharge + consultation), temperament, vaccination/vet notes, photo consent, policy. Confirmation with ICS, drop-off card and Facebook links |
 | Status | `/status/:id` | Live groom progress (Checked in → Bathing → Drying & styling → Ready for collection), collection time, "I'm on my way" |
 | My dogs / Profile | `/dogs`, `/dogs/:id`, `/dogs/new` | Past grooms, standing visits, coat notes, rebooking reminder, photo-consent switch, "Book again". Signed-in clients can add another dog |
 | My bookings | `/bookings` | Coming up and past visits. Change time or cancel up to 48 hours before (late cancellations explain the deposit). Yearly-plan visits show the next one only |
@@ -31,17 +31,19 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Staff run-sheet | `/staff` | Day list sorted by drop-off, opens on the signed-in groomer's dogs, temperament and matting badges, salon notes. A button for the next step (texts the owner), **Undo** (steps back without texting) and **No-show** |
 | Owner: Calendar | `/admin/calendar` | Week of bookings with Today tag, go-to-date and groomer filter. **+ New booking** for phone bookings (existing or new client and dog, live free times, optional confirmation text). Per booking: Complete (final price and how they paid), Move, record deposit, notes, reassign, no-show, cancel. Cancel offers **Draft Facebook post** for the freed slot |
 | Owner: Clients | `/admin/clients`, `/admin/clients/:id` | Search clients by name, mobile or dog. Record: call/text/email, salon-only notes, dogs (add/edit/book), coming up and history |
-| Owner: Groomers | `/admin/groomers` | Add/edit/deactivate, Mon–Fri hours, skills, holiday/sick leave, lanes view. Reassignment banner: "One by one" or "Reassign N now" |
+| Owner: Groomers | `/admin/groomers` | Add/edit/deactivate, Mon–Fri hours, holiday/sick leave, lanes view. **Skills**: add, rename or remove them, and see who has each one and what needs it. Reassignment banner: "One by one" or "Reassign N now" |
 | Owner: Yearly series | `/admin/series` | Reserve a year at 4/6/8/12 weeks. Live preview skips weekends and flags bank holidays, closures, leave and clashes, with auto-shift and manual **Shift**. Detail view: bulk-edit future visits, move/cancel one, cancel the rest, resend the schedule |
+| Owner: Services & prices | `/admin/prices` | Packages, extras, dog sizes and matted coats (price, time, on/off, and the skill a groomer needs), the "prices are a guide" switch, deposit and cancellation wording, opening hours. Visits already booked keep the price, time and terms they were booked on |
 | Owner: Analytics | `/admin/analytics` | Week/Month/Quarter/Year. Capacity (series vs one-off), revenue and the 12-month series projection, average ticket by package/size, matting/add-ons, rebooking 4–8 weeks, no-shows, peak heatmap, groomer and coat/temperament mix. CSV export for six tables |
-| Owner: Facebook | `/admin/facebook` | Templates, before/after photos, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
+| Owner: Facebook | `/admin/facebook` | Templates, one photo, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
 | Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, **Download backup** (all data as one JSON file), demo reset |
 
 ## How it's put together
 
 ```
 src/shared/      pure TypeScript used by both the Worker and the browser
-  tenant.ts        brand, address, phone, hours, packages, prices, booking rules  ← edit here
+  tenant.ts        brand, address, phone, booking rules  ← edit here
+  settings.ts      what the owner edits on the Prices page: starting values, checks and wording
   calendar.ts      Scottish bank holidays, Europe/London dates, closures
   scheduling.ts    durations + buffers, prices, slots, capacity, first-available groomer
   series.ts        yearly series preview, clash detection, nearest free weekday, reassignment
@@ -109,7 +111,7 @@ Set plain values in `wrangler.toml` `[vars]` and secrets with `wrangler secret p
 | `OWNER_EMAILS` | var | Owner sign-in emails, comma-separated. The first is Debbie |
 | `DB` | binding | Cloudflare D1 database for `DATA_MODE = "d1"` |
 | `DOGGYWOOD_KV` | binding | Optional KV, so mock data survives Worker restarts |
-| `MEDIA` | binding | Optional R2 bucket for Facebook before/after photos (otherwise photos up to 1.5MB are kept inline) |
+| `MEDIA` | binding | Optional R2 bucket for Facebook photos (otherwise photos up to 1.5MB are kept inline). Photos are made smaller in the browser first |
 
 ## Use Cloudflare D1 (database on the same account as the app)
 
@@ -127,6 +129,8 @@ D1 is included in the Workers Free plan. Each record is stored as JSON with read
    - **Demo:** also `DEMO_AUTH = "true"`. The empty database fills itself with the sample salon on first use, and **Settings → Reset demo data** starts it again.
    - **Real salon:** leave `DEMO_AUTH` unset and set up staff sign-in (below). Nothing is seeded and reset is refused.
 4. Deploy, then open `/api/health` and check it reports `"mode":"d1"`.
+
+**Updating a database that's already in use:** run step 2 again before each deploy. It only applies what's new, and the version already running carries on working meanwhile. (`0002_settings.sql` adds the owner's settings, one photo per Facebook post and the guard against double-booking.)
 
 The live demo runs this way: `DATA_MODE = "d1"` with `DEMO_AUTH = "true"`, so changes made while testing are kept. The sample bookings are dated from the day the database was filled; use **Reset demo data** to bring them back around today.
 
@@ -225,9 +229,9 @@ Until then the composer runs in **practice mode**: drafts and schedules are save
 
 ## Assumptions for Debbie to confirm
 
-Everything below lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`, and can be changed in one place.
+Points 1, 2, 3 and 5 are starting values that Debbie changes herself under **Prices** in the admin, along with the opening hours and the skills in point 6. The rest lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`.
 
-1. **Prices and durations** (`packages`, `addOns`) are placeholders. `pricesConfirmed: false` shows "prices are a guide" text.
+1. **Prices and durations** are placeholders, shown as a guide until she unticks "These prices are a guide for now".
    - Full groom £45 / 2h; Bath & blow-dry £30 / 1h15; Puppy intro £20 / 45m; De-shed £38 / 1h30; Nail & paw tidy £10 / 20m; Tidy & bandana £15 / 30m.
    - Add-ons: £3–£5.
 2. **Size uplift** for full-groom-style packages:
@@ -236,7 +240,7 @@ Everything below lives in `src/shared/tenant.ts` or `src/shared/calendar.ts`, an
 3. **Matting**: a £10 surcharge plus 15 min, and a consultation flag. The final price is confirmed on inspection.
 4. **Buffers**: 15 min between dogs, plus 15 min extra for nervous, senior or reactive dogs. Slots start every 30 min.
 5. **Deposit and no-show policy**:
-   - £10 deposit and 48h notice; the toggles are in `tenant.policy`.
+   - £10 deposit and 48h notice; both can be changed, and so can the wording. Each booking keeps the terms it was made on.
    - No payment provider is connected yet, so `depositPaid` stays false. Stripe or Square would be next.
 6. **Breed and skill rules**:
    - Large and giant dogs need a groomer with *Large breeds*.

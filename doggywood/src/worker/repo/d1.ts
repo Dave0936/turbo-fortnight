@@ -6,12 +6,13 @@
 // D1 is reachable only through the Worker's binding, so the Worker's own
 // role checks (auth.ts) are the access control, as they are for the mock.
 
+import type { SalonSettings } from "../../shared/settings";
 import type { Booking } from "../../shared/types";
 import { buildSeed } from "../seed";
 import { demoProfiles } from "./memory";
-import type { Profile, Repository, Table } from "./types";
+import { SlotTaken, type Profile, type Repository, type Table } from "./types";
 
-/** Field -> generated column, per table (see d1/migrations/0001_init.sql). */
+/** Field -> generated column, per table (see d1/migrations). */
 const columns: Record<string, Record<string, string>> = {
   profiles: { role: "role", clientId: "client_id", groomerId: "groomer_id" },
   clients: { mobile: "mobile", email: "email" },
@@ -24,6 +25,7 @@ const columns: Record<string, Record<string, string>> = {
   social_posts: { status: "status" },
   outbox: { bookingId: "booking_id", kind: "kind", status: "status" },
   callback_requests: { handled: "handled" },
+  salon_settings: {},
 };
 
 export const D1_TABLES = Object.keys(columns);
@@ -100,7 +102,21 @@ class D1Table<T extends { id: string }> implements Table<T> {
   }
 }
 
+/** The database's own refusal to double-book (bookings_no_overlap_* in d1/migrations/0002_settings.sql). */
+const slotTaken = (e: unknown): never => {
+  throw String((e as Error)?.message).includes("bookings_no_overlap") ? new SlotTaken() : e;
+};
+
 class D1Bookings extends D1Table<Booking> {
+  insert(row: Booking) {
+    return super.insert(row).catch(slotTaken);
+  }
+  insertMany(rows: Booking[]) {
+    return super.insertMany(rows).catch(slotTaken);
+  }
+  update(id: string, patch: Partial<Booking>) {
+    return super.update(id, patch).catch(slotTaken);
+  }
   between(from: string, to: string) {
     return this.select("tenant_id = ? and appt_date between ? and ?", [this.tenantId, from, to]);
   }
@@ -124,6 +140,7 @@ export function d1Repository(db: D1Database, tenantId = "doggywood"): Repository
     outbox: t("outbox"),
     callbacks: t("callback_requests"),
     profiles: t<Profile>("profiles"),
+    settings: t<SalonSettings>("salon_settings"),
     async flush() {},
   };
 }

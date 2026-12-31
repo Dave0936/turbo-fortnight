@@ -5,6 +5,7 @@
 // (OWNER_EMAILS) or to a groomer whose sign-in email matches.
 
 import { tenant } from "../shared/tenant";
+import { loadSalon } from "./services/settings";
 import type { Actor, Groomer } from "../shared/types";
 import type { Repository } from "./repo/types";
 
@@ -84,12 +85,13 @@ export async function actorForEmail(repo: Repository, email: string, ownerEmails
   if (!owner && ownerEmails[0] === email) {
     // A brand-new salon database: Debbie's first sign-in creates her own
     // groomer record (always bookable), which she can then edit.
+    const { hours } = await loadSalon(repo);
     owner = await repo.groomers.insert({
       id: "gr_owner",
       name: tenant.ownerName,
       initials: tenant.ownerName.slice(0, 2).toUpperCase(),
       role: "Owner & groomer",
-      working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 },
+      working: { days: hours.days, startMin: hours.openMin, endMin: hours.closeMin },
       skills: [],
       active: true,
       isOwner: true,

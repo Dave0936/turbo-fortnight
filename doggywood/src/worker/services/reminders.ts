@@ -1,13 +1,15 @@
 import { addDays, formatDate, formatTime, salonInstant, salonNow } from "../../shared/calendar";
-import { getPackage, tenant } from "../../shared/tenant";
+import { packageOf } from "../../shared/settings";
+import { tenant } from "../../shared/tenant";
 import type { Env } from "../env";
 import type { Repository } from "../repo/types";
 import { notify } from "./notify";
+import { loadSalon } from "./settings";
 
 /**
  * At most this many reminders per run (the cron runs every 15 minutes; the
  * rest go out on the next run). Keeps a run well inside D1's free-plan cap
- * of 50 queries per invocation: four lookups up front, then one write each.
+ * of 50 queries per invocation: six lookups up front, then one write each.
  */
 export const REMINDERS_PER_RUN = 30;
 
@@ -23,7 +25,7 @@ export async function sendDueReminders(env: Env, repo: Repository, at = new Date
   });
   if (!due.length) return 0;
   const reminded = new Set((await repo.outbox.list({ kind: "reminder_48h" })).map((m) => m.bookingId));
-  const [clients, dogs] = await Promise.all([repo.clients.list(), repo.dogs.list()]);
+  const [salon, clients, dogs] = await Promise.all([loadSalon(repo), repo.clients.list(), repo.dogs.list()]);
   const clientById = new Map(clients.map((c) => [c.id, c]));
   const dogById = new Map(dogs.map((d) => [d.id, d]));
   let sent = 0;
@@ -38,7 +40,7 @@ export async function sendDueReminders(env: Env, repo: Repository, at = new Date
       to: client.mobile,
       kind: "reminder_48h",
       bookingId: b.id,
-      body: `Reminder: ${dog.name}'s ${getPackage(b.packageId).name.toLowerCase()} is ${formatDate(b.date)} at ${formatTime(b.startMin)}, Doggywood, Unit 4a Craigshill Mall. Need to move it? Call ${tenant.phone.display}.`,
+      body: `Reminder: ${dog.name}'s ${packageOf(salon, b.packageId).name.toLowerCase()} is ${formatDate(b.date)} at ${formatTime(b.startMin)}, Doggywood, Unit 4a Craigshill Mall. Need to move it? Call ${tenant.phone.display}.`,
     });
     sent++;
   }

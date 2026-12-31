@@ -1,7 +1,11 @@
+import { formatTime } from "./time";
+import type { OpeningHours } from "./settings";
 import { tenant } from "./tenant";
 
+const DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
 /** LocalBusiness JSON-LD (PetStore + grooming service) for the salon. */
-export function localBusinessJsonLd(opts: { url: string; facebookUrl?: string | null }) {
+export function localBusinessJsonLd(opts: { url: string; hours: OpeningHours; facebookUrl?: string | null }) {
   const t = tenant;
   return {
     "@context": "https://schema.org",
@@ -9,7 +13,7 @@ export function localBusinessJsonLd(opts: { url: string; facebookUrl?: string | 
     "@id": `${opts.url}/#business`,
     name: t.name,
     legalName: t.legalName,
-    description: "Dog grooming salon at Craigshill Mall, Livingston: full grooms, bath & blow-dry, puppy intros, de-sheds and nail tidies. Monday to Friday, 09:00–17:00.",
+    description: "Dog grooming salon at Craigshill Mall, Livingston: full grooms, bath & blow-dry, puppy intros, de-sheds and nail tidies.",
     url: opts.url,
     telephone: t.phone.e164,
     image: `${opts.url}/assets/photos/welcome-cockapoo.jpg`,
@@ -25,7 +29,7 @@ export function localBusinessJsonLd(opts: { url: string; facebookUrl?: string | 
     },
     geo: { "@type": "GeoCoordinates", latitude: t.address.geo.lat, longitude: t.address.geo.lng },
     openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:00" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: opts.hours.days.map((d) => DAY[d - 1]), opens: formatTime(opts.hours.openMin), closes: formatTime(opts.hours.closeMin) },
     ],
     makesOffer: [
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Dog grooming", serviceType: "Pet grooming" } },

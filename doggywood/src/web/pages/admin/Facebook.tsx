@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatDate, formatTime } from "../../../shared/calendar";
-import { postTemplates } from "../../../shared/status";
+import { hoursVars, postTemplates } from "../../../shared/status";
 import type { PostTemplate, SocialPost } from "../../../shared/types";
 import { api, del, post } from "../../api";
 import { Icon } from "../../components/Icon";
@@ -14,17 +14,31 @@ type Photo = { url: string; previewUrl: string } | null;
 /** Draft handed over from a cancelled booking (Calendar → "Draft Facebook post"). */
 export const FB_DRAFT_KEY = "dw_fb_draft";
 
+/** Phones take photos far bigger than a post needs, so each one is made smaller before it's sent. */
+async function smaller(file: File): Promise<File> {
+  const img = await createImageBitmap(file).catch(() => null);
+  if (!img) throw new Error("That photo won't open here. Try a JPEG or PNG.");
+  const by = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * by), height: Math.round(img.height * by) });
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+  return new File([blob!], "photo.jpg", { type: "image/jpeg" });
+}
+const preview = (url: string) => (url.startsWith("r2:") ? `/api/media/${url.slice(3)}` : url);
+
 const statusTag: Record<SocialPost["status"], string> = { draft: "dw-tag--outline", scheduled: "dw-tag--pale", published: "dw-tag--ink", failed: "dw-tag--error" };
 
 export function Facebook() {
-  const { tenant, toast } = useSession();
+  const { tenant, salon, toast } = useSession();
   const { data, reload } = useLoad<FbData>("/admin/facebook");
   const dogs = useLoad<{ dogs: any[] }>("/admin/dogs");
   const [template, setTemplate] = useState<PostTemplate>("makeover");
   const [caption, setCaption] = useState("");
   const [dogId, setDogId] = useState("");
-  const [before, setBefore] = useState<Photo>(null);
-  const [after, setAfter] = useState<Photo>(null);
+  const [photo, setPhoto] = useState<Photo>(null);
   const [when, setWhen] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +55,7 @@ export function Facebook() {
   }, []);
 
   const dog = dogs.data?.dogs.find((d) => d.id === dogId);
-  const vars = () => ({ dog: dog?.name ?? "", service: "full groom", link: data?.bookingLink ?? "" });
+  const vars = () => ({ dog: dog?.name ?? "", service: "full groom", link: data?.bookingLink ?? "", ...hoursVars(salon.hours) });
   const applyTemplate = (t: PostTemplate) => {
     setTemplate(t);
     const tpl = postTemplates.find((x) => x.id === t);
@@ -52,29 +66,29 @@ export function Facebook() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-  const hasPhoto = !!(before || after);
-  const consentBlocked = hasPhoto && (!dog || !dog.socialPhotoConsent);
+  const consentBlocked = !!photo && (!dog || !dog.socialPhotoConsent);
 
-  const upload = async (file: File, set: (p: Photo) => void) => {
+  const upload = async (file: File) => {
     setError(null);
-    const fd = new FormData();
-    fd.append("file", file);
     try {
-      set(await api<{ url: string; previewUrl: string }>("/admin/facebook/photos", { method: "POST", body: fd }));
+      const fd = new FormData();
+      fd.append("file", await smaller(file));
+      setPhoto(await api<{ url: string; previewUrl: string }>("/admin/facebook/photos", { method: "POST", body: fd }));
     } catch (e) {
       setError((e as Error).message);
     }
   };
 
-  const reset = () => { setBefore(null); setAfter(null); setWhen(""); setEditingId(null); applyTemplate(template); };
+  const reset = () => { setPhoto(null); setWhen(""); setEditingId(null); applyTemplate(template); };
 
   const submit = async (action: "draft" | "now" | "schedule") => {
     setBusy(true);
     setError(null);
     try {
-      const payload = { template, caption, dogId: dogId || undefined, beforeUrl: before?.url, afterUrl: after?.url, scheduledFor: action === "schedule" && when ? new Date(when).toISOString() : undefined };
-      if (editingId) await del(`/admin/facebook/posts/${editingId}`);
+      const payload = { template, caption, dogId: dogId || undefined, photoUrl: photo?.url, scheduledFor: action === "schedule" && when ? new Date(when).toISOString() : undefined };
       const res = await post<any>("/admin/facebook/posts", { ...payload, action });
+      // Only once the new one is saved, so a refused change can't lose the post.
+      if (editingId) await del(`/admin/facebook/posts/${editingId}`);
       toast(res.message ?? (action === "schedule" ? "Scheduled" : action === "now" ? (res.post.status === "published" ? "Posted to Facebook" : `Couldn't post: ${res.post.error}`) : "Draft saved"));
       reset();
       reload();
@@ -100,10 +114,7 @@ export function Facebook() {
           <div className="row wrap" style={{ gap: 8 }}>
             {postTemplates.map((t) => <button key={t.id} className="dw-chip" aria-pressed={template === t.id} onClick={() => applyTemplate(t.id)}>{t.label}</button>)}
           </div>
-          <div className="grid-2">
-            <PhotoSquare label="Before" photo={before} onFile={(f) => upload(f, setBefore)} onClear={() => setBefore(null)} />
-            <PhotoSquare label="After" photo={after} onFile={(f) => upload(f, setAfter)} onClear={() => setAfter(null)} />
-          </div>
+          <PhotoSquare photo={photo} onFile={upload} onClear={() => setPhoto(null)} />
           <label className="dw-field">Which dog is this?
             <select className="dw-input select" value={dogId} onChange={(e) => setDogId(e.target.value)}>
               <option value="">No dog / no photo</option>
@@ -113,10 +124,10 @@ export function Facebook() {
           {dog && (
             <div className={`dw-notice${dog.socialPhotoConsent ? " dw-notice--muted" : ""}`}>
               <Icon name={dog.socialPhotoConsent ? "check" : "info"} />
-              <span>{dog.socialPhotoConsent ? `${dog.client?.firstName} has agreed to ${dog.name} appearing on Facebook.` : `${dog.client?.firstName} hasn't agreed to photos of ${dog.name} on Facebook. Remove the photos or ask them first.`}</span>
+              <span>{dog.socialPhotoConsent ? `${dog.client?.firstName} has agreed to ${dog.name} appearing on Facebook.` : `${dog.client?.firstName} hasn't agreed to photos of ${dog.name} on Facebook. Remove the photo or ask them first.`}</span>
             </div>
           )}
-          {hasPhoto && !dog && <Notice>Pick the dog in the photos so we can check the owner's consent.</Notice>}
+          {photo && !dog && <Notice>Pick the dog in the photo so we can check the owner's consent.</Notice>}
           <label className="dw-field">Caption
             <textarea className="dw-input dw-textarea" rows={6} value={caption} onChange={(e) => setCaption(e.target.value)} />
           </label>
@@ -140,12 +151,7 @@ export function Facebook() {
               <span className="stack-sm" style={{ gap: 0 }}>{tenant?.name ?? "Doggywood Pet Grooming"}<span className="sub3">{when ? `Scheduled · ${new Date(when).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Just now"} · 🌍</span></span>
             </div>
             <div className="fb-preview__body">{caption || "Your caption appears here."}</div>
-            {hasPhoto && (
-              <div className="fb-preview__photos">
-                {before && <img src={before.previewUrl} alt="Before" />}
-                {after && <img src={after.previewUrl} alt="After" />}
-              </div>
-            )}
+            {photo && <img className="fb-preview__photo" src={photo.previewUrl} alt="" />}
           </article>
 
           {latestSlot && (
@@ -154,7 +160,7 @@ export function Facebook() {
               <p className="sub1" style={{ color: "var(--ground)", whiteSpace: "pre-wrap" }}>{latestSlot.caption}</p>
               <div className="row" style={{ gap: 10 }}>
                 <button className="dw-btn dw-btn--accent dw-btn--sm" onClick={async () => { const r = await post<any>(`/admin/facebook/posts/${latestSlot.id}/publish`); toast(r.post.status === "published" ? "Posted" : r.post.practice ? "Practice mode: kept as a draft" : `Failed: ${r.post.error}`); reload(); }}>Post it</button>
-                <button className="dw-btn dw-btn--light dw-btn--sm" onClick={() => { setTemplate("last_minute_slot"); setCaption(latestSlot.caption); setEditingId(latestSlot.id); }}>Edit</button>
+                <button className="dw-btn dw-btn--light dw-btn--sm" onClick={() => { setTemplate("last_minute_slot"); setCaption(latestSlot.caption); setPhoto(null); setEditingId(latestSlot.id); }}>Edit</button>
               </div>
             </div>
           )}
@@ -175,7 +181,7 @@ export function Facebook() {
                 {p.status === "failed" && <button className="dw-btn dw-btn--sm" onClick={async () => { const r = await post<any>(`/admin/facebook/posts/${p.id}/publish`); toast(r.post.status === "published" ? "Posted" : `Still failing: ${r.post.error}`); reload(); }}>Retry</button>}
                 {(p.status === "draft" || p.status === "scheduled") && (
                   <>
-                    <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => { setTemplate(p.template); setCaption(p.caption); setDogId(p.dogId ?? ""); setBefore(p.beforeUrl ? { url: p.beforeUrl, previewUrl: p.beforeUrl.startsWith("r2:") ? `/api/media/${p.beforeUrl.slice(3)}` : p.beforeUrl } : null); setAfter(p.afterUrl ? { url: p.afterUrl, previewUrl: p.afterUrl.startsWith("r2:") ? `/api/media/${p.afterUrl.slice(3)}` : p.afterUrl } : null); setEditingId(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
+                    <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => { setTemplate(p.template); setCaption(p.caption); setDogId(p.dogId ?? ""); setPhoto(p.photoUrl ? { url: p.photoUrl, previewUrl: preview(p.photoUrl) } : null); setEditingId(p.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
                     <button className="dw-btn dw-btn--outline dw-btn--sm" aria-label="Delete post" onClick={async () => { await del(`/admin/facebook/posts/${p.id}`); reload(); }}>Delete</button>
                   </>
                 )}
@@ -189,17 +195,16 @@ export function Facebook() {
   );
 }
 
-function PhotoSquare({ label, photo, onFile, onClear }: { label: string; photo: Photo; onFile: (f: File) => void; onClear: () => void }) {
+function PhotoSquare({ photo, onFile, onClear }: { photo: Photo; onFile: (f: File) => void; onClear: () => void }) {
   return (
-    <div className="square">
-      {photo && <img src={photo.previewUrl} alt={label} />}
-      <span className={`dw-tag dw-tag--mini ${label === "After" ? "dw-tag--accent" : "dw-tag--ink"}`}>{label}</span>
+    <div className="square square--photo">
+      {photo && <img src={photo.previewUrl} alt="Your photo" />}
       {photo ? (
-        <button className="dw-round dw-round--sm" style={{ position: "absolute", right: 10, top: 10 }} aria-label={`Remove ${label.toLowerCase()} photo`} onClick={onClear}><Icon name="close" /></button>
+        <button className="dw-round dw-round--sm" style={{ position: "absolute", right: 10, top: 10 }} aria-label="Remove photo" onClick={onClear}><Icon name="close" /></button>
       ) : (
         <label className="stack-sm" style={{ alignItems: "center" }}>
           <span className="dw-round"><Icon name="plus" /></span>
-          <span className="sub2">Add {label.toLowerCase()} photo</span>
+          <span className="sub2">Add photo</span>
           <input className="sr-only" type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
         </label>
       )}

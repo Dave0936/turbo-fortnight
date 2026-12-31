@@ -2,15 +2,17 @@
 // bound (DOGGYWOOD_KV) the whole store is snapshotted to one key so a
 // Cloudflare preview keeps its data between isolates.
 
+import { blocking, overlaps } from "../../shared/scheduling";
+import type { SalonSettings } from "../../shared/settings";
 import type { Booking } from "../../shared/types";
 import { buildSeed, type SeedData } from "../seed";
-import type { Profile, Repository, Table } from "./types";
+import { SlotTaken, type Profile, type Repository, type Table } from "./types";
 
-type Store = SeedData & { profiles: Profile[] };
+type Store = SeedData & { profiles: Profile[]; settings: SalonSettings[] };
 const KEY = "doggywood:store:v1";
 
 class MemTable<T extends { id: string }> implements Table<T> {
-  constructor(private rows: () => T[], private dirty: () => void) {}
+  constructor(protected rows: () => T[], private dirty: () => void) {}
   async list(filter?: Partial<T>) {
     const f = Object.entries(filter ?? {}).filter(([, v]) => v !== undefined);
     return this.rows().filter((r) => f.every(([k, v]) => (r as Record<string, unknown>)[k] === v)).map(clone);
@@ -44,6 +46,29 @@ class MemTable<T extends { id: string }> implements Table<T> {
   }
 }
 
+/** Bookings, with the same refusal to double-book as the real databases. */
+class MemBookings extends MemTable<Booking> {
+  private guard(b: Booking, also: Booking[] = []) {
+    if (blocking(b) && [...this.rows(), ...also].some((x) => x.id !== b.id && blocking(x) && x.groomerId === b.groomerId && x.date === b.date && overlaps(b.startMin, b.endMin, x.startMin, x.endMin))) throw new SlotTaken();
+  }
+  async insert(row: Booking) {
+    this.guard(row);
+    return super.insert(row);
+  }
+  async insertMany(rows: Booking[]) {
+    rows.forEach((r, i) => this.guard(r, rows.slice(0, i)));
+    return super.insertMany(rows);
+  }
+  async update(id: string, patch: Partial<Booking>) {
+    const old = this.rows().find((x) => x.id === id);
+    if (old) {
+      const next = { ...old, ...patch };
+      if (!blocking(old) || (["date", "groomerId", "startMin", "endMin"] as const).some((k) => next[k] !== old[k])) this.guard(next);
+    }
+    return super.update(id, patch);
+  }
+}
+
 function clone<T>(v: T): T {
   return structuredClone(v);
 }
@@ -63,22 +88,22 @@ export async function memoryRepository(kv?: KVNamespace, opts: { fresh?: boolean
   let store: Store;
   if (opts.fresh) {
     const seed = buildSeed(opts.today);
-    store = { ...seed, profiles: demoProfiles(seed) };
+    store = { ...seed, profiles: demoProfiles(seed), settings: [] };
   } else {
     if (!shared && kv) {
       const snap = await kv.get<Store>(KEY, "json");
-      if (snap) shared = snap;
+      if (snap) shared = { ...snap, settings: snap.settings ?? [] };
     }
     if (!shared) {
       const seed = buildSeed(opts.today);
-      shared = { ...seed, profiles: demoProfiles(seed) };
+      shared = { ...seed, profiles: demoProfiles(seed), settings: [] };
     }
     store = shared;
   }
   let dirty = false;
   const mark = () => (dirty = true);
   const t = <K extends keyof Store>(k: K) => new MemTable(() => store[k] as unknown as { id: string }[], mark) as unknown as Table<Store[K][number] & { id: string }>;
-  const bookings = t("bookings") as Table<Booking>;
+  const bookings = new MemBookings(() => store.bookings, mark);
   return {
     mode: "mock",
     clients: t("clients"),
@@ -95,6 +120,7 @@ export async function memoryRepository(kv?: KVNamespace, opts: { fresh?: boolean
     outbox: t("outbox"),
     callbacks: t("callbacks"),
     profiles: t("profiles") as Table<Profile>,
+    settings: t("settings") as Table<SalonSettings>,
     async flush() {
       if (kv && dirty && !opts.fresh) {
         await kv.put(KEY, JSON.stringify(store));

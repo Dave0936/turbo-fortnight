@@ -2,7 +2,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { dogPhoto } from "../../../shared/breeds";
 import { statusLabels } from "../../../shared/status";
-import { getPackage, sizeTiers, temperamentTags, tenant } from "../../../shared/tenant";
+import { groomLabel, sizeLabel } from "../../../shared/settings";
+import { temperamentTags, tenant } from "../../../shared/tenant";
 import { patch } from "../../api";
 import { BackButton, BottomNav, Loading, Notice, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
@@ -17,7 +18,7 @@ function age(birth?: string) {
 
 export function Profile() {
   const { id } = useParams();
-  const { toast, setDraft } = useSession();
+  const { toast, salon, setDraft } = useSession();
   const nav = useNavigate();
   const { data, error, setData } = useLoad<any>(`/dogs/${id}`);
   if (error) return <div className="phone"><main className="screen"><Notice>{error}</Notice><Link to="/account?signin=1">Sign in</Link></main></div>;
@@ -37,7 +38,7 @@ export function Profile() {
         <img className="profile-photo" src={dogPhoto(d) ?? "/assets/photos/after.jpg"} alt={d.name} />
         <div className="stack-sm" style={{ alignItems: "center", textAlign: "center" }}>
           <h1 className="h5">{d.name} · {d.breed}</h1>
-          <span className="sub2">{[age(d.birthDate), d.weightKg ? `${d.weightKg}kg` : null, sizeTiers.find((s) => s.id === d.size)?.label].filter(Boolean).join(" · ")}</span>
+          <span className="sub2">{[age(d.birthDate), d.weightKg ? `${d.weightKg}kg` : null, sizeLabel(salon, d.size)].filter(Boolean).join(" · ")}</span>
           {d.sex && <span className="dw-tag dw-tag--outline">{d.sex === "male" ? "Male" : "Female"}</span>}
         </div>
         {live && (
@@ -85,7 +86,7 @@ export function Profile() {
               <h2 className="h7" style={{ color: "var(--ground)" }}>Yearly plan · every {series.intervalWeeks} weeks</h2>
               <span className="dw-tag dw-tag--accent">{series.remaining} left</span>
             </div>
-            <span style={{ fontSize: 14, fontWeight: 600, color: "var(--grey-subtle)" }}>{getPackage(series.packageId).name} with {series.groomerName}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: "var(--grey-subtle)" }}>{groomLabel(salon, series)} with {series.groomerName}</span>
             <div className="row wrap" style={{ gap: 8 }}>
               {seriesVisits.map((b: any, i: number) => (
                 <span key={b.id} className="dw-tag" style={i === 0 ? { background: "var(--accent)" } : { background: "var(--ink-soft)", color: "var(--ground)" }}>
@@ -113,7 +114,7 @@ export function Profile() {
               {data.past.slice(0, 4).map((b: any) => (
                 <div key={b.id} className="history-card">
                   <img src={dogPhoto(d) ?? "/assets/photos/after.jpg"} alt="" />
-                  <span>{formatDate(b.date)} · {getPackage(b.packageId).shortName}{b.groomerName ? ` · ${b.groomerName}` : ""}</span>
+                  <span>{formatDate(b.date)} · {groomLabel(salon, b)}{b.groomerName ? ` · ${b.groomerName}` : ""}</span>
                 </div>
               ))}
             </div>

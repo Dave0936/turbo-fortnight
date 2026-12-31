@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { addDays, dayOfMonth, dowShort, formatDate, formatDuration, formatMonthYear, formatTime, isWeekend, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { dogPhoto } from "../../../shared/breeds";
-import { getPackage, packages, sizeTiers } from "../../../shared/tenant";
+import { closedDaysText, groomLabel, offered, sizeLabel } from "../../../shared/settings";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
 import { BackButton, Notice, useLoad } from "../../components/ui";
@@ -16,7 +16,9 @@ function ageLabel(birth?: string) {
 }
 
 export function Book() {
-  const { draft, setDraft, actor, tenant } = useSession();
+  const { draft, setDraft, actor, salon } = useSession();
+  const packages = offered(salon.packages);
+  const addOns = offered(salon.addOns);
   const nav = useNavigate();
   const [params] = useSearchParams();
   const today = salonNow().date;
@@ -31,6 +33,17 @@ export function Book() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Drop anything the salon has stopped offering since it was picked.
+  useEffect(() => {
+    if (!packages.length) return;
+    if (!packages.some((p) => p.id === draft.packageId)) setDraft({ packageId: packages[0].id });
+    const still = draft.addOnIds.filter((id) => addOns.some((a) => a.id === id));
+    if (still.length !== draft.addOnIds.length) setDraft({ addOnIds: still });
+    const sizes = offered(salon.sizes);
+    if (!draft.dog.id && !sizes.some((z) => z.id === draft.dog.size)) setDraft((d) => ({ ...d, dog: { ...d.dog, size: (sizes[1] ?? sizes[0]).id } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salon]);
+
   // Signed-in client: default to their first dog.
   useEffect(() => {
     const d = myDogs.data?.dogs[0];
@@ -43,6 +56,7 @@ export function Book() {
     size: draft.dog.size,
     temperament: draft.temperament.join(","),
     coat: draft.coat,
+    addOns: draft.addOnIds.join(","),
     from: weekStart,
     days: "7",
     ...(draft.groomerId ? { groomerId: draft.groomerId } : {}),
@@ -67,9 +81,9 @@ export function Book() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-  const pkg = getPackage(draft.packageId);
+  const pkg = packages.find((p) => p.id === draft.packageId);
   const photo = draft.dog.name ? dogPhoto(draft.dog) ?? "/assets/photos/welcome-cockapoo.jpg" : "/assets/photos/welcome-cockapoo.jpg";
-  const closedNotes = useMemo(() => (data?.days ?? []).filter((d: any) => d.closedReason && d.closedReason !== "Closed weekends").map((d: any) => `${dowShort(d.date)} ${dayOfMonth(d.date)} ${d.closedReason.replace(/ \(bank holiday\)/, "")}`), [data]);
+  const closedNotes = useMemo(() => (data?.days ?? []).filter((d: any) => d.closedReason && !d.closedReason.startsWith("Closed ")).map((d: any) => `${dowShort(d.date)} ${dayOfMonth(d.date)} ${d.closedReason.replace(/ \(bank holiday\)/, "")}`), [data]);
   const ready = draft.date && draft.startMin != null;
   const age = ageLabel(draft.dog.birthDate);
 
@@ -86,7 +100,7 @@ export function Book() {
           <div className="dog-card__strip">
             <span>
               <b>{draft.dog.name || "Your dog"}</b>
-              <small>{draft.dog.breed ? `${draft.dog.breed} · ${sizeTiers.find((s) => s.id === draft.dog.size)?.label}` : "Tell us about them next"}</small>
+              <small>{draft.dog.breed ? `${draft.dog.breed} · ${sizeLabel(salon, draft.dog.size)}` : "Tell us about them next"}</small>
             </span>
             {(myDogs.data?.dogs.length ?? 0) > 1 ? (
               <select
@@ -131,8 +145,24 @@ export function Book() {
               </button>
             ))}
           </div>
-          <p className="sub2">{pkg.description}</p>
+          <p className="sub2">{pkg?.description}</p>
         </section>
+
+        {addOns.length > 0 && (
+          <section className="section">
+            <h2 className="h6">Add an extra</h2>
+            <div className="row wrap" style={{ gap: 8 }} role="group" aria-label="Extras">
+              {addOns.map((a) => {
+                const on = draft.addOnIds.includes(a.id);
+                return (
+                  <button key={a.id} type="button" className="dw-chip" aria-pressed={on} onClick={() => setDraft({ addOnIds: on ? draft.addOnIds.filter((x) => x !== a.id) : [...draft.addOnIds, a.id] })}>
+                    {a.name}{a.price > 0 && ` · ${formatMoney(a.price)}`}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section className="section">
           <div className="section__head">
@@ -163,7 +193,7 @@ export function Book() {
             ))}
           </div>
           <span className="sub2">
-            {formatMonthYear(weekStart)} · {closedNotes.length ? `${closedNotes.join(", ")} · ` : ""}weekends closed
+            {formatMonthYear(weekStart)} · {closedNotes.length ? `${closedNotes.join(", ")} · ` : ""}closed {closedDaysText(salon.hours)}
           </span>
           {data?.closedMessage && <Notice>{data.closedMessage}</Notice>}
           <div className="dw-slots" aria-busy={loading}>
@@ -204,15 +234,15 @@ export function Book() {
         <div className="dw-sheet">
           <span className="dw-sheet__total">
             <small>
-              {pkg.name}
+              {pkg ? groomLabel(salon, draft) : "…"}
               {ready ? ` · ${formatDate(draft.date!)}, ${formatTime(draft.startMin!)}` : " · pick a time"}
             </small>
             <strong>
               Total: {data ? formatMoney(data.price.total) : "…"}
-              {!tenant?.pricesConfirmed && <span className="sub3" style={{ marginLeft: 6 }}>(estimate)</span>}
+              {!salon.pricesConfirmed && <span className="sub3" style={{ marginLeft: 6 }}>(estimate)</span>}
             </strong>
           </span>
-          <button type="button" className="dw-btn dw-btn--accent" disabled={!ready} onClick={() => nav("/book/dog")}>
+          <button type="button" className="dw-btn dw-btn--accent" disabled={!ready || !pkg} onClick={() => nav("/book/dog")}>
             Continue
           </button>
         </div>

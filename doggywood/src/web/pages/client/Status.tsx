@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { statusFlow, statusLabels } from "../../../shared/status";
-import { getPackage } from "../../../shared/tenant";
+import { groomLabel } from "../../../shared/settings";
 import { post } from "../../api";
 import { Icon } from "../../components/Icon";
 import { BackButton, Loading, Notice, useLoad } from "../../components/ui";
@@ -14,7 +14,7 @@ export function Status() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const t = params.get("t") ?? "";
-  const { tenant, toast } = useSession();
+  const { tenant, salon, toast } = useSession();
   const { data, error, reload } = useLoad<any>(`/bookings/${id}?t=${encodeURIComponent(t)}`);
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -34,7 +34,7 @@ export function Status() {
           <span className="dog-card__back"><BackButton to="/home" /></span>
           {isToday && b.status !== "collected" && b.status !== "booked" && <span className="dog-card__live">Live</span>}
           <div className="dog-card__strip strip-center">
-            {data.dog?.name} · with {data.groomer?.name} · {getPackage(b.packageId).name}
+            {data.dog?.name} · with {data.groomer?.name} · {groomLabel(salon, b)}
           </div>
         </section>
         <div className="stack-sm">

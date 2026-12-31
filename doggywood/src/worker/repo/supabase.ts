@@ -8,8 +8,9 @@
 // with the anon key.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SalonSettings } from "../../shared/settings";
 import type { Booking } from "../../shared/types";
-import type { Profile, Repository, Table } from "./types";
+import { SlotTaken, type Profile, type Repository, type Table } from "./types";
 
 const renames: Record<string, Record<string, string>> = {
   bookings: { date: "appt_date" },
@@ -39,6 +40,11 @@ function fromRow<T>(table: string, row: Record<string, unknown>): T {
   return out as T;
 }
 
+/** 23P01 is Postgres refusing two overlapping bookings (bookings_no_overlap). */
+function refused(what: string, error: { code?: string; message: string }): Error {
+  return error.code === "23P01" ? new SlotTaken() : new Error(`${what}: ${error.message}`);
+}
+
 class SbTable<T extends { id: string }> implements Table<T> {
   constructor(protected db: SupabaseClient, protected name: string, protected tenantId: string) {}
   protected q() {
@@ -66,12 +72,12 @@ class SbTable<T extends { id: string }> implements Table<T> {
     const { data, error } = await this.q()
       .insert(rows.map((r) => ({ ...toRow(this.name, r as unknown as Record<string, unknown>), tenant_id: this.tenantId })))
       .select("*");
-    if (error) throw new Error(`${this.name}.insert: ${error.message}`);
+    if (error) throw refused(`${this.name}.insert`, error);
     return this.rows(data);
   }
   async update(id: string, patch: Partial<T>) {
     const { data, error } = await this.q().update(toRow(this.name, patch as Record<string, unknown>)).eq("tenant_id", this.tenantId).eq("id", id).select("*").single();
-    if (error) throw new Error(`${this.name}.update: ${error.message}`);
+    if (error) throw refused(`${this.name}.update`, error);
     return fromRow<T>(this.name, data);
   }
   async remove(id: string) {
@@ -111,6 +117,7 @@ export function supabaseRepository(env: { SUPABASE_URL: string; SUPABASE_SERVICE
     outbox: t("outbox"),
     callbacks: t("callback_requests"),
     profiles: t<Profile>("profiles"),
+    settings: t<SalonSettings>("salon_settings"),
     async flush() {},
   };
 }

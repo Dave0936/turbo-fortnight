@@ -6,8 +6,9 @@ import { salonClosedReason, salonNow } from "../../shared/calendar";
 import { nextWeekday } from "../seed";
 import { requireRole, type AppEnv } from "../auth";
 import { advance, markNoShow, setStatus } from "../services/bookings";
+import { loadSalon } from "../services/settings";
 import { statusFlow } from "../../shared/status";
-import { getPackage } from "../../shared/tenant";
+import { groomLabel, sizeLabel } from "../../shared/settings";
 import type { GroomStatus } from "../../shared/types";
 
 export const staffRoutes = new Hono<AppEnv>();
@@ -15,9 +16,9 @@ staffRoutes.use("*", requireRole("staff"));
 
 staffRoutes.get("/runsheet", async (c) => {
   const repo = c.get("repo");
-  const closed = await repo.closedDates.list();
+  const [salon, closed] = await Promise.all([loadSalon(repo), repo.closedDates.list()]);
   const today = salonNow().date;
-  const date = c.req.query("date") || (salonClosedReason(today, closed) ? nextWeekday(today) : today);
+  const date = c.req.query("date") || (salonClosedReason(today, closed, salon.hours) ? nextWeekday(today, salon.hours) : today);
   const groomerId = c.req.query("groomer") || undefined;
   const [bookings, groomers, dogs] = await Promise.all([repo.bookings.between(date, date), repo.groomers.list(), repo.dogs.list()]);
   const rows = bookings
@@ -33,8 +34,8 @@ staffRoutes.get("/runsheet", async (c) => {
         status: b.status,
         dogName: dog?.name ?? "Dog",
         breed: dog?.breed,
-        size: b.sizeAtBooking,
-        service: getPackage(b.packageId).name,
+        size: sizeLabel(salon, b.sizeAtBooking).toLowerCase(),
+        service: groomLabel(salon, b),
         groomerId: b.groomerId,
         groomerName: groomers.find((g) => g.id === b.groomerId)?.name,
         temperament: b.intake.temperament,
@@ -46,7 +47,7 @@ staffRoutes.get("/runsheet", async (c) => {
         note: b.note,
       };
     });
-  return c.json({ date, closedReason: salonClosedReason(date, closed), groomers: groomers.filter((g) => g.active).map((g) => ({ id: g.id, name: g.name })), rows });
+  return c.json({ date, closedReason: salonClosedReason(date, closed, salon.hours), groomers: groomers.filter((g) => g.active).map((g) => ({ id: g.id, name: g.name })), rows });
 });
 
 staffRoutes.post("/bookings/:id/advance", async (c) => {

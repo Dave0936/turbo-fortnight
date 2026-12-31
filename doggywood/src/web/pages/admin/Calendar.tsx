@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { addDays, formatDate, formatTime, isWeekend, parseTime, rangeDates, salonClosedReason, salonNow, startOfWeek } from "../../../shared/calendar";
+import { addDays, closedLine, formatDate, formatTime, isWeekend, parseTime, rangeDates, salonClosedReason, salonNow, startOfWeek } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
 import { statusLabels } from "../../../shared/status";
-import { getPackage } from "../../../shared/tenant";
+import { groomLabel, termsOf } from "../../../shared/settings";
 import type { Groomer } from "../../../shared/types";
 import { patch, post } from "../../api";
 import { useConfirm } from "../../components/confirm";
@@ -20,14 +20,14 @@ const methodLabel = (m?: string) => paymentMethods.find((x) => x.id === m)?.labe
 export function payLine(b: any): string {
   const p = b.payment ?? {};
   if (b.status === "collected" && p.finalTotal !== undefined) return `Paid ${formatMoney(p.finalTotal)} by ${methodLabel(p.method)}`;
-  if (b.status === "no_show") return p.depositKept ? `Deposit ${formatMoney(b.price.deposit)} kept` : "No deposit to keep";
+  if (b.status === "no_show") return p.depositKept ? `Deposit ${formatMoney(b.price.deposit)} kept` : b.depositPaid ? "Deposit to refund" : "No deposit to keep";
   if (b.status === "cancelled") return p.depositKept ? `Deposit ${formatMoney(b.price.deposit)} kept` : b.depositPaid ? "Deposit to refund" : "";
   if (!b.price.deposit) return "";
   return b.depositPaid ? `Deposit paid${p.depositMethod ? ` (${methodLabel(p.depositMethod)})` : ""}` : `Deposit ${formatMoney(b.price.deposit)} due`;
 }
 
 export function Calendar() {
-  const { toast } = useSession();
+  const { toast, salon } = useSession();
   const confirm = useConfirm();
   const nav = useNavigate();
   const today = salonNow().date;
@@ -48,14 +48,14 @@ export function Calendar() {
   const days = rangeDates(week, addDays(week, 4));
 
   const cancel = async (b: any) => {
-    const ok = await confirm({ title: `Cancel ${b.dogName}?`, body: `${formatDate(b.date)} at ${formatTime(b.startMin)}. The owner gets a text.${b.depositPaid ? " Remember to refund the deposit if it's more than 48 hours away." : ""}`, confirmLabel: "Cancel booking", cancelLabel: "Keep it" });
+    const ok = await confirm({ title: `Cancel ${b.dogName}?`, body: `${formatDate(b.date)} at ${formatTime(b.startMin)}. The owner gets a text.${b.depositPaid ? ` Remember to refund the deposit${termsOf(b).keepDeposit ? ` if it's more than ${termsOf(b).cancellationHours} hours away` : ""}.` : ""}`, confirmLabel: "Cancel booking", cancelLabel: "Keep it" });
     if (!ok) return;
     const res = await post<any>(`/admin/bookings/${b.id}/cancel`);
     setCancelled({ ...res, dogName: b.dogName });
     reload();
   };
   const noShow = async (b: any) => {
-    const ok = await confirm({ title: `Mark ${b.dogName} as a no-show?`, body: b.depositPaid ? "The deposit is kept, as the policy says." : "No deposit was paid for this booking.", confirmLabel: "Mark no-show" });
+    const ok = await confirm({ title: `Mark ${b.dogName} as a no-show?`, body: b.depositPaid ? (termsOf(b).keepDeposit ? "The deposit is kept, as the policy says." : "The policy doesn't keep deposits, so remember to refund it.") : "No deposit was paid for this booking.", confirmLabel: "Mark no-show" });
     if (!ok) return;
     await post(`/admin/bookings/${b.id}/no-show`);
     toast("Marked as a no-show");
@@ -86,7 +86,7 @@ export function Calendar() {
     >
       {!data && <SkeletonRows n={4} h={96} />}
       {data && days.map((d) => {
-        const closed = salonClosedReason(d, data?.closedDates ?? []);
+        const closed = salonClosedReason(d, data?.closedDates ?? [], salon.hours);
         const rows = (data?.bookings ?? []).filter((b: any) => b.date === d && (!groomer || b.groomerId === groomer));
         return (
           <section key={d} className="stack-sm">
@@ -102,7 +102,7 @@ export function Calendar() {
                 <div key={b.id} className={`dw-booking${live ? "" : " dw-booking--cancelled"}`}>
                   <span className="dw-booking__time">{formatTime(b.startMin)}</span>
                   <span className="dw-booking__main">
-                    {b.dogName} · {getPackage(b.packageId).name} · {gName(b.groomerId)}
+                    {b.dogName} · {groomLabel(salon, b)} · {gName(b.groomerId)}
                     <small>{b.clientName} · {formatMoney(b.price.total)}{b.seriesId ? " · Yearly series" : ""}{b.consultationRequired ? " · Matting consult" : ""}</small>
                     {(pl || b.note) && <span className="pay-line">{pl}{pl && b.note ? " · " : ""}{b.note && <>Note: <b>{b.note}</b></>}</span>}
                   </span>
@@ -122,7 +122,7 @@ export function Calendar() {
 
       {more && (
         <Modal title={`${more.dogName} · ${formatDate(more.date)} ${formatTime(more.startMin)}`} onClose={() => setMore(null)}>
-          <p className="sub2">{more.clientName}{more.clientMobile ? ` · ${formatPhone(more.clientMobile)}` : ""} · {getPackage(more.packageId).name} with {gName(more.groomerId)}</p>
+          <p className="sub2">{more.clientName}{more.clientMobile ? ` · ${formatPhone(more.clientMobile)}` : ""} · {groomLabel(salon, more)} with {gName(more.groomerId)}</p>
           <div className="menu-list">
             {more.clientMobile && <a className="dw-btn dw-btn--outline" href={`tel:${more.clientMobile}`}>Call {more.clientName?.split(" ")[0]}</a>}
             <button className="dw-btn dw-btn--outline" onClick={() => { nav(`/admin/clients/${more.clientId}`); }}>Open client record</button>
@@ -227,7 +227,7 @@ function MoveModal({ b, groomers, onClose, onDone }: { b: any; groomers: Groomer
   const [time, setTime] = useState(formatTime(b.startMin));
   const [groomerId, setGroomerId] = useState(b.groomerId);
   const [error, setError] = useState<string | null>(null);
-  const qs = new URLSearchParams({ packageId: b.packageId, size: b.sizeAtBooking ?? "medium", coat: b.intake?.coat ?? "good", temperament: (b.intake?.temperament ?? []).join(","), groomerId, date, from: date, days: "1" });
+  const qs = new URLSearchParams({ packageId: b.packageId, size: b.sizeAtBooking ?? "medium", coat: b.intake?.coat ?? "good", temperament: (b.intake?.temperament ?? []).join(","), groomerId, date, from: date, days: "1", minutes: String(b.endMin - b.startMin) });
   const avail = useLoad<any>(date ? `/availability?${qs}` : null, [date, groomerId]);
   const free: { startMin: number }[] = (avail.data?.slots ?? []).filter((s: any) => s.available);
   const closed = avail.data?.days?.[0]?.closedReason;
@@ -245,7 +245,7 @@ function MoveModal({ b, groomers, onClose, onDone }: { b: any; groomers: Groomer
       <div className="stack-sm">
         <span className="field-label">Free times for {groomers.find((g) => g.id === groomerId)?.name ?? "this groomer"}</span>
         {closed ? (
-          <p className="sub2">Closed: {closed}.</p>
+          <p className="sub2">{closedLine(closed)}</p>
         ) : avail.data && !free.length ? (
           <p className="sub2">No free times that day. You can still type a time above.</p>
         ) : (

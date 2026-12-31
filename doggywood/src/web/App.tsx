@@ -6,6 +6,7 @@ import { ClientDetail, ClientsList } from "./pages/admin/Clients";
 import { Calendar } from "./pages/admin/Calendar";
 import { Facebook } from "./pages/admin/Facebook";
 import { Groomers } from "./pages/admin/Groomers";
+import { Prices } from "./pages/admin/Prices";
 import { SeriesDetail, SeriesList, SeriesNew } from "./pages/admin/Series";
 import { Settings } from "./pages/admin/Settings";
 import { Account } from "./pages/client/Account";
@@ -45,6 +46,7 @@ export function App() {
       <Route path="/admin/series" element={<SeriesList />} />
       <Route path="/admin/series/new" element={<SeriesNew />} />
       <Route path="/admin/series/:id" element={<SeriesDetail />} />
+      <Route path="/admin/prices" element={<Prices />} />
       <Route path="/admin/analytics" element={<Analytics />} />
       <Route path="/admin/facebook" element={<Facebook />} />
       <Route path="/admin/settings" element={<Settings />} />

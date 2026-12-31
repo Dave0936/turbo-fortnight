@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { addDays, formatDate, formatTime, parseTime, salonClosedReason, salonNow } from "../../../shared/calendar";
-import { skillTags } from "../../../shared/tenant";
-import type { Groomer, Leave, LeaveKind, SkillTag } from "../../../shared/types";
+import type { OpeningHours, SalonSettings, Skill } from "../../../shared/settings";
+import { temperamentTags, tenant as fixed } from "../../../shared/tenant";
+import type { Groomer, Leave, LeaveKind } from "../../../shared/types";
 import { api, del, patch, post } from "../../api";
 import { Icon } from "../../components/Icon";
 import { ErrorText, Modal, Notice, useLoad } from "../../components/ui";
@@ -11,20 +13,20 @@ import { AdminLayout } from "./AdminLayout";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
-function nextOpenDay(from: string) {
+function nextOpenDay(from: string, hours: OpeningHours) {
   let d = from;
-  while (salonClosedReason(d)) d = addDays(d, 1);
+  while (salonClosedReason(d, [], hours)) d = addDays(d, 1);
   return d;
 }
 
 export function Groomers() {
-  const { toast, tenant } = useSession();
+  const { toast, tenant, salon } = useSession();
   const staffSignIn = tenant?.staffSignIn;
   const confirm = useConfirm();
   const { data, reload } = useLoad<{ groomers: Groomer[]; leave: Leave[] }>("/admin/groomers");
   const [editing, setEditing] = useState<Partial<Groomer> | null>(null);
   const [leaveFor, setLeaveFor] = useState<Groomer | null>(null);
-  const [day, setDay] = useState(() => nextOpenDay(salonNow().date));
+  const [day, setDay] = useState(() => nextOpenDay(salonNow().date, salon.hours));
   const lanes = useLoad<any>(`/admin/bookings?from=${day}&to=${day}`, [data]);
   const [plans, setPlans] = useState<{ groomer: Groomer; leave: Leave; rows: any[] }[]>([]);
   const [oneByOne, setOneByOne] = useState<{ groomer: Groomer; rows: any[] } | null>(null);
@@ -56,7 +58,7 @@ export function Groomers() {
     <AdminLayout
       title="Your groomers"
       action={
-        <button className="dw-btn" onClick={() => setEditing({ name: "", role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], active: true })}>
+        <button className="dw-btn" onClick={() => setEditing({ name: "", role: "Groomer", working: { days: salon.hours.days, startMin: salon.hours.openMin, endMin: salon.hours.closeMin }, skills: [], active: true })}>
           <Icon name="plus" size={20} /> Add groomer
         </button>
       }
@@ -106,11 +108,11 @@ export function Groomers() {
               {g.bio && <p className="sub2">{g.bio}</p>}
               {staffSignIn === "access" && <p className="sub2">{g.email ? `Signs in with ${g.email}` : "No sign-in email yet"}</p>}
               <p className="sub1">
-                {g.working.days.map((d) => DAYS[d - 1]).join(", ")} · {formatTime(g.working.startMin)}–{formatTime(g.working.endMin)}
+                {g.working.days.filter((d) => salon.hours.days.includes(d)).map((d) => DAYS[d - 1]).join(", ") || "No days"} · {formatTime(Math.max(g.working.startMin, salon.hours.openMin))}–{formatTime(Math.min(g.working.endMin, salon.hours.closeMin))}
               </p>
               <div className="row wrap" style={{ gap: 6 }}>
-                {g.skills.map((s) => (
-                  <span key={s} className="dw-tag" style={{ background: "var(--ground)" }}>{skillTags.find((x) => x.id === s)?.label}</span>
+                {salon.skills.filter((s) => g.skills.includes(s.id)).map((s) => (
+                  <span key={s.id} className="dw-tag" style={{ background: "var(--ground)" }}>{s.label}</span>
                 ))}
               </div>
               {upcoming.length > 0 && (
@@ -149,6 +151,8 @@ export function Groomers() {
         })}
       </div>
 
+      {data && <SkillsCard groomers={data.groomers} />}
+
       <section className="dw-card" aria-labelledby="lanes">
         <div className="row row--between wrap">
           <h2 id="lanes" className="h6">Who's doing what · {formatDate(day)}</h2>
@@ -171,16 +175,18 @@ export function Groomers() {
 }
 
 function Lanes({ day, data }: { day: string; data: any }) {
-  const start = 540, end = 1020, span = end - start;
+  const { hours } = useSession().salon;
+  // Whole hours at both ends, so the times line up with the lanes.
+  const start = Math.floor(hours.openMin / 60) * 60, end = Math.ceil(hours.closeMin / 60) * 60, span = end - start;
   const pct = (m: number) => `${((m - start) / span) * 100}%`;
-  const reason = salonClosedReason(day);
+  const reason = salonClosedReason(day, data?.closedDates ?? [], hours);
   if (reason) return <Notice muted>{reason}</Notice>;
   if (!data) return null;
   return (
     <div className="stack-sm">
       <div className="dw-scroll-x" tabIndex={0} role="region" aria-label="Day by groomer">
       <div className="dw-lanes">
-      <div className="lanes-axis">{[9, 10, 11, 12, 13, 14, 15, 16, 17].map((h) => <span key={h}>{String(h).padStart(2, "0")}:00</span>)}</div>
+      <div className="lanes-axis">{Array.from({ length: span / 60 + 1 }, (_, i) => start + i * 60).map((t) => <span key={t}>{formatTime(t)}</span>)}</div>
       {data.groomers.filter((g: Groomer) => g.active).map((g: Groomer) => {
         const leave = data.leave.find((l: Leave) => l.groomerId === g.id && l.from <= day && l.to >= day);
         const mine = data.bookings.filter((b: any) => b.groomerId === g.id && b.status !== "cancelled");
@@ -209,10 +215,25 @@ function Lanes({ day, data }: { day: string; data: any }) {
 }
 
 function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>; onClose: () => void; onSaved: () => void }) {
-  const [g, setG] = useState<Partial<Groomer>>(groomer);
+  const { salon, refreshSalon } = useSession();
+  const { openMin, closeMin } = salon.hours;
+  const within = (t: number) => Math.min(closeMin, Math.max(openMin, t));
+  const [g, setG] = useState<Partial<Groomer>>({ ...groomer, working: { ...groomer.working!, startMin: within(groomer.working!.startMin), endMin: within(groomer.working!.endMin) } });
+  const [newSkill, setNewSkill] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const w = g.working!;
-  const times = useMemo(() => Array.from({ length: 17 }, (_, i) => 540 + i * 30), []);
+  const times = useMemo(() => Array.from({ length: (closeMin - openMin) / 30 + 1 }, (_, i) => openMin + i * 30), [openMin, closeMin]);
+  const addSkill = async () => {
+    try {
+      setError(null);
+      const r = await post<{ id: string }>("/admin/settings/skills", { label: newSkill });
+      await refreshSalon();
+      setG((x) => ({ ...x, skills: [...(x.skills ?? []), r.id] }));
+      setNewSkill(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   return (
     <Modal title={g.id ? `Edit ${groomer.name}` : "Add groomer"} onClose={onClose}>
       <div className="grid-2">
@@ -231,7 +252,7 @@ function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>
         <span className="label">Working days (Mon–Fri only)</span>
         <div className="row wrap" style={{ gap: 8 }}>
           {DAYS.map((d, i) => (
-            <button key={d} type="button" className="dw-chip" aria-pressed={w.days.includes(i + 1)} onClick={() => setG({ ...g, working: { ...w, days: w.days.includes(i + 1) ? w.days.filter((x) => x !== i + 1) : [...w.days, i + 1].sort() } })}>{d}</button>
+            <button key={d} type="button" className="dw-chip" aria-pressed={w.days.includes(i + 1) && salon.hours.days.includes(i + 1)} disabled={!salon.hours.days.includes(i + 1)} onClick={() => setG({ ...g, working: { ...w, days: w.days.includes(i + 1) ? w.days.filter((x) => x !== i + 1) : [...w.days, i + 1].sort() } })}>{d}</button>
           ))}
         </div>
       </div>
@@ -244,12 +265,19 @@ function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>
         </label>
       </div>
       <div className="stack-sm">
-        <span className="label">Skills &amp; size tiers</span>
+        <span className="label">Skills</span>
         <div className="row wrap" style={{ gap: 8 }}>
-          {skillTags.map((s) => (
-            <button key={s.id} type="button" className="dw-chip" aria-pressed={g.skills?.includes(s.id)} onClick={() => setG({ ...g, skills: g.skills?.includes(s.id) ? g.skills.filter((x) => x !== s.id) : [...(g.skills ?? []), s.id as SkillTag] })}>{s.label}</button>
+          {salon.skills.map((s) => (
+            <button key={s.id} type="button" className="dw-chip" aria-pressed={g.skills?.includes(s.id)} onClick={() => setG({ ...g, skills: g.skills?.includes(s.id) ? g.skills.filter((x) => x !== s.id) : [...(g.skills ?? []), s.id] })}>{s.label}</button>
           ))}
+          {newSkill === null && <button type="button" className="dw-chip dw-chip--add" onClick={() => setNewSkill("")}>+ New skill</button>}
         </div>
+        {newSkill !== null && (
+          <div className="row" style={{ gap: 8 }}>
+            <input className="dw-input" autoFocus aria-label="New skill" placeholder="e.g. Hand-stripping" maxLength={40} value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSkill()} />
+            <button type="button" className="dw-btn dw-btn--outline" disabled={!newSkill.trim()} onClick={addSkill}>Add</button>
+          </div>
+        )}
       </div>
       <ErrorText error={error} />
       <button
@@ -266,6 +294,85 @@ function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>
       >
         Save groomer
       </button>
+    </Modal>
+  );
+}
+
+/** What asks for a skill: dog sizes, packages, and the "good to know" flags that always do. */
+function neededFor(salon: SalonSettings, id: string): string[] {
+  return [
+    ...salon.sizes.filter((z) => !z.off && z.needsSkill === id).map((z) => `${z.label.toLowerCase()} dogs`),
+    ...salon.packages.filter((p) => !p.off && p.requiresSkills?.includes(id)).map((p) => p.name),
+    ...temperamentTags.filter((t) => fixed.booking.skillsForTemperament[t.id]?.includes(id)).map((t) => `${t.label.toLowerCase()} dogs`),
+  ];
+}
+
+function SkillsCard({ groomers }: { groomers: Groomer[] }) {
+  const { salon, refreshSalon, toast } = useSession();
+  const confirm = useConfirm();
+  const [editing, setEditing] = useState<Partial<Skill> | null>(null);
+  const remove = async (s: Skill) => {
+    const needed = neededFor(salon, s.id);
+    if (!(await confirm({ title: `Remove ${s.label}?`, body: needed.length ? `It's needed for: ${needed.join(", ")}. Once it's gone, any groomer can be booked for those.` : "It comes off every groomer who has it.", confirmLabel: "Remove skill" }))) return;
+    try {
+      await del(`/admin/settings/skills/${s.id}`);
+      await refreshSalon();
+      toast("Skill removed");
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  return (
+    <section className="dw-card" aria-labelledby="skills">
+      <div className="row row--between wrap">
+        <h2 id="skills" className="h6">Skills</h2>
+        <button className="dw-btn dw-btn--outline dw-btn--sm" onClick={() => setEditing({ label: "" })}>+ New skill</button>
+      </div>
+      <p className="sub2">Tick who has each skill under Edit on their card. To make a groom or a dog size need one, use <Link to="/admin/prices">Prices</Link>.</p>
+      <div className="stack-sm">
+        {salon.skills.map((s) => {
+          const who = groomers.filter((g) => g.active && g.skills.includes(s.id)).map((g) => g.name);
+          const needed = neededFor(salon, s.id);
+          return (
+            <div key={s.id} className="dw-post">
+              <span className="dw-post__text">
+                {s.label}
+                <span>{who.length ? who.join(", ") : "Nobody yet"}{needed.length ? ` · needed for ${needed.join(", ")}` : ""}</span>
+                {!who.length && needed.length > 0 && <b className="dw-tag dw-tag--mini dw-tag--error" style={{ alignSelf: "flex-start", marginTop: 4 }}>Nobody can do this yet</b>}
+              </span>
+              <span className="dw-post__actions">
+                <button className="dw-btn dw-btn--outline dw-btn--sm" aria-label={`Rename ${s.label}`} onClick={() => setEditing(s)}>Rename</button>
+                <button className="dw-btn dw-btn--outline dw-btn--sm" aria-label={`Remove ${s.label}`} onClick={() => remove(s)}>Remove</button>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {editing && <SkillModal skill={editing} onClose={() => setEditing(null)} />}
+    </section>
+  );
+}
+
+function SkillModal({ skill, onClose }: { skill: Partial<Skill>; onClose: () => void }) {
+  const { refreshSalon, toast } = useSession();
+  const [label, setLabel] = useState(skill.label ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    try {
+      if (skill.id) await patch(`/admin/settings/skills/${skill.id}`, { label });
+      else await post("/admin/settings/skills", { label });
+      await refreshSalon();
+      toast(skill.id ? "Skill renamed" : "Skill added");
+      onClose();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Modal title={skill.id ? `Rename ${skill.label}` : "New skill"} onClose={onClose}>
+      <label className="dw-field">Name<input className="dw-input" autoFocus maxLength={40} placeholder="e.g. Hand-stripping" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
+      <ErrorText error={error} />
+      <button className="dw-btn dw-btn--block" disabled={!label.trim()} onClick={save}>Save skill</button>
     </Modal>
   );
 }

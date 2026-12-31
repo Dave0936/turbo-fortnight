@@ -3,24 +3,28 @@ import { addDays, formatDate, isoWeekday, salonClosedReason, salonInstant, salon
 import { closedMessage, firstAvailableGroomer, groomerFree, nextAvailableSlot, planDuration, priceFor, requiredSkills, slotsFor, type Ctx } from "../src/shared/scheduling";
 import { planReassignment, previewSeries, targetDates } from "../src/shared/series";
 import { computeAnalytics, rangeFor, analyticsCSV } from "../src/shared/analytics";
+import { startingSettings, type SalonSettings } from "../src/shared/settings";
 import type { Booking, Groomer } from "../src/shared/types";
+
+const salon: SalonSettings = startingSettings;
+const { hours } = salon;
 
 const g = (id: string, over: Partial<Groomer> = {}): Groomer => ({ id, name: id, initials: id.slice(0, 2).toUpperCase(), role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], active: true, ...over });
 const bk = (over: Partial<Booking>): Booking =>
   ({ id: crypto.randomUUID(), groomerId: "kerry", date: "2027-01-11", startMin: 600, readyMin: 720, endMin: 735, status: "booked", sizeAtBooking: "medium", intake: { coat: "good", temperament: [], socialPhotoConsent: true, policyAccepted: true }, price: { base: 4500, sizeUplift: 500, addOns: 0, matting: 0, total: 5000, deposit: 1000 }, packageId: "full_groom", dogId: "d1", clientId: "c1", addOnIds: [], statusHistory: [], ...over }) as Booking;
-const ctx = (over: Partial<Ctx> = {}): Ctx => ({ groomers: [g("kerry", { skills: ["large_breeds"] }), g("jade", { working: { days: [1, 2, 3, 4], startMin: 540, endMin: 1020 }, skills: ["puppies"] })], leave: [], closed: [], bookings: [], ...over });
+const ctx = (over: Partial<Ctx> = {}): Ctx => ({ groomers: [g("kerry", { skills: ["large_breeds"] }), g("jade", { working: { days: [1, 2, 3, 4], startMin: 540, endMin: 1020 }, skills: ["puppies"] })], leave: [], closed: [], bookings: [], salon, ...over });
 const monday = { date: "2027-01-10", minute: 600 }; // "now" = Sunday before
 
 describe("calendar", () => {
   it("knows weekends and Scottish bank holidays", () => {
-    expect(salonClosedReason("2026-12-19")).toBe("Closed weekends");
-    expect(salonClosedReason("2026-12-25")).toMatch(/Christmas/);
-    expect(salonClosedReason("2027-11-30")).toMatch(/St Andrew/);
-    expect(salonClosedReason("2027-01-04")).toMatch(/2nd January/);
-    expect(salonClosedReason("2027-01-05")).toBeNull();
+    expect(salonClosedReason("2026-12-19", [], hours)).toBe("Closed weekends");
+    expect(salonClosedReason("2026-12-25", [], hours)).toMatch(/Christmas/);
+    expect(salonClosedReason("2027-11-30", [], hours)).toMatch(/St Andrew/);
+    expect(salonClosedReason("2027-01-04", [], hours)).toMatch(/2nd January/);
+    expect(salonClosedReason("2027-01-05", [], hours)).toBeNull();
   });
   it("lets the owner override a bank holiday to open", () => {
-    expect(salonClosedReason("2027-05-03", [{ id: "x", date: "2027-05-03", reason: "Open", kind: "open_override" }])).toBeNull();
+    expect(salonClosedReason("2027-05-03", [{ id: "x", date: "2027-05-03", reason: "Open", kind: "open_override" }], hours)).toBeNull();
   });
   it("formats like the design system", () => {
     expect(formatDate("2026-12-21")).toBe("Mon 21 Dec");
@@ -35,18 +39,18 @@ describe("calendar", () => {
 
 describe("durations, buffers and prices", () => {
   it("adds size uplift, buffer and temperament extra time", () => {
-    const p = planDuration("full_groom", { size: "large", temperament: ["nervous"], coat: "good" });
+    const p = planDuration(salon, "full_groom", { size: "large", temperament: ["nervous"], coat: "good" });
     expect(p).toMatchObject({ groomMin: 150, bufferMin: 30, totalMin: 180 });
-    expect(planDuration("nail_paw", { size: "giant", temperament: [], coat: "good" }).totalMin).toBe(35);
+    expect(planDuration(salon, "nail_paw", { size: "giant", temperament: [], coat: "good" }).totalMin).toBe(35);
   });
   it("flags matting as surcharge + extra time", () => {
     const f = { size: "small" as const, temperament: [], coat: "matted" as const };
-    expect(planDuration("bath_blowdry", f).groomMin).toBe(90);
-    expect(priceFor("bath_blowdry", f).matting).toBeGreaterThan(0);
+    expect(planDuration(salon, "bath_blowdry", f).groomMin).toBe(90);
+    expect(priceFor(salon, "bath_blowdry", f).matting).toBeGreaterThan(0);
   });
   it("requires skills for large and reactive dogs and puppies", () => {
-    expect(requiredSkills("full_groom", { size: "giant", temperament: ["reactive"], coat: "good" }).sort()).toEqual(["large_breeds", "reactive_dogs"]);
-    expect(requiredSkills("puppy_intro", { size: "small", temperament: [], coat: "good" })).toEqual(["puppies"]);
+    expect(requiredSkills(salon, "full_groom", { size: "giant", temperament: ["reactive"], coat: "good" }).sort()).toEqual(["large_breeds", "reactive_dogs"]);
+    expect(requiredSkills(salon, "puppy_intro", { size: "small", temperament: [], coat: "good" })).toEqual(["puppies"]);
   });
 });
 
@@ -73,7 +77,7 @@ describe("slots and capacity", () => {
   it("closed weekend messaging offers the next weekday slot", () => {
     const next = nextAvailableSlot(ctx(), 135, { now: { date: "2026-12-19", minute: 600 } });
     expect(next?.date).toBe("2026-12-21");
-    expect(closedMessage([], next, new Date("2026-12-19T12:00:00Z"))).toBe("Closed weekends. Next weekday slot Mon 21 Dec, 09:00");
+    expect(closedMessage([], next, hours, new Date("2026-12-19T12:00:00Z"))).toBe("Closed weekends. Next weekday slot Mon 21 Dec, 09:00");
   });
 });
 
@@ -132,7 +136,7 @@ describe("analytics", () => {
       bk({ date: from, status: "no_show", groomerId: "jade", startMin: 700, endMin: 760, dogId: "d3" }),
       bk({ date: addDays(from, 42), status: "booked", seriesId: "s1" }),
     ];
-    const a = computeAnalytics({ bookings, groomers: ctx().groomers, leave: [], closed: [], series: [{ id: "s1", status: "active" } as never], from, to: from, today: "2027-01-12" });
+    const a = computeAnalytics({ salon, bookings, groomers: ctx().groomers, leave: [], closed: [], series: [{ id: "s1", status: "active" } as never], from, to: from, today: "2027-01-12" });
     expect(a.capacity.utilisation).toBeCloseTo((240 / 960) * 100, 0);
     expect(a.capacity.seriesShareOfBooked).toBe(50);
     expect(a.revenue.realised).toBe(10000);

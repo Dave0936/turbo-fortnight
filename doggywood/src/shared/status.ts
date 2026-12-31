@@ -1,4 +1,5 @@
 import { formatDate, formatTime } from "./calendar";
+import { daysText, hoursText, type OpeningHours } from "./settings";
 import { tenant } from "./tenant";
 import type { GroomStatus, PostTemplate } from "./types";
 
@@ -37,11 +38,14 @@ export function statusMessage(s: GroomStatus, dogName: string): string | null {
 }
 
 export const postTemplates: { id: PostTemplate; label: string; build: (v: Record<string, string>) => string }[] = [
-  { id: "makeover", label: "Makeover", build: (v) => `✨ Makeover Monday! ${v.dog || "This gorgeous pup"} came in for a ${v.service || "full groom"} with ${v.groomer || "the team"} and left fresh, fluffy & home by teatime.\n\nBook your pup in Mon–Fri at Craigshill Mall: ${v.link}` },
+  { id: "makeover", label: "Makeover", build: (v) => `✨ Makeover Monday! ${v.dog || "This gorgeous pup"} came in for a ${v.service || "full groom"} with ${v.groomer || "the team"} and left fresh, fluffy & home by teatime.\n\nBook your pup in ${v.days} at Craigshill Mall: ${v.link}` },
   { id: "last_minute_slot", label: "Last-minute slot", build: (v) => `🐾 Slot just opened! ${v.slot || "A weekday slot"} with ${v.groomer || "one of our groomers"} is free for a ${v.service || "groom"}.\n\nFirst to book gets it: ${v.link} or call ${tenant.phone.display}.` },
-  { id: "holiday_closure", label: "Holiday closure", build: (v) => `📅 Heads up: Doggywood is closed ${v.dates || "on the bank holiday"}. We're open again ${v.reopen || "the next weekday"} from 09:00.\n\nBook ahead: ${v.link}` },
-  { id: "seasonal_reminder", label: "Seasonal reminder", build: (v) => `🌼 ${v.season || "Moulting season"} is here! A de-shed or bath & blow-dry keeps coats comfy and your sofa fur-free.\n\nMon–Fri, 09:00–17:00 at Craigshill Mall: ${v.link}` },
+  { id: "holiday_closure", label: "Holiday closure", build: (v) => `📅 Heads up: Doggywood is closed ${v.dates || "on the bank holiday"}. We're open again ${v.reopen || "the next weekday"} from ${v.opens}.\n\nBook ahead: ${v.link}` },
+  { id: "seasonal_reminder", label: "Seasonal reminder", build: (v) => `🌼 ${v.season || "Moulting season"} is here! A de-shed or bath & blow-dry keeps coats comfy and your sofa fur-free.\n\n${v.hours} at Craigshill Mall: ${v.link}` },
 ];
+
+/** The salon's hours, for the templates that mention them. */
+export const hoursVars = (h: OpeningHours) => ({ days: daysText(h.days), hours: hoursText(h), opens: formatTime(h.openMin) });
 
 export function slotPostVars(date: string, startMin: number, groomer: string, service: string, link: string) {
   return { slot: `${formatDate(date)} at ${formatTime(startMin)}`, groomer, service, link };

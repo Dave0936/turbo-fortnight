@@ -1,12 +1,13 @@
-// Owner / admin only: groomers & leave, closed dates, calendar actions,
+// Owner / admin only: prices & hours, groomers & leave, closed dates, calendar actions,
 // reassignment, yearly series, analytics + CSV, Facebook posting, outbox.
 
 import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { accountLines, accountsCSV, type AccountsFormat } from "../../shared/accounts";
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
-import { addDays, salonNow } from "../../shared/calendar";
+import { addDays, isoWeekday, salonNow } from "../../shared/calendar";
 import { isEmail } from "../../shared/format";
+import { readAddOn, readPackage, readSettings, readSize, readSkill, type DogSize, type OpeningHours, type SalonSettings } from "../../shared/settings";
 import { postTemplates } from "../../shared/status";
 import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
 import { cleanDog } from "../services/records";
@@ -16,19 +17,69 @@ import { clearD1, seedD1 } from "../repo/d1";
 import { resetMemory } from "../repo/memory";
 import { cancelBooking, completeBooking, createBooking, markNoShow, moveBooking, normaliseMobile, reassign, recordDeposit, type CreateBookingInput } from "../services/bookings";
 import { attemptPublish } from "../services/facebook";
+import { loadSalon, saveSalon } from "../services/settings";
 import { bulkEditFuture, cancelRemaining, createSeries, preview, sendSchedule, seriesDetail, type SeriesRequest } from "../services/series";
 
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use("*", requireRole("owner"));
 
+// --- Services, prices, sizes, skills, hours and policy ---
+// Every visit keeps the time, price and cancellation terms it was booked on,
+// so nothing saved here changes a visit that's already in the calendar.
+
+/** Upcoming visits that fall outside the opening hours, so somebody can move them. */
+async function outsideHours(repo: AppRepo, h: OpeningHours): Promise<number> {
+  const today = salonNow().date;
+  return (await repo.bookings.between(today, addDays(today, 400))).filter((b) => b.status === "booked" && (!h.days.includes(isoWeekday(b.date)) || b.startMin < h.openMin || b.endMin > h.closeMin)).length;
+}
+
+adminRoutes.get("/settings", async (c) => c.json({ salon: await loadSalon(c.get("repo")) }));
+
+adminRoutes.patch("/settings", async (c) => {
+  const repo = c.get("repo");
+  const patch = readSettings(await c.req.json<Partial<SalonSettings>>());
+  const salon = await saveSalon(repo, patch);
+  return c.json({ salon, ...(patch.hours ? { affectedBookings: await outsideHours(repo, patch.hours) } : {}) });
+});
+
+/** The lists she edits a row at a time. Rows are switched off rather than deleted, so past visits keep their names. */
+const lists = {
+  packages: { key: "packages", read: readPackage },
+  "add-ons": { key: "addOns", read: readAddOn },
+  sizes: { key: "sizes", read: readSize },
+  skills: { key: "skills", read: readSkill },
+} as const;
+
+async function saveRow(c: Context<AppEnv>, id?: string) {
+  const list = lists[c.req.param("list") as keyof typeof lists];
+  if (!list) throw new HTTPException(404, { message: "Not found" });
+  const repo = c.get("repo");
+  const salon = await loadSalon(repo);
+  const rows = salon[list.key] as { id: string; fromKg?: number }[];
+  if (id && !rows.some((x) => x.id === id)) throw new HTTPException(404, { message: "That's not on the list any more" });
+  const row = list.read(await c.req.json(), id ?? `${list.key}_${crypto.randomUUID().slice(0, 8)}`, salon);
+  const next = id ? rows.map((x) => (x.id === id ? row : x)) : [...rows, row];
+  if (list.key === "sizes") (next as DogSize[]).sort((x, y) => x.fromKg - y.fromKg);
+  return { salon: await saveSalon(repo, { [list.key]: next }), id: row.id };
+}
+adminRoutes.post("/settings/:list", async (c) => c.json(await saveRow(c), 201));
+adminRoutes.patch("/settings/:list/:id", async (c) => c.json(await saveRow(c, c.req.param("id"))));
+
+/** Skills can go for good: from then on, nothing asks for that skill. */
+adminRoutes.delete("/settings/skills/:id", async (c) => {
+  const repo = c.get("repo");
+  const { skills } = await loadSalon(repo);
+  return c.json({ salon: await saveSalon(repo, { skills: skills.filter((k) => k.id !== c.req.param("id")) }) });
+});
+
 // --- Groomers ---
 
-function cleanGroomer(body: Partial<Groomer>): Partial<Groomer> {
+function cleanGroomer(body: Partial<Groomer>, hours: OpeningHours): Partial<Groomer> {
   const out: Partial<Groomer> = { ...body };
   if (body.working) {
     const days = [...new Set(body.working.days)].filter((d) => d >= 1 && d <= 5).sort();
-    const startMin = Math.max(540, Math.min(1020, body.working.startMin));
-    const endMin = Math.max(startMin + 60, Math.min(1020, body.working.endMin));
+    const startMin = Math.max(hours.openMin, Math.min(hours.closeMin - 60, body.working.startMin));
+    const endMin = Math.max(startMin + 60, Math.min(hours.closeMin, body.working.endMin));
     out.working = { days, startMin, endMin };
   }
   if (body.name && !body.initials) out.initials = body.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -61,14 +112,15 @@ adminRoutes.get("/groomers", async (c) => {
 adminRoutes.post("/groomers", async (c) => {
   const body = await c.req.json<Partial<Groomer>>();
   if (!body.name?.trim()) throw new HTTPException(400, { message: "Name is required" });
-  const g: Groomer = { id: crypto.randomUUID(), name: "", initials: "", role: "Groomer", working: { days: [1, 2, 3, 4, 5], startMin: 540, endMin: 1020 }, skills: [], ...cleanGroomer(body), active: true, isOwner: false } as Groomer;
+  const { hours } = await loadSalon(c.get("repo"));
+  const g: Groomer = { id: crypto.randomUUID(), name: "", initials: "", role: "Groomer", working: { days: hours.days, startMin: hours.openMin, endMin: hours.closeMin }, skills: [], ...cleanGroomer(body, hours), active: true, isOwner: false } as Groomer;
   await assertEmailFree(c.get("repo"), g.email);
   return c.json({ groomer: await c.get("repo").groomers.insert(g) }, 201);
 });
 
 adminRoutes.patch("/groomers/:id", async (c) => {
   const body = await c.req.json<Partial<Groomer>>();
-  const patch = cleanGroomer(body);
+  const patch = cleanGroomer(body, (await loadSalon(c.get("repo"))).hours);
   await assertEmailFree(c.get("repo"), patch.email, c.req.param("id"));
   return c.json({ groomer: await c.get("repo").groomers.update(c.req.param("id"), patch) });
 });
@@ -289,7 +341,7 @@ adminRoutes.post("/clients/:id/dogs", async (c) => {
   const repo = c.get("repo");
   const client = await repo.clients.get(c.req.param("id"));
   if (!client) throw new HTTPException(404, { message: "Client not found" });
-  const body = cleanDog(await c.req.json<Partial<Dog>>());
+  const body = cleanDog(await c.req.json<Partial<Dog>>(), await loadSalon(repo));
   if (!body.name || !body.breed || !body.size) throw new HTTPException(400, { message: "Name, breed and size are required" });
   const dog: Dog = { id: crypto.randomUUID(), clientId: client.id, temperament: [], socialPhotoConsent: false, createdAt: new Date().toISOString(), ...body } as Dog;
   return c.json({ dog: await repo.dogs.insert(dog) }, 201);
@@ -298,7 +350,7 @@ adminRoutes.post("/clients/:id/dogs", async (c) => {
 adminRoutes.patch("/dogs/:id", async (c) => {
   const repo = c.get("repo");
   if (!(await repo.dogs.get(c.req.param("id")))) throw new HTTPException(404, { message: "Dog not found" });
-  return c.json({ dog: await repo.dogs.update(c.req.param("id"), cleanDog(await c.req.json<Partial<Dog>>())) });
+  return c.json({ dog: await repo.dogs.update(c.req.param("id"), cleanDog(await c.req.json<Partial<Dog>>(), await loadSalon(repo))) });
 });
 
 /**
@@ -326,12 +378,12 @@ adminRoutes.delete("/dogs/:id", async (c) => {
 /** Everything the salon holds, as one JSON file. The free database plan has no automatic backups. */
 adminRoutes.get("/backup", async (c) => {
   const repo = c.get("repo");
-  const [clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks] = await Promise.all([
-    repo.clients.list(), repo.dogs.list(), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.bookings.list(), repo.series.list(), repo.posts.list(), repo.callbacks.list(),
+  const [settings, clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks] = await Promise.all([
+    loadSalon(repo), repo.clients.list(), repo.dogs.list(), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.bookings.list(), repo.series.list(), repo.posts.list(), repo.callbacks.list(),
   ]);
   const stamp = salonNow().date;
   c.header("content-disposition", `attachment; filename="doggywood-backup-${stamp}.json"`);
-  return c.json({ exportedAt: new Date().toISOString(), version: 1, clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks });
+  return c.json({ exportedAt: new Date().toISOString(), version: 1, settings, clients, dogs, groomers, leave, closedDates, bookings, series, posts, callbacks });
 });
 
 // --- Yearly series ---
@@ -366,8 +418,8 @@ async function analyticsFor(c: Context<AppEnv>) {
   const repo = c.get("repo");
   const today = salonNow().date;
   const range = rangeFor((c.req.query("range") as RangeKey) || "month", today);
-  const [bookings, groomers, leave, closed, series] = await Promise.all([repo.bookings.between(addDays(range.from, -60), addDays(today, 366)), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.series.list()]);
-  return { range, data: computeAnalytics({ bookings, groomers, leave, closed, series, from: range.from, to: range.to, today }) };
+  const [salon, bookings, groomers, leave, closed, series] = await Promise.all([loadSalon(repo), repo.bookings.between(addDays(range.from, -60), addDays(today, 366)), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.series.list()]);
+  return { range, data: computeAnalytics({ salon, bookings, groomers, leave, closed, series, from: range.from, to: range.to, today }) };
 }
 
 adminRoutes.get("/analytics", async (c) => {
@@ -390,10 +442,10 @@ async function accountsFor(c: Context<AppEnv>) {
   const to = c.req.query("to") ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new HTTPException(400, { message: "Pick a start and end date" });
   const repo = c.get("repo");
-  const [bookings, clients, dogs] = await Promise.all([repo.bookings.list(), repo.clients.list(), repo.dogs.list()]);
+  const [salon, bookings, clients, dogs] = await Promise.all([loadSalon(repo), repo.bookings.list(), repo.clients.list(), repo.dogs.list()]);
   // Finished grooms in the period with no payment recorded: their money is missing from the file.
   const unpaid = bookings.filter((b) => b.status === "collected" && b.date >= from && b.date <= to && b.payment?.finalTotal === undefined).length;
-  return { from, to, unpaid, lines: accountLines(bookings, clients, dogs, from, to, c.req.query("method")) };
+  return { from, to, unpaid, lines: accountLines(salon, bookings, clients, dogs, from, to, c.req.query("method")) };
 }
 
 adminRoutes.get("/accounts", async (c) => {
@@ -417,7 +469,7 @@ adminRoutes.get("/facebook", async (c) => {
   return c.json({ connected: facebookConnected(c.env), templates: postTemplates.map((t) => ({ id: t.id, label: t.label })), bookingLink: `${baseUrl(c.env)}/book`, posts });
 });
 
-/** Upload a before/after photo. Stored in R2 when bound, else kept inline (preview only, 1.5MB cap). */
+/** Upload a photo for a post. Stored in R2 when bound, else kept inline (preview only, 1.5MB cap). */
 adminRoutes.post("/facebook/photos", async (c) => {
   const form = await c.req.formData();
   const file = form.get("file");
@@ -437,7 +489,7 @@ adminRoutes.post("/facebook/photos", async (c) => {
 });
 
 async function guardConsent(c: Context<AppEnv>, p: Partial<SocialPost>) {
-  if (!(p.beforeUrl || p.afterUrl)) return;
+  if (!p.photoUrl) return;
   if (!p.dogId) throw new HTTPException(400, { message: "Pick which dog is in the photo so we can check consent" });
   const dog = await c.get("repo").dogs.get(p.dogId);
   if (!dog?.socialPhotoConsent) throw new HTTPException(403, { message: `${dog?.name ?? "This dog"}'s owner hasn't agreed to photos on Facebook. Remove the photo or ask them first.` });
@@ -455,7 +507,7 @@ adminRoutes.post("/facebook/posts", async (c) => {
     if (!body.scheduledFor || body.scheduledFor <= now) throw new HTTPException(400, { message: "Pick a time in the future" });
     status = "scheduled";
   }
-  const post: SocialPost = { id: crypto.randomUUID(), template: body.template ?? "custom", caption: body.caption.trim(), dogId: body.dogId, beforeUrl: body.beforeUrl, afterUrl: body.afterUrl, status, scheduledFor: status === "scheduled" ? body.scheduledFor : undefined, attempts: 0, practice: !live, createdAt: now, updatedAt: now };
+  const post: SocialPost = { id: crypto.randomUUID(), template: body.template ?? "custom", caption: body.caption.trim(), dogId: body.dogId, photoUrl: body.photoUrl, status, scheduledFor: status === "scheduled" ? body.scheduledFor : undefined, attempts: 0, practice: !live, createdAt: now, updatedAt: now };
   await repo.posts.insert(post);
   if (body.action === "now") {
     if (!live) return c.json({ post, practice: true, message: "Practice mode: saved as a draft. Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN to post for real." }, 201);
@@ -472,7 +524,7 @@ adminRoutes.patch("/facebook/posts/:id", async (c) => {
   const body = await c.req.json<Partial<SocialPost>>();
   const merged = { ...existing, ...body };
   await guardConsent(c, merged);
-  return c.json({ post: await repo.posts.update(existing.id, { caption: merged.caption, dogId: merged.dogId, beforeUrl: merged.beforeUrl, afterUrl: merged.afterUrl, scheduledFor: merged.scheduledFor, status: merged.scheduledFor ? "scheduled" : merged.status, updatedAt: new Date().toISOString() }) });
+  return c.json({ post: await repo.posts.update(existing.id, { caption: merged.caption, dogId: merged.dogId, photoUrl: merged.photoUrl, scheduledFor: merged.scheduledFor, status: merged.scheduledFor ? "scheduled" : merged.status, updatedAt: new Date().toISOString() }) });
 });
 
 adminRoutes.post("/facebook/posts/:id/publish", async (c) => {

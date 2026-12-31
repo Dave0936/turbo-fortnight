@@ -5,14 +5,17 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { localBusinessJsonLd } from "../shared/seo";
+import { BadSetting, startingSettings } from "../shared/settings";
 import { tenant } from "../shared/tenant";
 import { resolveActor, type AppEnv } from "./auth";
 import { baseUrl, getRepository, type Env } from "./env";
 import { adminRoutes } from "./routes/admin";
 import { publicRoutes } from "./routes/public";
+import { SlotTaken } from "./repo/types";
 import { staffRoutes } from "./routes/staff";
 import { publishDue } from "./services/facebook";
 import { sendDueReminders } from "./services/reminders";
+import { loadSalon } from "./services/settings";
 
 export const app = new Hono<AppEnv>();
 
@@ -44,6 +47,8 @@ app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
+  if (err instanceof SlotTaken) return c.json({ error: err.message }, 409);
+  if (err instanceof BadSetting) return c.json({ error: err.message }, 400);
   console.error(err);
   return c.json({ error: "Something went wrong. Please try again or call " + tenant.phone.display }, 500);
 });
@@ -54,7 +59,9 @@ app.all("*", async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);
   if (!res.headers.get("content-type")?.includes("text/html")) return res;
   const origin = baseUrl(c.env) || new URL(c.req.url).origin;
-  const ld = JSON.stringify(localBusinessJsonLd({ url: origin, facebookUrl: c.env.FB_PAGE_URL || tenant.facebook.pageUrl })).replace(/</g, "\\u003c");
+  // The page still has to open if the database can't be read.
+  const { hours } = await getRepository(c.env).then(loadSalon).catch(() => startingSettings);
+  const ld = JSON.stringify(localBusinessJsonLd({ url: origin, hours, facebookUrl: c.env.FB_PAGE_URL || tenant.facebook.pageUrl })).replace(/</g, "\\u003c");
   return new HTMLRewriter()
     .on("script#local-business", { element: (el) => void el.setInnerContent(ld, { html: true }) })
     .on('link[rel="canonical"]', { element: (el) => void el.setAttribute("href", origin + new URL(c.req.url).pathname) })

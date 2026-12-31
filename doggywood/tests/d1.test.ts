@@ -1,4 +1,7 @@
 // The D1 adapter against the real schema (Node's SQLite), compared with the mock.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
 import { d1Repository, seedD1 } from "../src/worker/repo/d1";
@@ -100,5 +103,28 @@ describe("D1 repository", () => {
       expect(r.status).toBe(401);
     }
     expect(await d1Repository(env.DB).groomers.list()).toEqual([]);
+  });
+});
+
+describe("upgrading a database that's already in use", () => {
+  it("keeps every booking, gives each Facebook post its one photo, and starts guarding against overlaps", () => {
+    const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
+    const db = new DatabaseSync(":memory:");
+    const run = (f: string) => db.exec(readFileSync(join(__dirname, "../d1/migrations", f), "utf8"));
+    const add = (table: string, row: { id: string } & Record<string, unknown>) => db.prepare(`insert into ${table} (id, data) values (?, ?)`).run(row.id, JSON.stringify(row));
+    const visit = (id: string, startMin: number) => ({ id, reference: id, date: "2027-01-11", groomerId: "g", startMin, readyMin: startMin + 50, endMin: startMin + 60, status: "booked" });
+    run("0001_init.sql");
+    // Two that already overlap, from before the guard.
+    add("bookings", visit("a", 600));
+    add("bookings", visit("b", 630));
+    add("social_posts", { id: "pair", status: "draft", beforeUrl: "r2:1", afterUrl: "r2:2" });
+    add("social_posts", { id: "one", status: "draft", beforeUrl: "r2:3" });
+    add("social_posts", { id: "words", status: "draft" });
+    run("0002_settings.sql");
+    expect(db.prepare("select count(*) n from bookings").get()).toMatchObject({ n: 2 });
+    const posts = (db.prepare("select data from social_posts order by id").all() as { data: string }[]).map((r) => JSON.parse(r.data));
+    expect(posts).toEqual([{ id: "one", status: "draft", photoUrl: "r2:3" }, { id: "pair", status: "draft", photoUrl: "r2:2" }, { id: "words", status: "draft" }]);
+    expect(() => add("bookings", visit("c", 610))).toThrow("bookings_no_overlap");
+    db.prepare("update bookings set data = json_set(data, '$.status', 'collected') where id = 'a'").run();
   });
 });

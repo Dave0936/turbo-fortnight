@@ -6,17 +6,19 @@ import { HTTPException } from "hono/http-exception";
 import { addDays, salonNow } from "../../shared/calendar";
 import { isEmail } from "../../shared/format";
 import { closedMessage, daysFrom, nextAvailableSlot, openNow, planDuration, priceFor, requiredSkills, slotsFor, type DogFactors } from "../../shared/scheduling";
-import { addOns, getPackage, packages, tenant, type PublicTenantConfig } from "../../shared/tenant";
-import type { Booking, Dog, SizeTier, Temperament } from "../../shared/types";
+import { groomLabel, offered, publicSettings, termsOf, type SalonSettings } from "../../shared/settings";
+import { tenant, type PublicTenantConfig } from "../../shared/tenant";
+import type { Booking, Dog, Temperament } from "../../shared/types";
 import { isOwner, isStaff, requireRole, type AppEnv } from "../auth";
 import { clientPortalEnabled, dataMode, demoAuthEnabled, facebookConnected, staffSignIn } from "../env";
 import { clientCancel, clientMove, createBooking, hoursUntil, loadCtx, normaliseMobile } from "../services/bookings";
 import { cleanDog } from "../services/records";
 import { notify } from "../services/notify";
+import { loadSalon } from "../services/settings";
 
 export const publicRoutes = new Hono<AppEnv>();
 
-export function publicConfig(env: AppEnv["Bindings"]): PublicTenantConfig {
+export function publicConfig(env: AppEnv["Bindings"], salon: SalonSettings): PublicTenantConfig {
   const pageUrl = env.FB_PAGE_URL || tenant.facebook.pageUrl;
   const slug = pageUrl?.match(/facebook\.com\/([^/?#]+)/)?.[1];
   return {
@@ -25,11 +27,9 @@ export function publicConfig(env: AppEnv["Bindings"]): PublicTenantConfig {
     companyNumber: tenant.companyNumber,
     address: tenant.address,
     phone: tenant.phone,
-    hours: tenant.hours,
     facebook: { pageUrl, messageUrl: slug ? `https://m.me/${slug}` : null, followUrl: pageUrl ?? tenant.facebook.searchFallback },
     dropOff: tenant.dropOff,
-    policy: tenant.policy,
-    pricesConfirmed: tenant.pricesConfirmed,
+    salon: publicSettings(salon),
     dataMode: dataMode(env),
     demoAuth: demoAuthEnabled(env),
     staffSignIn: staffSignIn(env),
@@ -39,13 +39,18 @@ export function publicConfig(env: AppEnv["Bindings"]): PublicTenantConfig {
   };
 }
 
-publicRoutes.get("/tenant", (c) => c.json(publicConfig(c.env)));
+publicRoutes.get("/tenant", async (c) => c.json(publicConfig(c.env, await loadSalon(c.get("repo")))));
 
-publicRoutes.get("/catalogue", (c) => c.json({ packages, addOns, sizeUplift: tenant.booking.sizeUpliftMin, bufferMin: tenant.booking.bufferMin }));
+/** What can be booked now, and the prices. */
+publicRoutes.get("/catalogue", async (c) => {
+  const s = await loadSalon(c.get("repo"));
+  return c.json({ packages: offered(s.packages), addOns: offered(s.addOns), sizes: offered(s.sizes), pricesConfirmed: s.pricesConfirmed, bufferMin: tenant.booking.bufferMin });
+});
 
-function factorsFromQuery(q: (k: string) => string | undefined): DogFactors {
+function factorsFromQuery(q: (k: string) => string | undefined, s: SalonSettings): DogFactors {
+  const sizes = offered(s.sizes);
   return {
-    size: (q("size") as SizeTier) || "medium",
+    size: q("size") || (sizes[1] ?? sizes[0]).id,
     temperament: (q("temperament") || "").split(",").filter(Boolean) as Temperament[],
     coat: (q("coat") as DogFactors["coat"]) || "good",
   };
@@ -56,26 +61,29 @@ publicRoutes.get("/availability", async (c) => {
   const q = (k: string) => c.req.query(k);
   const now = salonNow();
   const packageId = q("packageId") || "full_groom";
-  const f = factorsFromQuery(q);
   const addOnIds = (q("addOns") || "").split(",").filter(Boolean);
-  const plan = planDuration(packageId, f, addOnIds);
   const from = q("from") || now.date;
   const days = Number(q("days") || 7);
   const ctx = await loadCtx(c.get("repo"), from, addDays(from, Math.max(days, 60)));
-  const opts = { groomerId: q("groomerId") || null, required: requiredSkills(packageId, f), now };
+  const f = factorsFromQuery(q, ctx.salon);
+  const plan = planDuration(ctx.salon, packageId, f, addOnIds);
+  // Moving a visit: it needs the time it was booked for, whatever the package takes now.
+  const minutes = Number(q("minutes"));
+  if (minutes >= 5 && minutes <= 720) plan.totalMin = minutes;
+  const opts = { groomerId: q("groomerId") || null, required: requiredSkills(ctx.salon, packageId, f), now };
   const dayList = daysFrom(ctx, from, days, plan.totalMin, opts);
   const date = q("date") || dayList.find((d) => d.available)?.date || from;
   const next = nextAvailableSlot(ctx, plan.totalMin, { ...opts, horizonDays: 60 });
   return c.json({
     plan,
-    price: priceFor(packageId, f, addOnIds),
+    price: priceFor(ctx.salon, packageId, f, addOnIds),
     days: dayList,
     date,
     slots: slotsFor(ctx, date, plan.totalMin, opts).map(({ groomerIds, ...s }) => ({ ...s, groomers: groomerIds.length })),
     groomers: ctx.groomers.filter((g) => g.active).map((g) => ({ id: g.id, name: g.name, initials: g.initials, skills: g.skills, avatarUrl: g.avatarUrl })),
     next,
-    openNow: openNow(ctx.closed),
-    closedMessage: closedMessage(ctx.closed, next),
+    openNow: openNow(ctx.closed, ctx.salon.hours),
+    closedMessage: closedMessage(ctx.closed, next, ctx.salon.hours),
   });
 });
 
@@ -184,17 +192,17 @@ publicRoutes.get("/me/bookings", requireRole("client"), async (c) => {
   if (!a.clientId) return c.json({ upcoming: [], past: [] });
   const repo = c.get("repo");
   const today = salonNow().date;
-  const [bookings, dogs, groomers] = await Promise.all([repo.bookings.list({ clientId: a.clientId }), repo.dogs.list({ clientId: a.clientId }), repo.groomers.list()]);
+  const [salon, bookings, dogs, groomers] = await Promise.all([loadSalon(repo), repo.bookings.list({ clientId: a.clientId }), repo.dogs.list({ clientId: a.clientId }), repo.groomers.list()]);
   const view = (b: Booking) => ({
-    id: b.id, reference: b.reference, date: b.date, startMin: b.startMin, readyMin: b.readyMin, status: b.status, packageId: b.packageId, packageName: getPackage(b.packageId).name,
+    id: b.id, reference: b.reference, date: b.date, startMin: b.startMin, readyMin: b.readyMin, status: b.status, packageId: b.packageId, packageName: groomLabel(salon, b), minutes: b.endMin - b.startMin,
     dogId: b.dogId, size: b.sizeAtBooking, coat: b.intake.coat, groomerId: b.groomerId, dogName: dogs.find((d) => d.id === b.dogId)?.name, groomerName: groomers.find((g) => g.id === b.groomerId)?.name, total: b.price.total, deposit: b.price.deposit, depositPaid: b.depositPaid,
-    seriesId: b.seriesId, canChange: b.status === "booked" && !b.seriesId && hoursUntil(b) >= tenant.policy.cancellationHours, canCancel: b.status === "booked",
+    seriesId: b.seriesId, canChange: b.status === "booked" && !b.seriesId && hoursUntil(b) >= termsOf(b).cancellationHours, canCancel: b.status === "booked",
+    cancellationHours: termsOf(b).cancellationHours, keepDeposit: termsOf(b).keepDeposit,
   });
   const sorted = bookings.sort((x, y) => x.date.localeCompare(y.date) || x.startMin - y.startMin);
   return c.json({
     upcoming: sorted.filter((b) => b.date >= today && b.status !== "cancelled" && b.status !== "collected" && b.status !== "no_show").map(view),
     past: sorted.filter((b) => b.date < today || b.status === "collected" || b.status === "cancelled" || b.status === "no_show").reverse().slice(0, 20).map(view),
-    cancellationHours: tenant.policy.cancellationHours,
   });
 });
 
@@ -245,7 +253,7 @@ publicRoutes.patch("/me", requireRole("client"), async (c) => {
 publicRoutes.post("/me/dogs", requireRole("client"), async (c) => {
   const a = c.get("actor")!;
   if (!a.clientId) throw new HTTPException(400, { message: "No client profile" });
-  const body = cleanDog(await c.req.json<Partial<Dog>>());
+  const body = cleanDog(await c.req.json<Partial<Dog>>(), await loadSalon(c.get("repo")));
   if (!body.name || !body.breed || !body.size) throw new HTTPException(400, { message: "Name, breed and size, please" });
   const dog: Dog = { id: crypto.randomUUID(), clientId: a.clientId, temperament: [], socialPhotoConsent: false, createdAt: new Date().toISOString(), ...body } as Dog;
   return c.json({ dog: await c.get("repo").dogs.insert(dog) }, 201);

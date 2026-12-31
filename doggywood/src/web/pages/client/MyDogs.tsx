@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { dogPhoto } from "../../../shared/breeds";
-import { sizeTiers } from "../../../shared/tenant";
+import { sizeLabel } from "../../../shared/settings";
 import type { Dog } from "../../../shared/types";
 import { Icon } from "../../components/Icon";
 import { BottomNav, LogoButton, Notice, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 export function MyDogs() {
-  const { actor } = useSession();
+  const { actor, salon } = useSession();
   const { data, error } = useLoad<{ dogs: Dog[] }>(actor ? "/me/dogs" : null, [actor?.userId]);
   return (
     <div className="phone">
@@ -30,7 +30,7 @@ export function MyDogs() {
               <span className="dw-run__main">
                 {d.name}
                 <small>
-                  {d.breed} · {sizeTiers.find((s) => s.id === d.size)?.label}
+                  {d.breed} · {sizeLabel(salon, d.size)}
                 </small>
               </span>
               <span className="dw-round dw-round--sm" aria-hidden="true">

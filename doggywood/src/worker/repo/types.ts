@@ -1,7 +1,18 @@
 // The repository boundary. Services and routes only ever talk to this
 // interface; `DATA_MODE` picks the adapter (memory/KV mock, Cloudflare D1 or Supabase).
 
+import type { SalonSettings } from "../../shared/settings";
 import type { Booking, CallbackRequest, Client, ClosedDate, Dog, Groomer, Leave, OutboxMessage, Series, SocialPost } from "../../shared/types";
+
+/**
+ * The groomer already has something at that time. Every store refuses an
+ * overlap as it saves, for two people booking at the same moment.
+ */
+export class SlotTaken extends Error {
+  constructor() {
+    super("That time has just been taken. Please pick another.");
+  }
+}
 
 export interface Table<T extends { id: string }> {
   list(filter?: Partial<T>): Promise<T[]>;
@@ -36,6 +47,8 @@ export interface Repository {
   outbox: Table<OutboxMessage>;
   callbacks: Table<CallbackRequest>;
   profiles: Table<Profile>;
+  /** One record, "salon". Read it with loadSalon(), which fills in the starting settings. */
+  settings: Table<SalonSettings>;
   /** Called after mutating requests (KV snapshot in mock mode; no-op for D1 and Supabase). */
   flush(): Promise<void>;
 }

@@ -2,21 +2,23 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate, formatTime, salonNow } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
-import { homeCategories, packages } from "../../../shared/tenant";
+import { offered, packageCategories, saysFrom, smallest } from "../../../shared/settings";
 import { Icon } from "../../components/Icon";
 import { InstallPrompt } from "../../components/InstallPrompt";
-import { BottomNav, LogoButton, SiteFooter, useLoad } from "../../components/ui";
+import { BottomNav, LogoButton, SiteFooter, SkeletonRows, useLoad } from "../../components/ui";
 import { useSession } from "../../session";
 
 export function Home() {
-  const { tenant, setDraft } = useSession();
+  const { tenant, salon, setDraft } = useSession();
   const nav = useNavigate();
   const [tab, setTab] = useState<string>("all");
   const [q, setQ] = useState("");
-  const { data } = useLoad<any>("/availability?packageId=full_groom&days=7");
+  const packages = useMemo(() => offered(salon.packages), [salon]);
+  const { data } = useLoad<any>(packages.length ? `/availability?packageId=${packages[0].id}&days=7` : null);
+  const tabs = [{ id: "all", label: "All" }, ...packageCategories.filter((c) => packages.some((p) => p.category === c.id))];
   const shown = useMemo(
     () => packages.filter((p) => (tab === "all" || p.category === tab) && (!q || `${p.name} ${p.description}`.toLowerCase().includes(q.toLowerCase()))),
-    [tab, q],
+    [packages, tab, q],
   );
   const today = salonNow().date;
   const next = data?.next;
@@ -47,10 +49,10 @@ export function Home() {
         <label className="dw-search">
           <Icon name="search" />
           <span className="sr-only">Search grooms</span>
-          <input placeholder="Search grooms, add-ons…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input placeholder="Search grooms…" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="dw-tabs" role="tablist" aria-label="Groom types">
-          {homeCategories.map((c) => (
+          {tabs.map((c) => (
             <button key={c.id} role="tab" aria-selected={tab === c.id} onClick={() => setTab(c.id)}>
               {c.label}
             </button>
@@ -88,14 +90,15 @@ export function Home() {
                   <Icon name="north-east" />
                 </span>
                 <span className="dw-service__price dw-tag dw-tag--ink">
-                  {tenant?.pricesConfirmed ? "" : "from "}
+                  {saysFrom(salon, p) ? "from " : ""}
                   {formatMoney(p.basePrice)}
                 </span>
               </button>
             ))}
-            {!shown.length && <p className="sub2">No grooms match "{q}".</p>}
+            {!!tenant && !shown.length && <p className="sub2">No grooms match "{q}".</p>}
           </div>
-          {!tenant?.pricesConfirmed && <p className="sub2">Prices are a guide for small dogs; add-ons and coat assessments are confirmed on inspection.</p>}
+          {!tenant && <SkeletonRows n={2} h={150} />}
+          {tenant && <p className="sub2">{salon.pricesConfirmed ? `Prices are for ${smallest(salon)} dogs. Bigger dogs and matted coats can cost more.` : `Prices are a guide for ${smallest(salon)} dogs; add-ons and coat assessments are confirmed on inspection.`}</p>}
         </section>
         <SiteFooter />
       </main>

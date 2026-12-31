@@ -7,7 +7,8 @@ import { dogPhoto } from "../../../shared/breeds";
 import { formatPhone } from "../../../shared/format";
 import { formatMoney } from "../../../shared/scheduling";
 import { statusLabels } from "../../../shared/status";
-import { getPackage, sizeTiers, temperamentTags } from "../../../shared/tenant";
+import { choices, groomLabel, offered, sizeLabel } from "../../../shared/settings";
+import { temperamentTags } from "../../../shared/tenant";
 import type { Client, Dog, Groomer, SizeTier, Temperament } from "../../../shared/types";
 import { del, patch, post } from "../../api";
 import { useConfirm } from "../../components/confirm";
@@ -61,7 +62,7 @@ export function ClientsList() {
 
 export function ClientDetail() {
   const { id } = useParams();
-  const { toast } = useSession();
+  const { toast, salon } = useSession();
   const confirm = useConfirm();
   const { data, reload, error } = useLoad<{ client: Client; dogs: Dog[]; bookings: any[] }>(`/admin/clients/${id}`, [id]);
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
@@ -132,7 +133,7 @@ export function ClientDetail() {
                 <img src={dogPhoto(d)} alt="" />
                 <div className="rec-dog__main">
                   <b>{d.name}</b>
-                  <small>{d.breed} · {sizeTiers.find((s) => s.id === d.size)?.label}{d.weightKg ? ` · ${d.weightKg}kg` : ""}</small>
+                  <small>{d.breed} · {sizeLabel(salon, d.size)}{d.weightKg ? ` · ${d.weightKg}kg` : ""}</small>
                   {!!d.temperament.length && <span className="row wrap" style={{ gap: 4 }}>{d.temperament.map((t) => <span key={t} className="dw-tag dw-tag--mini dw-tag--pale">{temperamentTags.find((o) => o.id === t)?.label ?? t}</span>)}</span>}
                   {d.coatNotes && <small>Coat: {d.coatNotes}</small>}
                   {(d.vaccinationNotes || d.vetNotes) && <small>Health: {[d.vaccinationNotes, d.vetNotes].filter(Boolean).join(" · ")}</small>}
@@ -169,13 +170,14 @@ export function ClientDetail() {
 }
 
 function VisitRow({ b }: { b: any }) {
+  const { salon } = useSession();
   const live = b.status !== "cancelled" && b.status !== "no_show";
   return (
     <div className={`dw-booking${live ? "" : " dw-booking--cancelled"}`}>
       <span className="dw-booking__time">{formatTime(b.startMin)}</span>
       <span className="dw-booking__main">
         {formatDate(b.date, true)} · {b.dogName}
-        <small>{getPackage(b.packageId).name} with {b.groomerName} · {formatMoney(b.payment?.finalTotal ?? b.price.total)}</small>
+        <small>{groomLabel(salon, b)} with {b.groomerName} · {formatMoney(b.payment?.finalTotal ?? b.price.total)}</small>
         {(payLine(b) || b.note) && <span className="pay-line">{[payLine(b), b.note && `Note: ${b.note}`].filter(Boolean).join(" · ")}</span>}
       </span>
       <span className={`dw-booking__status dw-tag ${b.status === "booked" ? "dw-tag--outline" : !live ? "" : "dw-tag--accent"}`}>{statusLabels[b.status as keyof typeof statusLabels].short}</span>
@@ -210,10 +212,11 @@ function ClientModal({ client, onClose, onDone }: { client?: Client; onClose: ()
 }
 
 function DogModal({ clientId, dog, onClose, onDone, onRemove }: { clientId: string; dog?: Dog; onClose: () => void; onDone: () => void; onRemove: (d: Dog) => void }) {
+  const { salon } = useSession();
   const [f, setF] = useState({
     name: dog?.name ?? "",
     breed: dog?.breed ?? "",
-    size: (dog?.size ?? "small") as SizeTier,
+    size: (dog?.size ?? offered(salon.sizes)[0]?.id ?? "") as SizeTier,
     weightKg: dog?.weightKg ? String(dog.weightKg) : "",
     sex: dog?.sex ?? "",
     birthDate: dog?.birthDate ?? "",
@@ -252,7 +255,7 @@ function DogModal({ clientId, dog, onClose, onDone, onRemove }: { clientId: stri
       </div>
       <div className="stack-sm">
         <span className="field-label">Size</span>
-        <div className="choice-row">{sizeTiers.map((s) => <button key={s.id} className="dw-chip" aria-pressed={f.size === s.id} onClick={() => setF({ ...f, size: s.id })}>{s.label}</button>)}</div>
+        <div className="choice-row">{choices(salon.sizes, dog?.size).map((s) => <button key={s.id} className="dw-chip" aria-pressed={f.size === s.id} onClick={() => setF({ ...f, size: s.id })}>{s.label}</button>)}</div>
       </div>
       <div className="stack-sm">
         <span className="field-label">Good to know</span>

@@ -12,6 +12,12 @@ export function formatPhone(e164?: string | null): string {
   return `${n.slice(0, 5)} ${n.slice(5)}`;
 }
 
+/** "45", "£45" or "45.50" -> pence. null if it isn't an amount. */
+export function parsePounds(s: string): number | null {
+  const m = s.replace(/[£,\s]/g, "").match(/^(\d+)(?:\.(\d{1,2}))?$/);
+  return m ? Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0")) : null;
+}
+
 export const paymentMethods = [
   { id: "card", label: "Card" },
   { id: "cash", label: "Cash" },

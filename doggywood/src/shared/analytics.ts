@@ -2,7 +2,8 @@
 // against the mock store, against Supabase rows, and in tests.
 
 import { addDays, diffDays, groomerWindow, isoWeekday, rangeDates, salonClosedReason, startOfWeek } from "./calendar";
-import { packages, sizeTiers, temperamentTags, tenant } from "./tenant";
+import { termsOf, type OpeningHours, type SalonSettings } from "./settings";
+import { temperamentTags, tenant } from "./tenant";
 import type { Booking, ClosedDate, Groomer, Leave, Series } from "./types";
 
 export type RangeKey = "week" | "month" | "quarter" | "year";
@@ -33,6 +34,7 @@ const done = (b: Booking) => b.status === "collected";
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0);
 
 export interface AnalyticsInput {
+  salon: SalonSettings;
   bookings: Booking[];
   groomers: Groomer[];
   leave: Leave[];
@@ -43,11 +45,11 @@ export interface AnalyticsInput {
   today: string;
 }
 
-export function availableMinutes(g: Groomer, from: string, to: string, leave: Leave[], closed: ClosedDate[]): number {
+export function availableMinutes(g: Groomer, from: string, to: string, leave: Leave[], closed: ClosedDate[], hours: OpeningHours): number {
   let total = 0;
   for (const d of rangeDates(from, to)) {
-    if (salonClosedReason(d, closed)) continue;
-    const w = groomerWindow(g, d, leave);
+    if (salonClosedReason(d, closed, hours)) continue;
+    const w = groomerWindow(g, d, leave, hours);
     if (!w.ok) continue;
     let mins = w.endMin - w.startMin;
     if (w.partial?.startMin != null && w.partial.endMin != null) mins -= w.partial.endMin - w.partial.startMin;
@@ -63,7 +65,7 @@ export function computeAnalytics(i: AnalyticsInput) {
 
   // Capacity & recurring split
   const perGroomer = i.groomers.map((g) => {
-    const avail = availableMinutes(g, i.from, i.to, i.leave, i.closed);
+    const avail = availableMinutes(g, i.from, i.to, i.leave, i.closed, i.salon.hours);
     const mine = booked.filter((b) => b.groomerId === g.id);
     const mins = mine.reduce((s, b) => s + (b.endMin - b.startMin), 0);
     return {
@@ -94,7 +96,7 @@ export function computeAnalytics(i: AnalyticsInput) {
   // The final bill when the owner recorded one, otherwise the price quoted at booking.
   const takings = (b: Booking) => b.payment?.finalTotal ?? b.price.total;
   const realisedRevenue = realised.reduce((s, b) => s + takings(b), 0);
-  const kept = (b: Booking) => b.payment?.depositKept ?? (b.status === "no_show" && b.depositPaid && tenant.policy.keepDepositOnNoShow);
+  const kept = (b: Booking) => b.payment?.depositKept ?? (b.status === "no_show" && b.depositPaid && termsOf(b).keepDeposit);
   const depositsKept = inRange.filter((b) => (b.status === "no_show" || b.status === "cancelled") && b.depositPaid && kept(b)).reduce((s, b) => s + b.price.deposit, 0);
   const horizon = addDays(i.today, 365);
   const activeSeries = new Set(i.series.filter((s) => s.status === "active").map((s) => s.id));
@@ -118,8 +120,8 @@ export function computeAnalytics(i: AnalyticsInput) {
     projectedVisits: projected.length,
     activeSeries: activeSeries.size,
     averageTicket: realised.length ? Math.round(realisedRevenue / realised.length) : 0,
-    byPackage: packages.map((p) => ({ id: p.id, name: p.name, count: byPkg.get(p.id)?.n ?? 0, average: byPkg.get(p.id) ? Math.round(byPkg.get(p.id)!.sum / byPkg.get(p.id)!.n) : 0 })),
-    bySize: sizeTiers.map((s) => ({ id: s.id, name: s.label, count: bySize.get(s.id)?.n ?? 0, average: bySize.get(s.id) ? Math.round(bySize.get(s.id)!.sum / bySize.get(s.id)!.n) : 0 })),
+    byPackage: i.salon.packages.map((p) => ({ id: p.id, name: p.name, count: byPkg.get(p.id)?.n ?? 0, average: byPkg.get(p.id) ? Math.round(byPkg.get(p.id)!.sum / byPkg.get(p.id)!.n) : 0 })),
+    bySize: i.salon.sizes.map((s) => ({ id: s.id, name: s.label, count: bySize.get(s.id)?.n ?? 0, average: bySize.get(s.id) ? Math.round(bySize.get(s.id)!.sum / bySize.get(s.id)!.n) : 0 })),
     mattingSurcharges: realised.reduce((s, b) => s + b.price.matting, 0),
     addOnTotals: realised.reduce((s, b) => s + b.price.addOns, 0),
     depositsKept,
@@ -165,7 +167,7 @@ export function computeAnalytics(i: AnalyticsInput) {
   const extraBufferDogs = booked.filter((b) => b.intake.temperament.some((t) => tenant.booking.extraBufferFor.includes(t)));
   const mix = {
     perGroomer,
-    bySize: sizeTiers.map((s) => ({ id: s.id, name: s.label, count: booked.filter((b) => b.sizeAtBooking === s.id).length })),
+    bySize: i.salon.sizes.map((s) => ({ id: s.id, name: s.label, count: booked.filter((b) => b.sizeAtBooking === s.id).length })),
     byTemperament: temperamentTags.map((t) => ({ id: t.id, name: t.label, count: booked.filter((b) => b.intake.temperament.includes(t.id)).length })),
     byCoat: (["good", "tangles", "matted"] as const).map((c) => ({ id: c, count: booked.filter((b) => b.intake.coat === c).length })),
     extraBufferDogs: extraBufferDogs.length,

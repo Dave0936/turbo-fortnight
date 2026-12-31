@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { sizeFromWeight, sizeTiers, temperamentTags } from "../../../shared/tenant";
+import { offered, sizeFromWeight, sizeRange } from "../../../shared/settings";
+import { temperamentTags } from "../../../shared/tenant";
 import type { SizeTier, Temperament } from "../../../shared/types";
 import { post } from "../../api";
 import { BackButton, ErrorText, Notice } from "../../components/ui";
@@ -8,7 +9,7 @@ import { useSession } from "../../session";
 
 /** A signed-in client adds another dog to their account. */
 export function AddDog() {
-  const { actor, toast } = useSession();
+  const { actor, salon, toast } = useSession();
   const nav = useNavigate();
   const [f, setF] = useState({ name: "", breed: "", size: "" as SizeTier | "", weightKg: "", sex: "", birthDate: "", temperament: [] as Temperament[], vetNotes: "", socialPhotoConsent: false });
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function AddDog() {
               value={f.weightKg}
               onChange={(e) => {
                 const v = e.target.value.replace(/[^0-9.]/g, "");
-                setF((x) => ({ ...x, weightKg: v, size: Number(v) > 0 ? sizeFromWeight(Number(v)) : x.size }));
+                setF((x) => ({ ...x, weightKg: v, size: Number(v) > 0 ? sizeFromWeight(salon, Number(v)) : x.size }));
               }}
             />
             <span aria-hidden="true">kg</span>
@@ -70,9 +71,9 @@ export function AddDog() {
         </label>
         <span className="field-label">Size</span>
         <div className="choice-row" role="group" aria-label="Size">
-          {sizeTiers.map((s) => (
+          {offered(salon.sizes).map((s) => (
             <button key={s.id} type="button" className="dw-chip" aria-pressed={f.size === s.id} onClick={() => set("size", s.id)}>
-              {s.label} <small>{s.range}</small>
+              {s.label} <small>{sizeRange(salon, s)}</small>
             </button>
           ))}
         </div>

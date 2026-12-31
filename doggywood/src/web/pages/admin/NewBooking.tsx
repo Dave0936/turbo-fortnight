@@ -2,13 +2,14 @@
 // and dog, then the groom, groomer, day and a free time. The server applies
 // the same slot rules as online booking (hours, leave, skills, no clashes).
 import { useEffect, useMemo, useState } from "react";
-import { formatDate, formatTime, isWeekend, salonNow } from "../../../shared/calendar";
+import { closedLine, formatDate, formatTime, isWeekend, salonNow } from "../../../shared/calendar";
 import { formatPhone } from "../../../shared/format";
 import { formatMoney } from "../../../shared/scheduling";
-import { packages, sizeTiers } from "../../../shared/tenant";
+import { offered } from "../../../shared/settings";
 import type { CoatCondition, Groomer, SizeTier } from "../../../shared/types";
 import { api, post } from "../../api";
 import { ErrorText, Modal, useLoad } from "../../components/ui";
+import { useSession } from "../../session";
 
 interface ClientRow {
   id: string;
@@ -26,13 +27,18 @@ export function NewBookingModal({ date, groomers, clientId, dogId, onClose, onDo
   onClose: () => void;
   onDone: (b: { dogName: string; date: string; startMin: number }) => void;
 }) {
+  const { salon } = useSession();
+  const packages = offered(salon.packages);
+  const sizes = offered(salon.sizes);
+  const addOns = offered(salon.addOns);
   const clients = useLoad<{ clients: ClientRow[] }>("/admin/clients");
   const [q, setQ] = useState("");
   const [client, setClient] = useState<ClientRow | "new" | null>(null);
   const [newClient, setNewClient] = useState({ firstName: "", lastName: "", mobile: "" });
   const [dog, setDog] = useState<ClientRow["dogs"][number] | "new" | null>(null);
-  const [newDog, setNewDog] = useState<{ name: string; breed: string; size: SizeTier }>({ name: "", breed: "", size: "small" });
-  const [packageId, setPackageId] = useState("full_groom");
+  const [newDog, setNewDog] = useState<{ name: string; breed: string; size: SizeTier }>({ name: "", breed: "", size: sizes[0]?.id ?? "" });
+  const [packageId, setPackageId] = useState(packages[0]?.id ?? "");
+  const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [coat, setCoat] = useState<CoatCondition>("good");
   const [groomerId, setGroomerId] = useState("");
   const today = salonNow().date;
@@ -65,10 +71,10 @@ export function NewBookingModal({ date, groomers, clientId, dogId, onClose, onDo
   const size: SizeTier = dog && dog !== "new" ? dog.size : newDog.size;
   const dogReady = dog === "new" ? !!(newDog.name.trim() && newDog.breed.trim()) : !!dog;
   const avail = useLoad<any>(
-    dogReady && !isWeekend(day) ? `/availability?packageId=${packageId}&size=${size}&coat=${coat}&date=${day}&from=${day}&days=1${groomerId ? `&groomerId=${groomerId}` : ""}` : null,
-    [packageId, size, coat, day, groomerId, dogReady],
+    dogReady && !isWeekend(day) ? `/availability?packageId=${packageId}&size=${size}&coat=${coat}&addOns=${addOnIds.join(",")}&date=${day}&from=${day}&days=1${groomerId ? `&groomerId=${groomerId}` : ""}` : null,
+    [packageId, addOnIds, size, coat, day, groomerId, dogReady],
   );
-  useEffect(() => setStartMin(null), [packageId, size, coat, day, groomerId]);
+  useEffect(() => setStartMin(null), [packageId, addOnIds, size, coat, day, groomerId]);
 
   const save = async () => {
     setError(null);
@@ -88,6 +94,7 @@ export function NewBookingModal({ date, groomers, clientId, dogId, onClose, onDo
       const full = d && "temperament" in d ? (d as any) : await api<any>(`/dogs/${d!.id}`).then((r) => r.dog).catch(() => null);
       await post("/admin/bookings", {
         packageId,
+        addOnIds,
         date: day,
         startMin,
         groomerId: groomerId || null,
@@ -157,7 +164,7 @@ export function NewBookingModal({ date, groomers, clientId, dogId, onClose, onDo
                 <label className="dw-field">Breed<input className="dw-input" value={newDog.breed} onChange={(e) => setNewDog({ ...newDog, breed: e.target.value })} /></label>
               </div>
               <div className="row wrap" style={{ gap: 8 }} role="group" aria-label="Size">
-                {sizeTiers.map((s) => <button key={s.id} className="dw-chip" aria-pressed={newDog.size === s.id} onClick={() => setNewDog({ ...newDog, size: s.id })}>{s.label}</button>)}
+                {sizes.map((s) => <button key={s.id} className="dw-chip" aria-pressed={newDog.size === s.id} onClick={() => setNewDog({ ...newDog, size: s.id })}>{s.label}</button>)}
               </div>
             </div>
           )}
@@ -188,11 +195,16 @@ export function NewBookingModal({ date, groomers, clientId, dogId, onClose, onDo
             </label>
             <label className="dw-field">Day<input className="dw-input" type="date" min={today} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
           </div>
-          <span className="sub2">{formatDate(day, true)}{price !== undefined ? ` · ${formatMoney(price)} estimate` : ""}</span>
+          {addOns.length > 0 && (
+            <div className="row wrap" style={{ gap: 8 }} role="group" aria-label="Extras">
+              {addOns.map((a) => <button key={a.id} className="dw-chip" aria-pressed={addOnIds.includes(a.id)} onClick={() => setAddOnIds(addOnIds.includes(a.id) ? addOnIds.filter((x) => x !== a.id) : [...addOnIds, a.id])}>{a.name}{a.price > 0 && ` · ${formatMoney(a.price)}`}</button>)}
+            </div>
+          )}
+          <span className="sub2">{formatDate(day, true)}{price !== undefined ? ` · ${formatMoney(price)}${salon.pricesConfirmed ? "" : " estimate"}` : ""}</span>
           {isWeekend(day) ? (
             <p className="sub2">The salon is closed at weekends.</p>
           ) : avail.data?.days?.[0]?.closedReason ? (
-            <p className="sub2">Closed: {avail.data.days[0].closedReason}.</p>
+            <p className="sub2">{closedLine(avail.data.days[0].closedReason)}</p>
           ) : (
             <div className="slot-grid" role="group" aria-label="Time">
               {slots.map((s) => (

@@ -1,6 +1,7 @@
 // End-to-end API checks against the Hono app with the in-memory store.
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
+import { addDays, salonNow } from "../src/shared/calendar";
 import { freshEnv, testMode, withQueryCap } from "./helpers/env";
 
 let env = freshEnv();
@@ -86,7 +87,7 @@ describe("API", () => {
   it("previews and saves a yearly series, bulk edits the future and cancels the rest", async () => {
     const dogs = (await call("/api/admin/dogs", { persona: "owner" })).body.dogs;
     const bella = dogs.find((d: any) => d.name === "Bella");
-    const req = { dogId: bella.id, packageId: "full_groom", groomerId: "gr_kerry", intervalWeeks: 8, weekday: 3, startMin: 600, startDate: "2027-01-06" };
+    const req = { dogId: bella.id, packageId: "full_groom", groomerId: "gr_kerry", intervalWeeks: 8, weekday: 3, startMin: 600, startDate: addDays(salonNow().date, 6) };
     const p = await call("/api/admin/series/preview", { method: "POST", persona: "owner", json: req });
     expect(p.status).toBe(200);
     expect(p.body.rows.length).toBeGreaterThanOrEqual(6);
@@ -106,13 +107,13 @@ describe("API", () => {
   });
 
   it("cancelling offers a Facebook draft; photos need consent", async () => {
-    const cal = await call("/api/admin/bookings?from=2027-01-04&to=2027-02-28", { persona: "owner" });
+    const cal = await call(`/api/admin/bookings?from=${addDays(salonNow().date, 1)}&to=${addDays(salonNow().date, 60)}`, { persona: "owner" });
     const b = cal.body.bookings.find((x: any) => x.status === "booked");
     const c = await call(`/api/admin/bookings/${b.id}/cancel`, { method: "POST", persona: "owner", json: {} });
     expect(c.body.facebookDraft.caption).toMatch(/Slot just opened/);
     const dogs = (await call("/api/admin/dogs", { persona: "owner" })).body.dogs;
     const noConsent = dogs.find((d: any) => !d.socialPhotoConsent);
-    const blocked = await call("/api/admin/facebook/posts", { method: "POST", persona: "owner", json: { action: "draft", caption: "Hi", dogId: noConsent.id, afterUrl: "/assets/photos/after.jpg" } });
+    const blocked = await call("/api/admin/facebook/posts", { method: "POST", persona: "owner", json: { action: "draft", caption: "Hi", dogId: noConsent.id, photoUrl: "/assets/photos/after.jpg" } });
     expect(blocked.status).toBe(403);
     const now = await call("/api/admin/facebook/posts", { method: "POST", persona: "owner", json: { action: "now", caption: "Hello Livingston" } });
     expect(now.status).toBe(201);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { addDays, formatDate, formatTime, parseTime, salonNow } from "../../../shared/calendar";
 import { formatMoney } from "../../../shared/scheduling";
-import { getPackage, packages } from "../../../shared/tenant";
+import { choices, groomLabel, offered, sizeLabel, type OpeningHours } from "../../../shared/settings";
 import type { Booking, Groomer, Series as SeriesT } from "../../../shared/types";
 import { patch, post } from "../../api";
 import { ErrorText, Modal, Notice, useLoad } from "../../components/ui";
@@ -13,9 +13,14 @@ import { AdminLayout } from "./AdminLayout";
 
 type Row = { occurrence: number; targetDate: string; date: string; startMin: number; groomerId: string; status: "clear" | "moved" | "manual" | "unresolved"; conflict?: string; reason?: string };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-const TIMES = Array.from({ length: 15 }, (_, i) => 540 + i * 30);
+/** Start times on the half hour, up to an hour before closing, plus the one already chosen. */
+const startTimes = (h: OpeningHours, chosen: number) => {
+  const out = Array.from({ length: Math.max(1, (h.closeMin - h.openMin) / 30 - 1) }, (_, i) => h.openMin + i * 30);
+  return out.includes(chosen) ? out : [...out, chosen].sort((a, b) => a - b);
+};
 
 export function SeriesList() {
+  const { salon } = useSession();
   const [status, setStatus] = useState("active");
   const [groomer, setGroomer] = useState("");
   const { data } = useLoad<{ series: any[] }>(`/admin/series?status=${status}&groomer=${groomer}`, [status, groomer]);
@@ -40,7 +45,7 @@ export function SeriesList() {
           {data?.series.map((s) => (
             <tr key={s.id}>
               <td data-label="Dog"><b>{s.dogName}</b></td>
-              <td data-label="Package">{getPackage(s.packageId).name}</td>
+              <td data-label="Package">{groomLabel(salon, s)}</td>
               <td data-label="Every">{s.intervalWeeks} weeks</td>
               <td data-label="Slot">{WEEKDAYS[s.weekday - 1]} {formatTime(s.startMin)}</td>
               <td data-label="Groomer">{s.groomerName}</td>
@@ -59,7 +64,8 @@ export function SeriesList() {
 }
 
 export function SeriesNew() {
-  const { toast } = useSession();
+  const { toast, salon } = useSession();
+  const packages = offered(salon.packages);
   const nav = useNavigate();
   const dogs = useLoad<{ dogs: any[] }>("/admin/dogs");
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
@@ -74,6 +80,13 @@ export function SeriesNew() {
     if (!f.dogId && dogs.data?.dogs[0]) setF((x) => ({ ...x, dogId: dogs.data!.dogs.find((d) => d.name === "Biscuit")?.id ?? dogs.data!.dogs[0].id }));
     if (!f.groomerId && groomers.data?.groomers[0]) setF((x) => ({ ...x, groomerId: groomers.data!.groomers.find((g) => g.active)!.id }));
   }, [dogs.data, groomers.data, f.dogId, f.groomerId]);
+
+  // Start on something the salon still offers, on a day it's open.
+  useEffect(() => {
+    const { days } = salon.hours;
+    if (packages.length) setF((x) => ({ ...x, packageId: packages.some((p) => p.id === x.packageId) ? x.packageId : packages[0].id, weekday: days.includes(x.weekday) ? x.weekday : days[0] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salon]);
 
   const body = useMemo(() => ({ ...f, overrides }), [f, overrides]);
   useEffect(() => {
@@ -110,13 +123,13 @@ export function SeriesNew() {
           <div className="stack-sm">
             <span className="label">Weekday</span>
             <div className="row wrap" style={{ gap: 8 }}>
-              {WEEKDAYS.map((d, i) => <button key={d} className="dw-chip" aria-pressed={f.weekday === i + 1} onClick={() => { setF({ ...f, weekday: i + 1 }); setOverrides({}); }}>{d}</button>)}
+              {WEEKDAYS.map((d, i) => <button key={d} className="dw-chip" aria-pressed={f.weekday === i + 1} disabled={!salon.hours.days.includes(i + 1)} onClick={() => { setF({ ...f, weekday: i + 1 }); setOverrides({}); }}>{d}</button>)}
             </div>
           </div>
           <div className="grid-2">
             <label className="dw-field">Time
               <select className="dw-input select" value={f.startMin} onChange={(e) => { setF({ ...f, startMin: Number(e.target.value) }); setOverrides({}); }}>
-                {TIMES.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}
+                {startTimes(salon.hours, f.startMin).map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}
               </select>
             </label>
             <label className="dw-field">First visit on/after
@@ -130,7 +143,7 @@ export function SeriesNew() {
           </label>
           <label className="dw-check"><input type="checkbox" checked={f.sendYearSummary} onChange={(e) => setF({ ...f, sendYearSummary: e.target.checked })} />Send the owner one schedule for the year (SMS + email)</label>
           <label className="dw-check"><input type="checkbox" checked={f.reminders48h} onChange={(e) => setF({ ...f, reminders48h: e.target.checked })} />Remind them 48 hours before each visit</label>
-          {dog && <p className="sub2">{dog.name}: {dog.size} · {dog.temperament.join(", ") || "no temperament flags"}. Only the owner can reserve a year; clients book one visit at a time.</p>}
+          {dog && <p className="sub2">{dog.name}: {sizeLabel(salon, dog.size).toLowerCase()} · {dog.temperament.join(", ") || "no temperament flags"}. Only the owner can reserve a year; clients book one visit at a time.</p>}
         </section>
 
         <section className="stack">
@@ -193,6 +206,7 @@ export function SeriesNew() {
 }
 
 function ShiftModal({ row, onClose, onSave, onReset }: { row: { date: string; startMin: number; targetDate: string }; onClose: () => void; onSave: (date: string, startMin: number) => void; onReset?: () => void }) {
+  const { salon } = useSession();
   const [date, setDate] = useState(row.date);
   const [time, setTime] = useState(formatTime(row.startMin));
   return (
@@ -205,7 +219,7 @@ function ShiftModal({ row, onClose, onSave, onReset }: { row: { date: string; st
       </div>
       <div className="grid-2">
         <label className="dw-field">Date<input className="dw-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="dw-field">Time<input className="dw-input" type="time" step={1800} min="09:00" max="16:30" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+        <label className="dw-field">Time<input className="dw-input" type="time" step={1800} min={formatTime(salon.hours.openMin)} max={formatTime(salon.hours.closeMin - 30)} value={time} onChange={(e) => setTime(e.target.value)} /></label>
       </div>
       <p className="sub2">Weekends, bank holidays and clashes are re-checked as soon as you save.</p>
       <div className="row" style={{ gap: 12 }}>
@@ -218,7 +232,7 @@ function ShiftModal({ row, onClose, onSave, onReset }: { row: { date: string; st
 
 export function SeriesDetail() {
   const { id } = useParams();
-  const { toast } = useSession();
+  const { toast, salon } = useSession();
   const confirm = useConfirm();
   const { data, reload } = useLoad<{ series: SeriesT; bookings: Booking[]; dog: any; client: any }>(`/admin/series/${id}`, [id]);
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
@@ -242,7 +256,7 @@ export function SeriesDetail() {
       action={<Link to="/admin/series" className="dw-btn dw-btn--outline dw-btn--sm">All series</Link>}
     >
       <p className="sub1">
-        {getPackage(s.packageId).name} · {WEEKDAYS[s.weekday - 1]}s at {formatTime(s.startMin)} with {gName(s.groomerId)} · {visits.length ? `${formatDate(visits[0].date)} to ${formatDate(visits[visits.length - 1].date)}` : "no visits"} · {data.client?.firstName} {data.client?.lastName}{data.client?.mobile && <> · <a href={`tel:${data.client.mobile}`}>{formatPhone(data.client.mobile)}</a></>} · <b>{s.status}</b>
+        {groomLabel(salon, s)} · {WEEKDAYS[s.weekday - 1]}s at {formatTime(s.startMin)} with {gName(s.groomerId)} · {visits.length ? `${formatDate(visits[0].date)} to ${formatDate(visits[visits.length - 1].date)}` : "no visits"} · {data.client?.firstName} {data.client?.lastName}{data.client?.mobile && <> · <a href={`tel:${data.client.mobile}`}>{formatPhone(data.client.mobile)}</a></>} · <b>{s.status}</b>
       </p>
       <div className="cols">
         <section className="dw-card stack">
@@ -255,12 +269,12 @@ export function SeriesDetail() {
           </label>
           <label className="dw-field">Package
             <select className="dw-input select" value={edit.packageId} onChange={(e) => setEdit({ ...edit, packageId: e.target.value })}>
-              {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {choices(salon.packages, s.packageId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
           <label className="dw-field">Time
             <select className="dw-input select" value={edit.startMin} onChange={(e) => setEdit({ ...edit, startMin: Number(e.target.value) })}>
-              {TIMES.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}
+              {startTimes(salon.hours, edit.startMin).map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}
             </select>
           </label>
           <ErrorText error={error} />

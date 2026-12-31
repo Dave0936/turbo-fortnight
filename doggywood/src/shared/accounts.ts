@@ -3,7 +3,7 @@
 // and a full sheet for the accountant). Amounts are in pence.
 import { salonNow } from "./calendar";
 import { paymentMethods } from "./format";
-import { getPackage } from "./tenant";
+import { packageOf, type SalonSettings } from "./settings";
 import type { Booking, Client, Dog, PaymentMethod } from "./types";
 
 export type AccountsFormat = "xero" | "quickbooks" | "full";
@@ -32,7 +32,7 @@ const dayOf = (iso: string) => salonNow(new Date(iso)).date;
  * - The final payment counts on the day it was taken, less any deposit already in.
  * - A cancelled booking whose paid deposit wasn't kept is a refund, dated the day it was cancelled.
  */
-export function accountLines(bookings: Booking[], clients: Client[], dogs: Dog[], from: string, to: string, method?: string): AccountLine[] {
+export function accountLines(salon: SalonSettings, bookings: Booking[], clients: Client[], dogs: Dog[], from: string, to: string, method?: string): AccountLine[] {
   const out: AccountLine[] = [];
   const inRange = (d: string) => d >= from && d <= to;
   for (const b of bookings) {
@@ -41,7 +41,7 @@ export function accountLines(bookings: Booking[], clients: Client[], dogs: Dog[]
       reference: b.reference,
       client: cl ? `${cl.firstName} ${cl.lastName}`.trim() : "",
       dog: dogs.find((d) => d.id === b.dogId)?.name ?? "",
-      service: getPackage(b.packageId).name,
+      service: packageOf(salon, b.packageId).name,
       groomDate: b.date,
     };
     const p = b.payment ?? {};

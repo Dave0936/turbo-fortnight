@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { hoursText } from "../../../shared/settings";
 import { Icon } from "../../components/Icon";
 import { InstallPrompt } from "../../components/InstallPrompt";
 import { LOGO_BLACK } from "../../components/ui";
@@ -25,7 +26,7 @@ export function Welcome() {
         </div>
         <section className="welcome__sheet" aria-label="Welcome">
           <h1 className="welcome__title">Fresh, fluffy &amp; home by teatime</h1>
-          <p className="welcome__meta">Craigshill Mall, Livingston · Mon–Fri, 09:00–17:00</p>
+          <p className="welcome__meta">Craigshill Mall, Livingston{tenant && ` · ${hoursText(tenant.salon.hours)}`}</p>
           <div className="welcome__actions">
             <Link to="/home" className="dw-btn dw-btn--accent dw-btn--block">
               Book a groom <Icon name="arrow-forward" size={20} />

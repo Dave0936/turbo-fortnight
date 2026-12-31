@@ -1,6 +1,7 @@
 // Calendar helpers: salon-local dates, weekdays, Scottish bank holidays
 // and closed-day reasons. Pure functions, safe in Workers and browsers.
 
+import { dayPlural, type OpeningHours } from "./settings";
 import { tenant } from "./tenant";
 import type { ClosedDate, Groomer, Leave } from "./types";
 
@@ -87,12 +88,7 @@ export function dayOfMonth(date: string): number {
   return toUTC(date).getUTCDate();
 }
 
-/** 570 -> "09:30" */
-export function formatTime(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
+export { formatTime } from "./time";
 
 export function parseTime(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
@@ -135,9 +131,9 @@ export function bankHoliday(date: string): string | null {
 }
 
 /** Why the salon is shut on a date, or null if open. */
-export function salonClosedReason(date: string, closed: ClosedDate[] = []): string | null {
+export function salonClosedReason(date: string, closed: ClosedDate[], hours: OpeningHours): string | null {
   if (isWeekend(date)) return "Closed weekends";
-  if (!(tenant.hours.days as readonly number[]).includes(isoWeekday(date))) return "Closed";
+  if (!hours.days.includes(isoWeekday(date))) return `Closed ${dayPlural(isoWeekday(date))}`;
   const extra = closed.find((c) => c.date === date);
   if (extra?.kind === "open_override") return null;
   if (extra) return extra.reason;
@@ -145,6 +141,9 @@ export function salonClosedReason(date: string, closed: ClosedDate[] = []): stri
   if (bh) return `${bh} (bank holiday)`;
   return null;
 }
+
+/** "Closed Mondays." or "Closed: Staff training." */
+export const closedLine = (reason: string): string => (reason.startsWith("Closed ") ? `${reason}.` : `Closed: ${reason}.`);
 
 /** Leave that covers a date for a groomer, if any. */
 export function leaveOn(groomerId: string, date: string, leave: Leave[]): Leave | undefined {
@@ -156,12 +155,13 @@ export function groomerWindow(
   g: Groomer,
   date: string,
   leave: Leave[],
+  hours: OpeningHours,
 ): { ok: true; startMin: number; endMin: number; partial?: Leave } | { ok: false; reason: string } {
   if (!g.active) return { ok: false, reason: `${g.name} is no longer active` };
   if (!g.working.days.includes(isoWeekday(date))) return { ok: false, reason: `${g.name} doesn't work ${dowShort(date)}s` };
   const l = leaveOn(g.id, date, leave);
-  const startMin = Math.max(g.working.startMin, tenant.hours.openMin);
-  const endMin = Math.min(g.working.endMin, tenant.hours.closeMin);
+  const startMin = Math.max(g.working.startMin, hours.openMin);
+  const endMin = Math.min(g.working.endMin, hours.closeMin);
   if (l && l.startMin == null) {
     const what = l.kind === "sick" ? "off sick" : l.kind === "holiday" ? "on leave" : "unavailable";
     return { ok: false, reason: `${g.name} ${what} on ${formatDate(date)}` };

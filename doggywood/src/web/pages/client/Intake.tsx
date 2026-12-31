@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { dogPhoto } from "../../../shared/breeds";
 import { formatDate, formatTime } from "../../../shared/calendar";
-import { sizeFromWeight, sizeTiers, temperamentTags, tenant as tenantConfig } from "../../../shared/tenant";
+import { offered, sizeFromWeight, sizeRange, termsNow } from "../../../shared/settings";
+import { temperamentTags } from "../../../shared/tenant";
 import { formatMoney } from "../../../shared/scheduling";
 import type { CoatCondition } from "../../../shared/types";
 import { api, post } from "../../api";
@@ -11,11 +12,12 @@ import { BackButton, ErrorText, Notice } from "../../components/ui";
 import { useSession } from "../../session";
 
 export function Intake() {
-  const { draft, setDraft, actor, tenant, resetDraft } = useSession();
+  const { draft, setDraft, actor, tenant, salon, refreshSalon, resetDraft } = useSession();
   const nav = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [slotCheck, setSlotCheck] = useState<{ ok: boolean; alternatives: { startMin: number; label: string }[]; price?: any; extra?: string } | null>(null);
+  const [slotCheck, setSlotCheck] = useState<{ ok: boolean; alternatives: { startMin: number; label: string }[]; price?: any; extra?: string; details: string } | null>(null);
+  const [recheck, setRecheck] = useState(0);
 
   useEffect(() => {
     if (!draft.date || draft.startMin == null) nav("/book", { replace: true });
@@ -26,20 +28,22 @@ export function Intake() {
   }, []);
 
   // Coat, size and temperament change the slot length: re-check the chosen time.
+  const details = String(new URLSearchParams({ packageId: draft.packageId, addOns: draft.addOnIds.join(","), size: draft.dog.size, temperament: draft.temperament.join(","), coat: draft.coat, from: draft.date ?? "", days: "1", date: draft.date ?? "", ...(draft.groomerId ? { groomerId: draft.groomerId } : {}) }));
   useEffect(() => {
     if (!draft.date || draft.startMin == null) return;
-    const q = new URLSearchParams({ packageId: draft.packageId, size: draft.dog.size, temperament: draft.temperament.join(","), coat: draft.coat, from: draft.date, days: "1", date: draft.date, ...(draft.groomerId ? { groomerId: draft.groomerId } : {}) });
     const t = setTimeout(() => {
-      api<any>(`/availability?${q}`).then((a) => {
+      api<any>(`/availability?${details}`).then((a) => {
         const ok = a.slots.some((s: any) => s.startMin === draft.startMin && s.available);
         const alternatives = a.slots.filter((s: any) => s.available).sort((x: any, y: any) => Math.abs(x.startMin - draft.startMin!) - Math.abs(y.startMin - draft.startMin!)).slice(0, 4);
-        setSlotCheck({ ok, alternatives, price: a.price, extra: a.plan.extraTimeReason });
-      });
+        setSlotCheck({ ok, alternatives, price: a.price, extra: a.plan.extraTimeReason, details });
+      }, () => {});
     }, 250);
     return () => clearTimeout(t);
-  }, [draft.date, draft.startMin, draft.packageId, draft.dog.size, draft.temperament, draft.coat, draft.groomerId]);
+  }, [draft.date, draft.startMin, details, recheck]);
 
+  const deposit = salon.policy.depositEnabled ? formatMoney(slotCheck?.price?.deposit ?? salon.policy.depositAmount) : null;
   const dogName = draft.dog.name || "your dog";
+  const size = salon.sizes.find((z) => z.id === draft.dog.size);
   const set = (k: keyof typeof draft.dog, v: string | number | undefined) => setDraft((d) => ({ ...d, dog: { ...d.dog, [k]: v } }));
   const setOwner = (k: keyof typeof draft.owner, v: string) => setDraft((d) => ({ ...d, owner: { ...d.owner, [k]: v } }));
   const toggleTemp = (t: (typeof temperamentTags)[number]["id"]) =>
@@ -56,7 +60,7 @@ export function Intake() {
     setError(null);
     if (!draft.dog.name.trim() || !draft.dog.breed.trim()) return setError("Please add your dog's name and breed");
     if (!draft.owner.firstName.trim() || !draft.owner.mobile.trim()) return setError("Please add your name and mobile so we can text you");
-    if (!draft.policyAccepted) return setError("Please agree to the deposit and cancellation policy");
+    if (!draft.policyAccepted) return setError(`Please agree to the ${deposit ? "deposit and " : ""}cancellation policy`);
     if (slotCheck && !slotCheck.ok) return setError("Your chosen time no longer fits. Pick one of the times above.");
     setBusy(true);
     try {
@@ -64,6 +68,8 @@ export function Intake() {
       const res = await post<any>("/bookings", {
         packageId: draft.packageId,
         addOnIds: draft.addOnIds,
+        // What's on the screen now, so a change of price or policy is never sprung on anyone.
+        shown: tenant && slotCheck?.price && slotCheck.details === details ? { total: slotCheck.price.total, deposit: slotCheck.price.deposit, terms: termsNow(salon) } : undefined,
         date: draft.date,
         startMin: draft.startMin,
         groomerId: draft.groomerId,
@@ -77,12 +83,12 @@ export function Intake() {
       nav(`/confirmed/${res.booking.id}?t=${res.booking.accessToken}`);
     } catch (e) {
       setError((e as Error).message);
+      refreshSalon().catch(() => {});
+      setRecheck((n) => n + 1);
     } finally {
       setBusy(false);
     }
   }
-
-  const deposit = tenant?.policy.depositEnabled ? formatMoney(tenant.policy.depositAmount) : null;
 
   return (
     <div className="phone">
@@ -142,20 +148,20 @@ export function Intake() {
             <span className="input-suffix" style={{ maxWidth: 180 }}>
               <input className="dw-input" inputMode="decimal" value={draft.dog.weightKg ?? ""} onChange={(e) => {
                 const kg = Number(e.target.value);
-                setDraft((d) => ({ ...d, dog: { ...d.dog, weightKg: kg || undefined, size: kg ? sizeFromWeight(kg) : d.dog.size } }));
+                setDraft((d) => ({ ...d, dog: { ...d.dog, weightKg: kg || undefined, size: kg ? sizeFromWeight(salon, kg) : d.dog.size } }));
               }} />
               <span aria-hidden="true">kg</span>
             </span>
           </label>
           <h2 className="label">Size</h2>
           <div className="chips-eq" role="group" aria-label="Size">
-            {sizeTiers.map((s) => (
-              <button key={s.id} type="button" className="dw-chip" aria-pressed={draft.dog.size === s.id} onClick={() => set("size", s.id)} title={s.range}>
+            {offered(salon.sizes).map((s) => (
+              <button key={s.id} type="button" className="dw-chip" aria-pressed={draft.dog.size === s.id} onClick={() => set("size", s.id)} title={sizeRange(salon, s)}>
                 {s.label}
               </button>
             ))}
           </div>
-          <span className="sub2">{sizeTiers.find((s) => s.id === draft.dog.size)?.range}</span>
+          <span className="sub2">{size && sizeRange(salon, size)}</span>
         </section>
 
         <section className="section">
@@ -169,7 +175,7 @@ export function Intake() {
           </div>
           {draft.coat === "matted" && (
             <Notice>
-              Matting may need a quick consultation and a de-matting surcharge{tenant ? ` (from ${formatMoney(tenantConfig.booking.mattingSurcharge)})` : ""}, confirmed at drop-off before we start.
+              Matting may need a quick consultation and a de-matting surcharge{tenant && salon.matting.price > 0 ? ` (from ${formatMoney(salon.matting.price)})` : ""}, confirmed at drop-off before we start.
             </Notice>
           )}
         </section>
@@ -219,10 +225,10 @@ export function Intake() {
             <input type="checkbox" checked={draft.policyAccepted} onChange={(e) => setDraft({ policyAccepted: e.target.checked })} />
             <span>
               I agree to the {deposit ? `${deposit} deposit and ` : ""}
-              {tenant?.policy.cancellationHours ?? 48}-hour cancellation policy
+              {salon.policy.cancellationHours}-hour cancellation policy
             </span>
           </label>
-          {tenant && <p className="sub2">{tenant.policy.wording}</p>}
+          {tenant && <p className="sub2">{salon.policy.wording}</p>}
         </div>
         {slotCheck?.price && (
           <p className="sub1">

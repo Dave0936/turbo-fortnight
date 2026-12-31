@@ -1,7 +1,8 @@
 // Slot length, pricing and availability. Used by the API (authoritative)
 // and the web app (for instant previews).
 
-import { addOns, getPackage, tenant } from "./tenant";
+import { packageOf, sizeOf, type OpeningHours, type SalonSettings } from "./settings";
+import { tenant } from "./tenant";
 import { formatDate, formatTime, groomerWindow, salonClosedReason, addDays, salonNow } from "./calendar";
 import type { Booking, ClosedDate, CoatCondition, Groomer, Leave, SizeTier, SkillTag, Temperament } from "./types";
 
@@ -20,13 +21,13 @@ export interface SlotPlan {
   extraTimeReason?: string;
 }
 
-export function planDuration(packageId: string, f: DogFactors, addOnIds: string[] = []): SlotPlan {
-  const pkg = getPackage(packageId);
+export function planDuration(s: SalonSettings, packageId: string, f: DogFactors, addOnIds: string[] = []): SlotPlan {
+  const pkg = packageOf(s, packageId);
   const b = tenant.booking;
   let groomMin = pkg.durationMin;
-  if (pkg.sizeScales) groomMin += b.sizeUpliftMin[f.size];
-  groomMin += addOnIds.reduce((s, id) => s + (addOns.find((a) => a.id === id)?.durationMin ?? 0), 0);
-  if (f.coat === "matted") groomMin += b.mattingExtraMin;
+  if (pkg.sizeScales) groomMin += sizeOf(s, f.size).extraMin;
+  groomMin += addOnIds.reduce((n, id) => n + (s.addOns.find((a) => a.id === id)?.durationMin ?? 0), 0);
+  if (f.coat === "matted") groomMin += s.matting.minutes;
   const extra = f.temperament.filter((t) => b.extraBufferFor.includes(t));
   const bufferMin = b.bufferMin + (extra.length ? b.extraBufferMin : 0);
   return {
@@ -37,14 +38,14 @@ export function planDuration(packageId: string, f: DogFactors, addOnIds: string[
   };
 }
 
-export function priceFor(packageId: string, f: DogFactors, addOnIds: string[] = []): Booking["price"] {
-  const pkg = getPackage(packageId);
+export function priceFor(s: SalonSettings, packageId: string, f: DogFactors, addOnIds: string[] = []): Booking["price"] {
+  const pkg = packageOf(s, packageId);
   const base = pkg.basePrice;
-  const sizeUplift = pkg.sizeScales ? tenant.booking.sizeUpliftPrice[f.size] : 0;
-  const addOnTotal = addOnIds.reduce((s, id) => s + (addOns.find((a) => a.id === id)?.price ?? 0), 0);
-  const matting = f.coat === "matted" ? tenant.booking.mattingSurcharge : 0;
+  const sizeUplift = pkg.sizeScales ? sizeOf(s, f.size).extraPrice : 0;
+  const addOnTotal = addOnIds.reduce((n, id) => n + (s.addOns.find((a) => a.id === id)?.price ?? 0), 0);
+  const matting = f.coat === "matted" ? s.matting.price : 0;
   const total = base + sizeUplift + addOnTotal + matting;
-  const deposit = tenant.policy.depositEnabled ? Math.min(tenant.policy.depositAmount, total) : 0;
+  const deposit = s.policy.depositEnabled ? Math.min(s.policy.depositAmount, total) : 0;
   return { base, sizeUplift, addOns: addOnTotal, matting, total, deposit };
 }
 
@@ -52,12 +53,14 @@ export function formatMoney(pence: number): string {
   return `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 }
 
-export function requiredSkills(packageId: string, f: DogFactors): SkillTag[] {
-  const pkg = getPackage(packageId);
+export function requiredSkills(salon: SalonSettings, packageId: string, f: DogFactors): SkillTag[] {
+  const pkg = packageOf(salon, packageId);
   const s = new Set<SkillTag>(pkg.requiresSkills ?? []);
-  for (const k of tenant.booking.skillsForSize[f.size] ?? []) s.add(k);
+  const bySize = sizeOf(salon, f.size).needsSkill;
+  if (bySize) s.add(bySize);
   for (const t of f.temperament) for (const k of tenant.booking.skillsForTemperament[t] ?? []) s.add(k);
-  return [...s];
+  // A skill the owner has removed can't be asked for.
+  return [...s].filter((k) => salon.skills.some((x) => x.id === k));
 }
 
 /** Skills that make a groomer a better match (preferred, not required). */
@@ -69,13 +72,15 @@ export function preferredSkills(f: DogFactors): SkillTag[] {
 }
 
 export interface Ctx {
+  salon: SalonSettings;
   groomers: Groomer[];
   leave: Leave[];
   closed: ClosedDate[];
   bookings: Booking[]; // existing bookings (any status; cancelled are ignored)
 }
 
-const blocking = (b: Booking) => b.status !== "cancelled" && b.status !== "no_show";
+/** Whether a booking still takes up its groomer's time. */
+export const blocking = (b: Pick<Booking, "status">) => b.status !== "cancelled" && b.status !== "no_show";
 
 export function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
   return aStart < bEnd && bStart < aEnd;
@@ -90,9 +95,9 @@ export function groomerFree(
   totalMin: number,
   ignoreBookingIds: string[] = [],
 ): { ok: true } | { ok: false; reason: string; clash?: Booking } {
-  const closed = salonClosedReason(date, ctx.closed);
+  const closed = salonClosedReason(date, ctx.closed, ctx.salon.hours);
   if (closed) return { ok: false, reason: closed };
-  const w = groomerWindow(g, date, ctx.leave);
+  const w = groomerWindow(g, date, ctx.leave, ctx.salon.hours);
   if (!w.ok) return { ok: false, reason: w.reason };
   const endMin = startMin + totalMin;
   if (startMin < w.startMin || endMin > w.endMin) return { ok: false, reason: `Outside ${g.name}'s hours (${formatTime(w.startMin)}–${formatTime(w.endMin)})` };
@@ -144,7 +149,7 @@ export function slotsFor(
   totalMin: number,
   opts: { groomerId?: string | null; required?: SkillTag[]; now?: { date: string; minute: number } } = {},
 ): Slot[] {
-  const { openMin, closeMin } = tenant.hours;
+  const { openMin, closeMin } = ctx.salon.hours;
   const step = tenant.booking.slotStepMin;
   const now = opts.now ?? salonNow();
   const pool = ctx.groomers.filter((g) => g.active && (!opts.groomerId || g.id === opts.groomerId) && hasSkills(g, opts.required ?? []));
@@ -167,7 +172,7 @@ export function daysFrom(ctx: Ctx, from: string, count: number, totalMin: number
   const out: DayInfo[] = [];
   for (let i = 0; i < count; i++) {
     const date = addDays(from, i);
-    const closedReason = salonClosedReason(date, ctx.closed);
+    const closedReason = salonClosedReason(date, ctx.closed, ctx.salon.hours);
     out.push({ date, closedReason, available: !closedReason && slotsFor(ctx, date, totalMin, opts).some((s) => s.available) });
   }
   return out;
@@ -182,7 +187,7 @@ export function nextAvailableSlot(
   const now = opts.now ?? salonNow();
   for (let i = 0; i < (opts.horizonDays ?? 60); i++) {
     const date = addDays(now.date, i);
-    if (salonClosedReason(date, ctx.closed)) continue;
+    if (salonClosedReason(date, ctx.closed, ctx.salon.hours)) continue;
     const s = slotsFor(ctx, date, totalMin, { ...opts, now }).find((x) => x.available);
     if (s) return { date, startMin: s.startMin, label: `${formatDate(date)}, ${s.label}` };
   }
@@ -190,19 +195,19 @@ export function nextAvailableSlot(
 }
 
 /** Is the salon open right now? */
-export function openNow(closed: ClosedDate[] = [], at: Date = new Date()): boolean {
+export function openNow(closed: ClosedDate[], hours: OpeningHours, at: Date = new Date()): boolean {
   const n = salonNow(at);
-  return !salonClosedReason(n.date, closed) && n.minute >= tenant.hours.openMin && n.minute < tenant.hours.closeMin;
+  return !salonClosedReason(n.date, closed, hours) && n.minute >= hours.openMin && n.minute < hours.closeMin;
 }
 
 /** "Closed weekends · Next weekday slot Mon 21 Dec, 09:30" style messaging. */
-export function closedMessage(closed: ClosedDate[], next: { date: string; startMin: number } | null, at: Date = new Date()): string | null {
+export function closedMessage(closed: ClosedDate[], next: { date: string; startMin: number } | null, hours: OpeningHours, at: Date = new Date()): string | null {
   const n = salonNow(at);
-  const reason = salonClosedReason(n.date, closed);
+  const reason = salonClosedReason(n.date, closed, hours);
   const nextTxt = next ? `Next weekday slot ${formatDate(next.date)}, ${formatTime(next.startMin)}` : "Call us for the next slot";
-  if (reason) return `${reason === "Closed weekends" ? "Closed weekends" : `Closed today: ${reason}`}. ${nextTxt}`;
-  if (n.minute >= tenant.hours.closeMin) return `Closed for today. ${nextTxt}`;
-  if (n.minute < tenant.hours.openMin) return `Opens at ${formatTime(tenant.hours.openMin)}. ${nextTxt}`;
+  if (reason) return `${reason.startsWith("Closed ") ? reason : `Closed today: ${reason}`}. ${nextTxt}`;
+  if (n.minute >= hours.closeMin) return `Closed for today. ${nextTxt}`;
+  if (n.minute < hours.openMin) return `Opens at ${formatTime(hours.openMin)}. ${nextTxt}`;
   return null;
 }
 

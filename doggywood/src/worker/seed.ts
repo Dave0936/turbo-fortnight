@@ -5,7 +5,7 @@
 import { addDays, isWeekend, salonClosedReason, salonNow } from "../shared/calendar";
 import { planDuration, priceFor, groomerFree, type Ctx } from "../shared/scheduling";
 import { previewSeries } from "../shared/series";
-import { packages } from "../shared/tenant";
+import { offered, startingSettings, type OpeningHours } from "../shared/settings";
 import type { Booking, CallbackRequest, Client, ClosedDate, Dog, GroomStatus, Groomer, Leave, OutboxMessage, Series, SocialPost, Temperament } from "../shared/types";
 
 export interface SeedData {
@@ -33,18 +33,19 @@ function rng(seed: number) {
 
 const REF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-export function nextWeekday(date: string, n = 1): string {
+export function nextWeekday(date: string, hours: OpeningHours, n = 1): string {
   let d = date;
   let left = n;
   while (left > 0) {
     d = addDays(d, 1);
-    if (!isWeekend(d) && !salonClosedReason(d)) left--;
+    if (!isWeekend(d) && !salonClosedReason(d, [], hours)) left--;
   }
   return d;
 }
 
 export function buildSeed(todayArg?: string): SeedData {
   const today = todayArg ?? salonNow().date;
+  const salon = startingSettings;
   const rand = rng(494226);
   const pick = <T,>(a: T[]) => a[Math.floor(rand() * a.length)];
   const created = `${addDays(today, -200)}T09:00:00.000Z`;
@@ -106,7 +107,7 @@ export function buildSeed(todayArg?: string): SeedData {
   });
 
   // Leave: Jade off sick next working day (drives the reassignment demo); Kerry on holiday in spring.
-  const nextOpen = nextWeekday(today);
+  const nextOpen = nextWeekday(today, salon.hours);
   const leave: Leave[] = [
     { id: "lv_0001", groomerId: "gr_jade", from: nextOpen, to: nextOpen, kind: "sick", note: "Called in sick" },
     { id: "lv_0002", groomerId: "gr_kerry", from: "2027-03-29", to: "2027-04-02", kind: "holiday", note: "Easter break" },
@@ -115,13 +116,13 @@ export function buildSeed(todayArg?: string): SeedData {
   const closedDates: ClosedDate[] = [{ id: "cd_0001", date: "2026-12-24", reason: "Christmas Eve: salon closed", kind: "salon_closed" }];
 
   // Jade's bookings were made before she called in sick, so book around the other leave only.
-  const ctx: Ctx = { groomers, leave: leave.filter((l) => l.kind !== "sick"), closed: closedDates, bookings: [] };
+  const ctx: Ctx = { salon, groomers, leave: leave.filter((l) => l.kind !== "sick"), closed: closedDates, bookings: [] };
   const bookings: Booking[] = [];
 
   const make = (o: { dog: Dog; groomerId: string; packageId: string; date: string; startMin: number; status: GroomStatus; source: Booking["source"]; seriesId?: string; occurrence?: number; addOnIds?: string[]; movedReason?: string }): Booking => {
     const coat = o.dog.name === "Biscuit" ? "tangles" : rand() < 0.08 ? "matted" : rand() < 0.25 ? "tangles" : "good";
     const f = { size: o.dog.size, temperament: o.dog.temperament, coat } as const;
-    const plan = planDuration(o.packageId, f, o.addOnIds ?? []);
+    const plan = planDuration(salon, o.packageId, f, o.addOnIds ?? []);
     const at = `${o.date}T08:00:00.000Z`;
     const b: Booking = {
       id: id("bk"),
@@ -142,7 +143,7 @@ export function buildSeed(todayArg?: string): SeedData {
       occurrence: o.occurrence,
       intake: { coat, temperament: o.dog.temperament, vaccinationNotes: o.dog.vaccinationNotes, socialPhotoConsent: o.dog.socialPhotoConsent, policyAccepted: true },
       sizeAtBooking: o.dog.size,
-      price: priceFor(o.packageId, f, o.addOnIds ?? []),
+      price: priceFor(salon, o.packageId, f, o.addOnIds ?? []),
       depositPaid: o.source === "client",
       consultationRequired: coat === "matted",
       movedReason: o.movedReason,
@@ -186,7 +187,7 @@ export function buildSeed(todayArg?: string): SeedData {
       createdAt: created,
     };
     series.push(s);
-    const plan = planDuration(sd.pkg, { size: dog.size, temperament: dog.temperament, coat: "good" });
+    const plan = planDuration(salon, sd.pkg, { size: dog.size, temperament: dog.temperament, coat: "good" });
     const rows = previewSeries(ctx, { intervalWeeks: sd.interval, weekday: sd.weekday, startMin: sd.start, groomerId: sd.groomer, startDate: s.startDate, endDate: s.endDate, totalMin: plan.totalMin });
     for (const r of rows) {
       if (r.status === "unresolved") continue;
@@ -202,7 +203,7 @@ export function buildSeed(todayArg?: string): SeedData {
   const oneOffDogs = dogs.filter((d) => !["Biscuit", "Luna", "Max"].includes(d.name));
   for (let i = -180; i <= 56; i++) {
     const date = addDays(today, i);
-    if (salonClosedReason(date, closedDates)) continue;
+    if (salonClosedReason(date, closedDates, salon.hours)) continue;
     const isToday = i === 0;
     const isNextOpen = date === nextOpen;
     const target = isNextOpen ? 6 : i > 0 ? Math.floor(1 + rand() * (i < 14 ? 5 : 3)) : Math.floor(3 + rand() * 4);
@@ -210,9 +211,9 @@ export function buildSeed(todayArg?: string): SeedData {
     for (let tries = 0; tries < 40 && made < target; tries++) {
       const dog = pick(oneOffDogs);
       if (bookings.some((b) => b.dogId === dog.id && Math.abs((Date.parse(b.date) - Date.parse(date)) / 86400000) < (i > 0 ? 7 : 21))) continue;
-      const pkg = dog.name === "Teddy" ? "puppy_intro" : dog.size === "giant" || dog.name === "Rocky" ? "deshed" : pick(packages.filter((p) => p.id !== "puppy_intro")).id;
+      const pkg = dog.name === "Teddy" ? "puppy_intro" : dog.size === "giant" || dog.name === "Rocky" ? "deshed" : pick(offered(salon.packages).filter((p) => p.id !== "puppy_intro")).id;
       const addOnIds = rand() < 0.3 ? [pick(["nail_clip", "teeth", "paw_balm", "bandana"])] : [];
-      const plan = planDuration(pkg, { size: dog.size, temperament: dog.temperament, coat: "good" }, addOnIds);
+      const plan = planDuration(salon, pkg, { size: dog.size, temperament: dog.temperament, coat: "good" }, addOnIds);
       const start = 540 + Math.floor(rand() * 14) * 30;
       const g = pick(groomers);
       const req = dog.size === "large" || dog.size === "giant" ? ["large_breeds"] : [];
@@ -233,7 +234,7 @@ export function buildSeed(todayArg?: string): SeedData {
 
   const now = new Date().toISOString();
   const posts: SocialPost[] = [
-    { id: "po_0001", template: "makeover", caption: "✨ Makeover Monday! Biscuit came in for a full groom with Kerry and left fresh, fluffy & home by teatime.", dogId: "dog_001", beforeUrl: "/assets/photos/before.jpg", afterUrl: "/assets/photos/after.jpg", status: "scheduled", scheduledFor: `${nextOpen}T08:30:00.000Z`, attempts: 0, practice: true, createdAt: now, updatedAt: now },
+    { id: "po_0001", template: "makeover", caption: "✨ Makeover Monday! Biscuit came in for a full groom with Kerry and left fresh, fluffy & home by teatime.", dogId: "dog_001", photoUrl: "/assets/photos/after.jpg", status: "scheduled", scheduledFor: `${nextOpen}T08:30:00.000Z`, attempts: 0, practice: true, createdAt: now, updatedAt: now },
     { id: "po_0002", template: "holiday_closure", caption: "📅 Heads up: we're closed Christmas Eve, Christmas Day and the Boxing Day substitute (Mon 28 Dec).", status: "published", publishedAt: `${addDays(today, -3)}T10:00:00.000Z`, fbPostId: "practice_1", attempts: 1, practice: true, createdAt: now, updatedAt: now },
     { id: "po_0003", template: "seasonal_reminder", caption: "🌼 Winter coats need love too! Book a bath & blow-dry before the festive visitors arrive.", status: "failed", error: "Practice mode: no Facebook token set", attempts: 1, practice: true, createdAt: now, updatedAt: now },
     { id: "po_0004", template: "last_minute_slot", caption: "🐾 Slot just opened! Tomorrow at 14:00 with Amy for a bath & blow-dry.", status: "draft", attempts: 0, practice: true, createdAt: now, updatedAt: now },

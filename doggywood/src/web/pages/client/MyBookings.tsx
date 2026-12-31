@@ -30,15 +30,20 @@ type Visit = {
   seriesId?: string;
   canChange: boolean;
   canCancel: boolean;
+  minutes: number;
+  /** The notice this visit was booked on. */
+  cancellationHours: number;
+  keepDeposit: boolean;
 };
 
 export function MyBookings() {
-  const { actor, tenant, toast } = useSession();
+  const { actor, tenant, salon, toast } = useSession();
   const confirm = useConfirm();
-  const { data, error, reload } = useLoad<{ upcoming: Visit[]; past: Visit[]; cancellationHours: number }>(actor?.role === "client" ? "/me/bookings" : null, [actor?.userId]);
+  const { data, error, reload } = useLoad<{ upcoming: Visit[]; past: Visit[] }>(actor?.role === "client" ? "/me/bookings" : null, [actor?.userId]);
   const [moving, setMoving] = useState<Visit | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const hours = data?.cancellationHours ?? 48;
+  // Usually one number. After the salon changes its policy, visits keep the notice they were booked on.
+  const notice = [...new Set((data?.upcoming ?? []).map((v) => v.cancellationHours))].sort((a, b) => a - b);
   // Yearly-plan visits: show only the next one per plan, with a count of the rest.
   const seen = new Set<string>();
   const shown = (data?.upcoming ?? []).filter((v) => {
@@ -54,7 +59,7 @@ export function MyBookings() {
     const ok = await confirm({
       title: `Cancel ${v.dogName}'s ${formatDate(v.date)} groom?`,
       body: late
-        ? `It's less than ${hours} hours away, so under our policy ${v.depositPaid ? "the deposit is kept" : "a late-cancellation charge may apply"}. We'll let the salon know straight away.`
+        ? `It's less than ${v.cancellationHours} hours away${v.keepDeposit ? `, so under our policy ${v.depositPaid ? "the deposit is kept" : "a late-cancellation charge may apply"}` : ""}. We'll let the salon know straight away.`
         : "We'll let the salon know straight away, so someone else can have the slot.",
       confirmLabel: "Cancel groom",
       cancelLabel: "Keep it",
@@ -114,7 +119,7 @@ export function MyBookings() {
                       <Link to={`/dogs/${v.dogId}`}>See the plan</Link>
                     </p>
                   ) : (
-                    v.status === "booked" && !v.canChange && <p className="sub2">Less than {hours} hours to go, so changes need a quick call.</p>
+                    v.status === "booked" && !v.canChange && <p className="sub2">Less than {v.cancellationHours} hours to go, so changes need a quick call.</p>
                   )}
                 </article>
               ))}
@@ -139,7 +144,7 @@ export function MyBookings() {
 
             <section className="section">
               <h2 className="h6">Need help?</h2>
-              <p className="sub2">You can change or cancel up to {hours} hours before. After that, or for yearly-plan visits, call {tenant?.phone.display ?? "the salon"}.</p>
+              <p className="sub2">You can change or cancel up to {notice.length ? notice.join(" or ") : salon.policy.cancellationHours} hours before{notice.length > 1 ? ", depending on when you booked" : ""}. After that, or for yearly-plan visits, call {tenant?.phone.display ?? "the salon"}.</p>
               <ContactActions compact />
             </section>
           </>
@@ -154,7 +159,7 @@ export function MyBookings() {
 function MoveVisit({ visit, onClose, onDone }: { visit: Visit; onClose: () => void; onDone: () => void }) {
   const start = addDays(salonNow().date, 1);
   const [day, setDay] = useState<string | null>(null);
-  const base = `/availability?packageId=${visit.packageId}&size=${visit.size}&coat=${visit.coat}`;
+  const base = `/availability?packageId=${visit.packageId}&size=${visit.size}&coat=${visit.coat}&minutes=${visit.minutes}`;
   const days = useLoad<any>(`${base}&from=${start}&days=21`);
   const chosen = day ?? days.data?.days?.find((d: any) => d.available)?.date ?? null;
   const slots = useLoad<any>(chosen ? `${base}&date=${chosen}&from=${chosen}&days=1` : null, [chosen]);
