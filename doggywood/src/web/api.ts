@@ -43,7 +43,8 @@ export async function api<T = any>(path: string, init: RequestInit & { json?: un
 
 export const post = <T = any>(path: string, json?: unknown) => api<T>(path, { method: "POST", json: json ?? {} });
 export const patch = <T = any>(path: string, json: unknown) => api<T>(path, { method: "PATCH", json });
-export const del = <T = any>(path: string) => api<T>(path, { method: "DELETE" });
+/** `keepalive`: still gets there if the page is being closed. */
+export const del = <T = any>(path: string, keepalive = false) => api<T>(path, { method: "DELETE", keepalive });
 
 /** Raw authenticated fetch (for file downloads such as CSV exports). */
 export function apiFetch(path: string): Promise<Response> {

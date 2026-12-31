@@ -7,6 +7,7 @@ import { dogPhoto } from "../../../shared/breeds";
 import { formatPhone } from "../../../shared/format";
 import { formatMoney } from "../../../shared/scheduling";
 import { statusLabels } from "../../../shared/status";
+import { inTheSalon } from "../../../shared/removal";
 import { choices, groomLabel, offered, sizeLabel } from "../../../shared/settings";
 import { temperamentTags } from "../../../shared/tenant";
 import type { Client, Dog, Groomer, SizeTier, Temperament } from "../../../shared/types";
@@ -20,16 +21,17 @@ import { NewBookingModal } from "./NewBooking";
 
 export function ClientsList() {
   const nav = useNavigate();
-  const { toast } = useSession();
+  const { toast, gone } = useSession();
   const { data, reload } = useLoad<{ clients: any[] }>("/admin/clients");
+  const clients = useMemo(() => data?.clients.filter((c) => !gone.includes(c.id)), [data, gone]);
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase().replace(/\s+/g, "");
-    const all = data?.clients ?? [];
+    const all = clients ?? [];
     if (!term) return all;
     return all.filter((c) => `${c.firstName}${c.lastName}${c.mobile}${formatPhone(c.mobile)}${c.email ?? ""}${c.dogs.map((d: any) => d.name + d.breed).join("")}`.toLowerCase().replace(/\s+/g, "").includes(term));
-  }, [q, data]);
+  }, [q, clients]);
 
   return (
     <AdminLayout title="Clients" action={<button className="dw-btn dw-btn--sm" onClick={() => setAdding(true)}>+ Add client</button>}>
@@ -37,8 +39,8 @@ export function ClientsList() {
         <span className="sr-only">Search clients</span>
         <input placeholder="Search by name, mobile or dog" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      <p className="sub2">{data ? `${rows.length} of ${data.clients.length} clients` : "Loading clients…"}</p>
-      {!data && <SkeletonRows n={5} h={76} />}
+      <p className="sub2">{clients ? `${rows.length} of ${clients.length} clients` : "Loading clients…"}</p>
+      {!clients && <SkeletonRows n={5} h={76} />}
       <div className="client-list">
         {rows.map((c) => (
           <Link key={c.id} to={`/admin/clients/${c.id}`} className="client-row">
@@ -62,7 +64,8 @@ export function ClientsList() {
 
 export function ClientDetail() {
   const { id } = useParams();
-  const { toast, salon } = useSession();
+  const { toast, salon, undoable } = useSession();
+  const nav = useNavigate();
   const confirm = useConfirm();
   const { data, reload, error } = useLoad<{ client: Client; dogs: Dog[]; bookings: any[] }>(`/admin/clients/${id}`, [id]);
   const groomers = useLoad<{ groomers: Groomer[] }>("/admin/groomers");
@@ -99,6 +102,30 @@ export function ClientDetail() {
     }
   };
 
+  const here = (data?.bookings ?? []).find(inTheSalon);
+  const removeClient = async () => {
+    if (!c) return;
+    const name = `${c.firstName} ${c.lastName}`.trim();
+    const dogNames = data!.dogs.map((d) => d.name);
+    const deposits = upcoming.filter((b) => b.depositPaid).reduce((s, b) => s + b.price.deposit, 0);
+    const ok = await confirm({
+      title: `Remove ${name} for good?`,
+      body: (
+        <div className="stack-sm">
+          <p>Their name, number, email, notes and messages are erased{dogNames.length ? `, and so ${dogNames.length === 1 ? "is" : "are"} ${dogNames.length > 1 ? `${dogNames.slice(0, -1).join(", ")} and ${dogNames[dogNames.length - 1]}` : dogNames[0]}` : ""}.</p>
+          {!!upcoming.length && <p><b>{upcoming.length === 1 ? "Their upcoming visit" : `Their ${upcoming.length} upcoming visits`} will be cancelled.</b> Nobody is texted.{deposits ? ` They've paid ${formatMoney(deposits)} in deposits for ${upcoming.length === 1 ? "it" : "those"}, which you'll owe them back.` : ""}</p>}
+          <p>Past visits stay in your takings and reports as “Removed client”.</p>
+          <p className="sub2">Backups you've already downloaded still have them in, and so does anything already on Facebook.</p>
+        </div>
+      ),
+      confirmLabel: "Remove for good",
+      cancelLabel: "Keep them",
+    });
+    if (!ok) return;
+    undoable({ id: c.id, message: `Removing ${name}`, done: `${name} has been removed`, undone: `${name} is staying`, run: (leaving) => del(`/admin/clients/${c.id}`, leaving) });
+    nav("/admin/clients");
+  };
+
   return (
     <AdminLayout title={c ? `${c.firstName} ${c.lastName}` : "Client"} action={<Link to="/admin/clients" className="dw-btn dw-btn--outline dw-btn--sm">All clients</Link>}>
       <ErrorText error={error} />
@@ -120,6 +147,9 @@ export function ClientDetail() {
               <p className="sub1" style={{ whiteSpace: "pre-wrap" }}>{c.notes || <span className="sub2">None yet. Only staff see these.</span>}</p>
             </div>
             <p className="sub2">Client since {formatDate(c.createdAt.slice(0, 10), true)}</p>
+            {here
+              ? <p className="sub2">{here.dogName} is in the salon now. You can remove this client once that visit is finished.</p>
+              : <button className="link-btn" style={{ alignSelf: "flex-start" }} onClick={removeClient}>Remove this client</button>}
           </section>
 
           <section className="stack">

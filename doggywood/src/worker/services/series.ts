@@ -191,7 +191,7 @@ export async function cancelRemaining(env: Env, repo: Repository, id: string, by
 /** One consolidated schedule by SMS + email. Individual 48h reminders go out from the cron. */
 export async function sendSchedule(env: Env, repo: Repository, id: string) {
   const { series, bookings, client, dog } = await seriesDetail(repo, id);
-  if (!client || !dog) throw new HTTPException(404, { message: "Client not found" });
+  if (!client || client.removedAt || !dog) throw new HTTPException(404, { message: "Client not found" });
   const [salon, groomer] = await Promise.all([loadSalon(repo), repo.groomers.get(series.groomerId)]);
   const upcoming = bookings.filter((b) => b.status === "booked");
   const lines = upcoming.map((b) => `${formatDate(b.date, true)} ${formatTime(b.startMin)}${b.movedReason ? " (moved)" : ""}`);

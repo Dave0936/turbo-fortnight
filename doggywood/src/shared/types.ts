@@ -43,6 +43,8 @@ export interface Client {
   /** Salon-only notes about the client (never shown to the client). */
   notes?: string;
   createdAt: string;
+  /** Set when the owner removes the client. Everything above it that says who they were has been erased. */
+  removedAt?: string;
 }
 
 export interface Dog {

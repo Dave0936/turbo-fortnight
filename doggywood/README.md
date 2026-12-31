@@ -30,7 +30,7 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Account | `/account` | Sign in, edit name/mobile/email, links to My bookings and My dogs |
 | Staff run-sheet | `/staff` | Day list sorted by drop-off, opens on the signed-in groomer's dogs, temperament and matting badges, salon notes. A button for the next step (texts the owner), **Undo** (steps back without texting) and **No-show** |
 | Owner: Calendar | `/admin/calendar` | Week of bookings with Today tag, go-to-date and groomer filter. **+ New booking** for phone bookings (existing or new client and dog, live free times, optional confirmation text). Per booking: Complete (final price and how they paid), Move, record deposit, notes, reassign, no-show, cancel. Cancel offers **Draft Facebook post** for the freed slot |
-| Owner: Clients | `/admin/clients`, `/admin/clients/:id` | Search clients by name, mobile or dog. Record: call/text/email, salon-only notes, dogs (add/edit/book), coming up and history |
+| Owner: Clients | `/admin/clients`, `/admin/clients/:id` | Search clients by name, mobile or dog. Record: call/text/email, salon-only notes, dogs (add/edit/book), coming up and history. **Remove this client** erases them for good, with a few seconds to undo |
 | Owner: Groomers | `/admin/groomers` | Add/edit/deactivate, Mon–Fri hours, holiday/sick leave, lanes view. **Skills**: add, rename or remove them, and see who has each one and what needs it. Reassignment banner: "One by one" or "Reassign N now" |
 | Owner: Yearly series | `/admin/series` | Reserve a year at 4/6/8/12 weeks. Live preview skips weekends and flags bank holidays, closures, leave and clashes, with auto-shift and manual **Shift**. Detail view: bulk-edit future visits, move/cancel one, cancel the rest, resend the schedule |
 | Owner: Services & prices | `/admin/prices` | Packages, extras, dog sizes and matted coats (price, time, on/off, and the skill a groomer needs), the "prices are a guide" switch, deposit and cancellation wording, opening hours. Visits already booked keep the price, time and terms they were booked on |
@@ -137,6 +137,8 @@ D1 is included in the Workers Free plan. Each record is stored as JSON with read
 The live demo runs this way: `DATA_MODE = "d1"` with `DEMO_AUTH = "true"`, so changes made while testing are kept. The sample bookings are dated from the day the database was filled; use **Reset demo data** to bring them back around today.
 
 Backups: D1 Time Travel can restore the database to any minute in the last 7 days (30 on the paid plan) from the dashboard or `npx wrangler d1 time-travel restore doggywood --timestamp=<ISO time>`. The Settings backup download still works too.
+
+When the owner removes a client, their details, dogs, notes, messages and photos are erased, and their past visits stay as "Removed client" so the takings still add up (`src/worker/services/clients.ts`). They can still be got back with Time Travel until those days have passed, and they stay in any backup already downloaded.
 
 ## Demo and live
 

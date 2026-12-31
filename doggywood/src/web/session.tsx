@@ -4,7 +4,7 @@ import { startingSettings, type PublicSettings } from "../shared/settings";
 import type { PublicTenantConfig } from "../shared/tenant";
 import type { Actor, CoatCondition, SizeTier, Temperament } from "../shared/types";
 import { api, getPersona, setAccessToken, setPersona } from "./api";
-import { ToastHost } from "./motion";
+import { ToastHost, UndoHost } from "./motion";
 
 export interface BookingDraft {
   packageId: string;
@@ -56,7 +56,22 @@ interface Session {
   setDraft: (update: Partial<BookingDraft> | ((d: BookingDraft) => BookingDraft)) => void;
   resetDraft: () => void;
   toast: (msg: string) => void;
+  /** Does something in a few seconds, unless they press Undo. Leaving the page does it straight away. */
+  undoable: (u: Undoable) => void;
+  /** The ids of things that have gone, or are about to. Lists leave them out. */
+  gone: string[];
 }
+
+interface Undoable {
+  id: string;
+  /** While it can still be stopped: "Removing Sarah Brown". */
+  message: string;
+  done: string;
+  undone: string;
+  /** `leaving`: the page is closing, so there's no time to wait for an answer. */
+  run: (leaving: boolean) => Promise<unknown>;
+}
+const UNDO_SECONDS = 10;
 
 const Ctx = createContext<Session | null>(null);
 const notLoaded: PublicSettings = { ...startingSettings, packages: [], addOns: [] };
@@ -79,6 +94,50 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [toastMsg, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const [supabase, setSupabase] = useState<any>(null);
+  const [undo, setUndo] = useState<Undoable | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
+  const waiting = useRef<{ u: Undoable; timer: ReturnType<typeof setTimeout> } | null>(null);
+
+  const toast = useCallback((msg: string) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3200);
+  }, []);
+  /** Ends the wait. Either it happens now, or it never does. */
+  const settle = useCallback((how: "do" | "leaving" | "undo") => {
+    const w = waiting.current;
+    if (!w) return;
+    waiting.current = null;
+    clearTimeout(w.timer);
+    setUndo(null);
+    const back = () => setGone((ids) => ids.filter((x) => x !== w.u.id));
+    if (how === "undo") {
+      back();
+      toast(w.u.undone);
+      return;
+    }
+    w.u.run(how === "leaving").then(() => toast(w.u.done), (e: Error) => {
+      back();
+      toast(e.message);
+    });
+  }, [toast]);
+  const undoable = useCallback((u: Undoable) => {
+    settle("do"); // one at a time
+    waiting.current = { u, timer: setTimeout(() => settle("do"), UNDO_SECONDS * 1000) };
+    setGone((ids) => [...ids, u.id]);
+    setUndo(u);
+  }, [settle]);
+  useEffect(() => {
+    // Phones can close a page without a word once it's out of sight.
+    const leave = () => settle("leaving");
+    const hidden = () => document.visibilityState === "hidden" && leave();
+    addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [settle]);
 
   const refreshMe = useCallback(async () => {
     const me = await api<{ actor: Actor | null; email?: string }>("/me").catch(() => ({ actor: null, email: undefined }));
@@ -151,19 +210,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         sessionStorage.removeItem("dw_draft");
         setDraftState(emptyDraft);
       },
-      toast(msg) {
-        setToast(msg);
-        clearTimeout(toastTimer.current);
-        toastTimer.current = setTimeout(() => setToast(null), 3200);
-      },
+      toast,
+      undoable,
+      gone,
     }),
-    [tenant, actor, unknownEmail, ready, draft, supabase, refreshMe, refreshSalon],
+    [tenant, actor, unknownEmail, ready, draft, supabase, refreshMe, refreshSalon, toast, undoable, gone],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      <ToastHost message={toastMsg} />
+      <ToastHost message={undo ? null : toastMsg} />
+      <UndoHost message={undo?.message ?? null} seconds={UNDO_SECONDS} onUndo={() => settle("undo")} />
     </Ctx.Provider>
   );
 }

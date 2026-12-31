@@ -131,6 +131,12 @@ html { scroll-behavior: smooth; }
 .toast { display: inline-flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lift); transform: none; left: 0; right: 0; margin: 0 auto; width: max-content; }
 .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 
+/* With a few seconds to change your mind: the line runs out as they do. */
+.toast--undo { padding: 10px 10px 10px 20px; overflow: hidden; gap: 14px; }
+.toast--undo > i { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--accent); transform-origin: left; animation: runs-out linear forwards; }
+@keyframes runs-out { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast--undo > i { display: none; } }
+
 /* Collapsible sections open smoothly where the browser can animate height. */
 .fold::details-content { transition: height var(--t-med) var(--ease-out), content-visibility var(--t-med) allow-discrete; height: 0; overflow: clip; }
 .fold[open]::details-content { height: auto; }

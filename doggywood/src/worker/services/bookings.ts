@@ -15,7 +15,7 @@ import { loadSalon } from "./settings";
 
 const REF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randomRef = () => "DW-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => REF[b % REF.length]).join("");
-const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
+export const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 export async function loadCtx(repo: Repository, from: string, to: string): Promise<Ctx> {
   const [salon, groomers, leave, closed, bookings] = await Promise.all([loadSalon(repo), repo.groomers.list(), repo.leave.list(), repo.closedDates.list(), repo.bookings.between(from, to)]);
@@ -73,7 +73,7 @@ export async function createBooking(env: Env, repo: Repository, actor: Actor | n
     : actor?.clientId
       ? await repo.clients.get(actor.clientId)
       : mobile ? (await repo.clients.list({ mobile }))[0] ?? null : null;
-  if (staffBooking && input.clientId && !client) throw new HTTPException(404, { message: "Client not found" });
+  if (staffBooking && input.clientId && (!client || client.removedAt)) throw new HTTPException(404, { message: "Client not found" });
   const now = new Date().toISOString();
   if (!client) {
     client = await repo.clients.insert({ id: crypto.randomUUID(), firstName: input.owner.firstName.trim(), lastName: input.owner.lastName.trim(), mobile, email: input.owner.email, createdAt: now });

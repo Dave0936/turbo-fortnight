@@ -55,4 +55,19 @@ export function ToastHost({ message }: { message: string | null }) {
   );
 }
 
+/** Something that's about to happen, with a few seconds to stop it. */
+export function UndoHost({ message, seconds, onUndo }: { message: string | null; seconds: number; onUndo: () => void }) {
+  return (
+    <AnimatePresence>
+      {message && (
+        <motion.div key={message} className="toast toast--undo" role="status" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.2 } }} transition={spring}>
+          <span>{message}</span>
+          <button type="button" className="dw-btn dw-btn--accent dw-btn--sm" onClick={onUndo}>Undo</button>
+          <i aria-hidden="true" style={{ animationDuration: `${seconds}s` }} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export { AnimatePresence, motion };

@@ -22,10 +22,11 @@ const renames: Record<string, Record<string, string>> = {
 const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const camel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 
-function toRow(table: string, obj: Record<string, unknown>): Record<string, unknown> {
+/** `clear`: in an update, a field set to undefined is emptied, as it is in the other two stores. */
+function toRow(table: string, obj: Record<string, unknown>, clear = false): Record<string, unknown> {
   const r = renames[table] ?? {};
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) if (v !== undefined) out[r[k] ?? snake(k)] = v;
+  for (const [k, v] of Object.entries(obj)) if (v !== undefined || clear) out[r[k] ?? snake(k)] = v ?? null;
   return out;
 }
 
@@ -76,9 +77,17 @@ class SbTable<T extends { id: string }> implements Table<T> {
     return this.rows(data);
   }
   async update(id: string, patch: Partial<T>) {
-    const { data, error } = await this.q().update(toRow(this.name, patch as Record<string, unknown>)).eq("tenant_id", this.tenantId).eq("id", id).select("*").single();
+    const { data, error } = await this.q().update(toRow(this.name, patch as Record<string, unknown>, true)).eq("tenant_id", this.tenantId).eq("id", id).select("*").single();
     if (error) throw refused(`${this.name}.update`, error);
     return fromRow<T>(this.name, data);
+  }
+  async updateMany(changes: { id: string; patch: Partial<T> }[]) {
+    for (const c of changes) await this.update(c.id, c.patch);
+  }
+  async removeMany(ids: string[]) {
+    if (!ids.length) return;
+    const { error } = await this.q().delete().eq("tenant_id", this.tenantId).in("id", ids);
+    if (error) throw new Error(`${this.name}.remove: ${error.message}`);
   }
   async remove(id: string) {
     const { error } = await this.q().delete().eq("tenant_id", this.tenantId).eq("id", id);
@@ -118,6 +127,15 @@ export function supabaseRepository(env: { SUPABASE_URL: string; SUPABASE_SERVICE
     callbacks: t("callback_requests"),
     profiles: t<Profile>("profiles"),
     settings: t<SalonSettings>("salon_settings"),
+    async forgetSignIn(clientId) {
+      // Their profile, and the account behind it, which holds their mobile or email.
+      const { data, error } = await db.from("profiles").delete().eq("tenant_id", tenantId).eq("client_id", clientId).select("id");
+      if (error) throw new Error(`profiles.remove: ${error.message}`);
+      for (const { id } of data ?? []) {
+        const gone = await db.auth.admin.deleteUser(String(id));
+        if (gone.error && gone.error.status !== 404) throw new Error(`auth.deleteUser: ${gone.error.message}`);
+      }
+    },
     async flush() {},
   };
 }

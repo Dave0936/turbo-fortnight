@@ -20,7 +20,10 @@ export interface Table<T extends { id: string }> {
   insert(row: T): Promise<T>;
   insertMany(rows: T[]): Promise<T[]>;
   update(id: string, patch: Partial<T>): Promise<T>;
+  /** Many at once. D1's free plan limits how many questions one request can ask it. */
+  updateMany(changes: { id: string; patch: Partial<T> }[]): Promise<void>;
   remove(id: string): Promise<void>;
+  removeMany(ids: string[]): Promise<void>;
 }
 
 export interface Profile {
@@ -49,6 +52,8 @@ export interface Repository {
   profiles: Table<Profile>;
   /** One record, "salon". Read it with loadSalon(), which fills in the starting settings. */
   settings: Table<SalonSettings>;
+  /** Ends this client's sign-in for good. */
+  forgetSignIn(clientId: string): Promise<void>;
   /** Called after mutating requests (KV snapshot in mock mode; no-op for D1 and Supabase). */
   flush(): Promise<void>;
 }

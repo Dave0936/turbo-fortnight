@@ -38,6 +38,12 @@ class MemTable<T extends { id: string }> implements Table<T> {
     this.dirty();
     return clone(r);
   }
+  async updateMany(changes: { id: string; patch: Partial<T> }[]) {
+    for (const c of changes) await this.update(c.id, c.patch);
+  }
+  async removeMany(ids: string[]) {
+    for (const id of ids) await this.remove(id);
+  }
   async remove(id: string) {
     const rows = this.rows();
     const i = rows.findIndex((x) => x.id === id);
@@ -121,6 +127,10 @@ export async function memoryRepository(kv?: KVNamespace, opts: { fresh?: boolean
     callbacks: t("callbacks"),
     profiles: t("profiles") as Table<Profile>,
     settings: t("settings") as Table<SalonSettings>,
+    async forgetSignIn(clientId) {
+      store.profiles = store.profiles.filter((p) => p.clientId !== clientId);
+      mark();
+    },
     async flush() {
       if (kv && dirty && !opts.fresh) {
         await kv.put(KEY, JSON.stringify(store));

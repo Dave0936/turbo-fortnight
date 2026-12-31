@@ -77,7 +77,7 @@ class D1Table<T extends { id: string }> implements Table<T> {
     for (let i = 0; i < rows.length; i += 100) await this.db.batch(rows.slice(i, i + 100).map((r) => this.insertStmt(r)));
     return rows.map((r) => JSON.parse(JSON.stringify(r)) as T);
   }
-  async update(id: string, patch: Partial<T>) {
+  protected updateStmt(id: string, patch: Partial<T>) {
     // One statement (D1's free plan caps queries per request). Top-level keys
     // are replaced whole, as Object.assign does in the mock; a key set to
     // undefined is cleared.
@@ -90,15 +90,24 @@ class D1Table<T extends { id: string }> implements Table<T> {
       args.push(...set.map(([, v]) => JSON.stringify(v)));
     }
     if (clear.length) expr = `json_remove(${expr}, ${clear.map(([k]) => `'$.${safeKey(k)}'`).join(", ")})`;
-    const r = await this.db
-      .prepare(`update ${this.name} set data = ${expr} where tenant_id = ? and id = ? returning data`)
-      .bind(...args, this.tenantId, id)
-      .first<{ data: string }>();
+    return this.db.prepare(`update ${this.name} set data = ${expr} where tenant_id = ? and id = ? returning data`).bind(...args, this.tenantId, id);
+  }
+  async update(id: string, patch: Partial<T>) {
+    const r = await this.updateStmt(id, patch).first<{ data: string }>();
     if (!r) throw new Error(`Not found: ${id}`);
     return JSON.parse(r.data) as T;
   }
+  async updateMany(changes: { id: string; patch: Partial<T> }[]) {
+    for (let i = 0; i < changes.length; i += 100) await this.db.batch(changes.slice(i, i + 100).map((c) => this.updateStmt(c.id, c.patch)));
+  }
+  protected removeStmt(id: string) {
+    return this.db.prepare(`delete from ${this.name} where tenant_id = ? and id = ?`).bind(this.tenantId, id);
+  }
   async remove(id: string) {
-    await this.db.prepare(`delete from ${this.name} where tenant_id = ? and id = ?`).bind(this.tenantId, id).run();
+    await this.removeStmt(id).run();
+  }
+  async removeMany(ids: string[]) {
+    for (let i = 0; i < ids.length; i += 100) await this.db.batch(ids.slice(i, i + 100).map((id) => this.removeStmt(id)));
   }
 }
 
@@ -141,6 +150,9 @@ export function d1Repository(db: D1Database, tenantId = "doggywood"): Repository
     callbacks: t("callback_requests"),
     profiles: t<Profile>("profiles"),
     settings: t<SalonSettings>("salon_settings"),
+    async forgetSignIn(clientId) {
+      await db.prepare("delete from profiles where tenant_id = ? and client_id = ?").bind(tenantId, clientId).run();
+    },
     async flush() {},
   };
 }

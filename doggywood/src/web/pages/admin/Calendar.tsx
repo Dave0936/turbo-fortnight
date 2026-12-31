@@ -125,7 +125,7 @@ export function Calendar() {
           <p className="sub2">{more.clientName}{more.clientMobile ? ` · ${formatPhone(more.clientMobile)}` : ""} · {groomLabel(salon, more)} with {gName(more.groomerId)}</p>
           <div className="menu-list">
             {more.clientMobile && <a className="dw-btn dw-btn--outline" href={`tel:${more.clientMobile}`}>Call {more.clientName?.split(" ")[0]}</a>}
-            <button className="dw-btn dw-btn--outline" onClick={() => { nav(`/admin/clients/${more.clientId}`); }}>Open client record</button>
+            {!more.clientRemoved && <button className="dw-btn dw-btn--outline" onClick={() => { nav(`/admin/clients/${more.clientId}`); }}>Open client record</button>}
             {more.status === "booked" && <button className="dw-btn dw-btn--outline" onClick={() => { setMoving(more); setMore(null); }}>Move</button>}
             {more.status === "booked" && <button className="dw-btn dw-btn--outline" onClick={() => { setReassigning(more); setMore(null); }}>Reassign groomer</button>}
             {more.price.deposit > 0 && more.status !== "cancelled" && more.status !== "no_show" && <button className="dw-btn dw-btn--outline" onClick={() => { setDeposit(more); setMore(null); }}>{more.depositPaid ? "Change deposit" : "Deposit paid"}</button>}

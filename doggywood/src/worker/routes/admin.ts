@@ -16,6 +16,7 @@ import { baseUrl, demoAuthEnabled, facebookConnected, forgetD1Seed } from "../en
 import { clearD1, seedD1 } from "../repo/d1";
 import { resetMemory } from "../repo/memory";
 import { cancelBooking, completeBooking, createBooking, markNoShow, moveBooking, normaliseMobile, reassign, recordDeposit, type CreateBookingInput } from "../services/bookings";
+import { clientOr404, removeClient } from "../services/clients";
 import { attemptPublish } from "../services/facebook";
 import { loadSalon, saveSalon } from "../services/settings";
 import { bulkEditFuture, cancelRemaining, createSeries, preview, sendSchedule, seriesDetail, type SeriesRequest } from "../services/series";
@@ -200,7 +201,7 @@ adminRoutes.get("/bookings", async (c) => {
       .map((b) => {
         const cl = clients.find((x) => x.id === b.clientId);
         const dog = dogs.find((d) => d.id === b.dogId);
-        return { ...b, dogName: dog?.name, dogBreed: dog?.breed, clientName: cl && `${cl.firstName} ${cl.lastName}`, clientMobile: cl?.mobile };
+        return { ...b, dogName: dog?.name, dogBreed: dog?.breed, clientName: cl && `${cl.firstName} ${cl.lastName}`, clientMobile: cl?.mobile, clientRemoved: !!cl?.removedAt };
       }),
     groomers,
     leave: leave.filter((l) => l.to >= from && l.from <= to),
@@ -288,7 +289,7 @@ adminRoutes.get("/clients", async (c) => {
   const repo = c.get("repo");
   const today = salonNow().date;
   const [clients, dogs, bookings] = await Promise.all([repo.clients.list(), repo.dogs.list(), repo.bookings.list()]);
-  const rows = clients.map((cl) => {
+  const rows = clients.filter((cl) => !cl.removedAt).map((cl) => {
     const mine = bookings.filter((b) => b.clientId === cl.id && b.status !== "cancelled");
     const past = mine.filter((b) => b.status === "collected").map((b) => b.date).sort();
     const next = mine.filter((b) => b.date >= today && b.status === "booked").map((b) => b.date).sort()[0];
@@ -299,8 +300,7 @@ adminRoutes.get("/clients", async (c) => {
 
 adminRoutes.get("/clients/:id", async (c) => {
   const repo = c.get("repo");
-  const client = await repo.clients.get(c.req.param("id"));
-  if (!client) throw new HTTPException(404, { message: "Client not found" });
+  const client = await clientOr404(repo, c.req.param("id"));
   const [dogs, bookings, groomers] = await Promise.all([repo.dogs.list({ clientId: client.id }), repo.bookings.list({ clientId: client.id }), repo.groomers.list()]);
   const gName = (id: string) => groomers.find((g) => g.id === id)?.name;
   return c.json({
@@ -342,15 +342,18 @@ adminRoutes.post("/clients", async (c) => {
 
 adminRoutes.patch("/clients/:id", async (c) => {
   const repo = c.get("repo");
+  const { id } = await clientOr404(repo, c.req.param("id"));
   const body = cleanClient(await c.req.json<Partial<Client>>());
-  if (body.mobile) await mobileTaken(repo, body.mobile, c.req.param("id"));
-  return c.json({ client: await repo.clients.update(c.req.param("id"), body) });
+  if (body.mobile) await mobileTaken(repo, body.mobile, id);
+  return c.json({ client: await repo.clients.update(id, body) });
 });
+
+/** For good: there's no way back from this one. The page waits a few seconds first, so a slip can be undone. */
+adminRoutes.delete("/clients/:id", async (c) => c.json(await removeClient(c.env, c.get("repo"), c.req.param("id"), c.get("actor")!.userId)));
 
 adminRoutes.post("/clients/:id/dogs", async (c) => {
   const repo = c.get("repo");
-  const client = await repo.clients.get(c.req.param("id"));
-  if (!client) throw new HTTPException(404, { message: "Client not found" });
+  const client = await clientOr404(repo, c.req.param("id"));
   const body = cleanDog(await c.req.json<Partial<Dog>>(), await loadSalon(repo));
   if (!body.name || !body.breed || !body.size) throw new HTTPException(400, { message: "Name, breed and size are required" });
   const dog: Dog = { id: crypto.randomUUID(), clientId: client.id, temperament: [], socialPhotoConsent: false, createdAt: new Date().toISOString(), ...body } as Dog;
@@ -359,7 +362,8 @@ adminRoutes.post("/clients/:id/dogs", async (c) => {
 
 adminRoutes.patch("/dogs/:id", async (c) => {
   const repo = c.get("repo");
-  if (!(await repo.dogs.get(c.req.param("id")))) throw new HTTPException(404, { message: "Dog not found" });
+  const dog = await repo.dogs.get(c.req.param("id"));
+  if (!dog || dog.removedAt) throw new HTTPException(404, { message: "Dog not found" });
   return c.json({ dog: await repo.dogs.update(c.req.param("id"), cleanDog(await c.req.json<Partial<Dog>>(), await loadSalon(repo))) });
 });
 
