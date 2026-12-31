@@ -1,7 +1,8 @@
 import { formatDate, formatTime } from "./calendar";
-import { daysText, hoursText, type OpeningHours } from "./settings";
+import { fillWords, SLOT_SUBJECT, startingSubjects, type PostDetail } from "./posts";
+import { daysText, hoursText, type OpeningHours, type SalonSettings } from "./settings";
 import { tenant } from "./tenant";
-import type { GroomStatus, PostTemplate } from "./types";
+import type { GroomStatus } from "./types";
 
 export const statusFlow: GroomStatus[] = ["booked", "checked_in", "bathing", "drying_styling", "ready_for_collection", "collected"];
 
@@ -37,16 +38,11 @@ export function statusMessage(s: GroomStatus, dogName: string): string | null {
   }
 }
 
-export const postTemplates: { id: PostTemplate; label: string; build: (v: Record<string, string>) => string }[] = [
-  { id: "makeover", label: "Makeover", build: (v) => `✨ Makeover Monday! ${v.dog || "This gorgeous pup"} came in for a ${v.service || "full groom"} with ${v.groomer || "the team"} and left fresh, fluffy & home by teatime.\n\nBook your pup in ${v.days} at Craigshill Mall: ${v.link}` },
-  { id: "last_minute_slot", label: "Last-minute slot", build: (v) => `🐾 Slot just opened! ${v.slot || "A weekday slot"} with ${v.groomer || "one of our groomers"} is free for a ${v.service || "groom"}.\n\nFirst to book gets it: ${v.link} or call ${tenant.phone.display}.` },
-  { id: "holiday_closure", label: "Holiday closure", build: (v) => `📅 Heads up: Doggywood is closed ${v.dates || "on the bank holiday"}. We're open again ${v.reopen || "the next weekday"} from ${v.opens}.\n\nBook ahead: ${v.link}` },
-  { id: "seasonal_reminder", label: "Seasonal reminder", build: (v) => `🌼 ${v.season || "Moulting season"} is here! A de-shed or bath & blow-dry keeps coats comfy and your sofa fur-free.\n\n${v.hours} at Craigshill Mall: ${v.link}` },
-];
+/** The salon's own details, for the posts that mention them. */
+export const salonDetails = (h: OpeningHours, link: string): Partial<Record<PostDetail, string>> => ({ "opening days": daysText(h.days), "opening hours": hoursText(h), "opening time": formatTime(h.openMin), "phone number": tenant.phone.display, "booking link": link });
 
-/** The salon's hours, for the templates that mention them. */
-export const hoursVars = (h: OpeningHours) => ({ days: daysText(h.days), hours: hoursText(h), opens: formatTime(h.openMin) });
-
-export function slotPostVars(date: string, startMin: number, groomer: string, service: string, link: string) {
-  return { slot: `${formatDate(date)} at ${formatTime(startMin)}`, groomer, service, link };
+/** The post for a slot that's come free, in the salon's own words. */
+export function slotPost(s: Pick<SalonSettings, "postSubjects" | "hours">, slot: { date: string; startMin: number; groomer?: string; service: string }, link: string): string {
+  const subject = s.postSubjects.find((x) => x.id === SLOT_SUBJECT) ?? startingSubjects.find((x) => x.id === SLOT_SUBJECT)!;
+  return fillWords(subject.words, { ...salonDetails(s.hours, link), "day and time": `${formatDate(slot.date)} at ${formatTime(slot.startMin)}`, groomer: slot.groomer, service: slot.service.toLowerCase() });
 }

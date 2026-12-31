@@ -1,6 +1,6 @@
 // App-wide context: tenant config, who's signed in, the booking draft, toasts.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { startingSettings, type SalonSettings } from "../shared/settings";
+import { startingSettings, type PublicSettings } from "../shared/settings";
 import type { PublicTenantConfig } from "../shared/tenant";
 import type { Actor, CoatCondition, SizeTier, Temperament } from "../shared/types";
 import { api, getPersona, setAccessToken, setPersona } from "./api";
@@ -43,7 +43,7 @@ export const emptyDraft: BookingDraft = {
 interface Session {
   tenant: PublicTenantConfig | null;
   /** Packages, prices, hours and policy. Nothing is on offer until they've loaded, so an old price is never shown. */
-  salon: SalonSettings;
+  salon: PublicSettings;
   /** Fetch the settings again, after the owner saves or a booking says they've changed. */
   refreshSalon: () => Promise<void>;
   actor: Actor | null;
@@ -59,7 +59,7 @@ interface Session {
 }
 
 const Ctx = createContext<Session | null>(null);
-const notLoaded: SalonSettings = { ...startingSettings, packages: [], addOns: [] };
+const notLoaded: PublicSettings = { ...startingSettings, packages: [], addOns: [] };
 
 function loadDraft(): BookingDraft {
   try {

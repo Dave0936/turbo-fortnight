@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { addDays, formatDate, formatTime, parseTime, salonClosedReason, salonNow } from "../../../shared/calendar";
-import type { OpeningHours, SalonSettings, Skill } from "../../../shared/settings";
+import type { OpeningHours, PublicSettings, Skill } from "../../../shared/settings";
 import { temperamentTags, tenant as fixed } from "../../../shared/tenant";
 import type { Groomer, Leave, LeaveKind } from "../../../shared/types";
 import { api, del, patch, post } from "../../api";
@@ -299,7 +299,7 @@ function GroomerModal({ groomer, onClose, onSaved }: { groomer: Partial<Groomer>
 }
 
 /** What asks for a skill: dog sizes, packages, and the "good to know" flags that always do. */
-function neededFor(salon: SalonSettings, id: string): string[] {
+function neededFor(salon: PublicSettings, id: string): string[] {
   return [
     ...salon.sizes.filter((z) => !z.off && z.needsSkill === id).map((z) => `${z.label.toLowerCase()} dogs`),
     ...salon.packages.filter((p) => !p.off && p.requiresSkills?.includes(id)).map((p) => p.name),

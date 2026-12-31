@@ -1,31 +1,9 @@
-// Calendar helpers: salon-local dates, weekdays, Scottish bank holidays
-// and closed-day reasons. Pure functions, safe in Workers and browsers.
+// Calendar helpers: salon-local dates, weekdays and closed-day reasons. Pure functions, safe in Workers and browsers.
 
+import { bankHoliday } from "./bank-holidays";
 import { dayPlural, type OpeningHours } from "./settings";
 import { tenant } from "./tenant";
 import type { ClosedDate, Groomer, Leave } from "./types";
-
-/** Scottish bank holidays. 2027 list is the planned one in the build rules: confirm. */
-export const scottishBankHolidays: { date: string; name: string }[] = [
-  { date: "2026-01-01", name: "New Year's Day" },
-  { date: "2026-01-02", name: "2nd January" },
-  { date: "2026-04-03", name: "Good Friday" },
-  { date: "2026-05-04", name: "Early May bank holiday" },
-  { date: "2026-05-25", name: "Spring bank holiday" },
-  { date: "2026-08-03", name: "Summer bank holiday" },
-  { date: "2026-11-30", name: "St Andrew's Day" },
-  { date: "2026-12-25", name: "Christmas Day" },
-  { date: "2026-12-28", name: "Boxing Day (substitute day)" },
-  { date: "2027-01-01", name: "New Year's Day" },
-  { date: "2027-01-04", name: "2nd January (substitute day)" },
-  { date: "2027-03-26", name: "Good Friday" },
-  { date: "2027-05-03", name: "Early May bank holiday" },
-  { date: "2027-05-31", name: "Spring bank holiday" },
-  { date: "2027-08-02", name: "Summer bank holiday" },
-  { date: "2027-11-30", name: "St Andrew's Day" },
-  { date: "2027-12-27", name: "Christmas Day (substitute day)" },
-  { date: "2027-12-28", name: "Boxing Day (substitute day)" },
-];
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -124,10 +102,6 @@ export function salonInstant(date: string, minute: number): Date {
   const local = salonNow(guess);
   const offsetMin = diffDays(local.date, date) * 1440 + local.minute - minute;
   return new Date(guess.getTime() - offsetMin * 60000);
-}
-
-export function bankHoliday(date: string): string | null {
-  return scottishBankHolidays.find((b) => b.date === date)?.name ?? null;
 }
 
 /** Why the salon is shut on a date, or null if open. */

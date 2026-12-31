@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatDate, isoWeekday, salonClosedReason, salonInstant, salonNow } from "../src/shared/calendar";
+import { bankHoliday, bankHolidaysIn } from "../src/shared/bank-holidays";
+import { addDays, formatDate, isoWeekday, isWeekend, salonClosedReason, salonInstant, salonNow } from "../src/shared/calendar";
 import { closedMessage, firstAvailableGroomer, groomerFree, nextAvailableSlot, planDuration, priceFor, requiredSkills, slotsFor, type Ctx } from "../src/shared/scheduling";
 import { planReassignment, previewSeries, targetDates } from "../src/shared/series";
 import { computeAnalytics, rangeFor, analyticsCSV } from "../src/shared/analytics";
@@ -22,6 +23,21 @@ describe("calendar", () => {
     expect(salonClosedReason("2027-11-30", [], hours)).toMatch(/St Andrew/);
     expect(salonClosedReason("2027-01-04", [], hours)).toMatch(/2nd January/);
     expect(salonClosedReason("2027-01-05", [], hours)).toBeNull();
+  });
+  it("works out bank holidays for any year, with the days they move to", () => {
+    const days = (y: number) => bankHolidaysIn(y).map((h) => h.date.slice(5)).join(" ");
+    // Checked against the "holidays" Python library, which also agrees up to 2050.
+    expect(days(2021)).toBe("01-01 01-04 04-02 05-03 05-31 08-02 11-30 12-27 12-28");
+    expect(days(2024)).toBe("01-01 01-02 03-29 05-06 05-27 08-05 12-02 12-25 12-26");
+    expect(days(2026)).toBe("01-01 01-02 04-03 05-04 05-25 08-03 11-30 12-25 12-28");
+    expect(days(2027)).toBe("01-01 01-04 03-26 05-03 05-31 08-02 11-30 12-27 12-28");
+    expect(days(2028)).toBe("01-03 01-04 04-14 05-01 05-29 08-07 11-30 12-25 12-26");
+    expect(bankHoliday("2028-01-04")).toBe("2nd January (substitute day)");
+    for (let y = 2026; y < 2070; y++) {
+      const list = bankHolidaysIn(y);
+      expect(new Set(list.map((h) => h.date)).size).toBe(9);
+      for (const h of list) expect(isWeekend(h.date)).toBe(false);
+    }
   });
   it("lets the owner override a bank holiday to open", () => {
     expect(salonClosedReason("2027-05-03", [{ id: "x", date: "2027-05-03", reason: "Open", kind: "open_override" }], hours)).toBeNull();

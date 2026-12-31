@@ -192,11 +192,10 @@ export interface Series {
 }
 
 export type PostStatus = "draft" | "scheduled" | "published" | "failed";
-export type PostTemplate = "makeover" | "last_minute_slot" | "holiday_closure" | "seasonal_reminder" | "custom";
-
 export interface SocialPost {
   id: string;
-  template: PostTemplate;
+  /** The subject it was started from, which may have been removed since. */
+  template: string;
   caption: string;
   dogId?: string;
   /** One photo, usually the dog after the groom. */

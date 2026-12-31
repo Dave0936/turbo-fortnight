@@ -80,6 +80,10 @@
 .dw-topbar nav a { height: 44px; padding: 0 16px; border-radius: var(--radius-pill, 999px); border: 1.5px solid var(--ink-soft, #404040); color: var(--ground, #FEFEFE); display: flex; align-items: center; font: 700 14px/1 var(--font-sans, Quicksand, sans-serif); text-decoration: none; }
 .dw-topbar nav a[aria-current="page"] { background: var(--accent, #C9A7EB); border-color: var(--accent, #C9A7EB); color: var(--ink, #0A0A0A); }
 .dw-topbar__user { color: var(--ground, #FEFEFE); font: 700 14px/1 var(--font-sans, Quicksand, sans-serif); }
+/* Laptops: tighter tabs, so all of them, the name and who is signed in share one line. */
+@media (max-width: 1360px) { .dw-topbar { padding-inline: 24px; gap: 12px; } .dw-topbar nav { gap: 4px; } .dw-topbar nav a { padding: 0 12px; } }
+/* Tablets: the tabs get a row of their own. */
+@media (max-width: 1240px) { .dw-topbar nav { order: 3; flex: 0 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .dw-topbar nav a { flex: none; } }
 
 /* PhotoTile */
 .dw-tile { position: relative; height: 128px; border-radius: var(--radius-lg, 20px); overflow: hidden; background: var(--grey-subtle, #F0F0F1); border: 3px solid transparent; padding: 0; cursor: pointer; display: block; width: 100%; box-sizing: border-box; }

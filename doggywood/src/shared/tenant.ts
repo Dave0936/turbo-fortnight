@@ -3,7 +3,7 @@
 // skills, opening hours and the deposit policy are the owner's to edit: see
 // settings.ts. Anything marked `confirm` is a placeholder awaiting sign-off from Debbie (owner).
 
-import type { SalonSettings } from "./settings";
+import type { PublicSettings } from "./settings";
 import type { SkillTag, Temperament } from "./types";
 
 export const tenant = {
@@ -83,7 +83,7 @@ export interface PublicTenantConfig {
   facebook: { pageUrl: string | null; messageUrl: string | null; followUrl: string };
   dropOff: Tenant["dropOff"];
   /** Packages, prices, hours and policy, as the owner last saved them. */
-  salon: SalonSettings;
+  salon: PublicSettings;
   dataMode: "mock" | "supabase" | "d1";
   demoAuth: boolean;
   /** How staff sign in: Cloudflare Access email code, Supabase, demo personas, or not set up. */

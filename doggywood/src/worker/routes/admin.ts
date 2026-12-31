@@ -7,8 +7,8 @@ import { accountLines, accountsCSV, type AccountsFormat } from "../../shared/acc
 import { analyticsCSV, computeAnalytics, rangeFor, type CsvTable, type RangeKey } from "../../shared/analytics";
 import { addDays, isoWeekday, salonNow } from "../../shared/calendar";
 import { isEmail } from "../../shared/format";
-import { readAddOn, readPackage, readSettings, readSize, readSkill, type DogSize, type OpeningHours, type SalonSettings } from "../../shared/settings";
-import { postTemplates } from "../../shared/status";
+import { SLOT_SUBJECT } from "../../shared/posts";
+import { readAddOn, readPackage, readSettings, readSize, readSkill, readSubject, type DogSize, type OpeningHours, type SalonSettings } from "../../shared/settings";
 import type { Client, ClosedDate, Dog, Groomer, Leave, PaymentMethod, SocialPost } from "../../shared/types";
 import { cleanDog } from "../services/records";
 import { requireRole, type AppEnv } from "../auth";
@@ -23,7 +23,7 @@ import { bulkEditFuture, cancelRemaining, createSeries, preview, sendSchedule, s
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use("*", requireRole("owner"));
 
-// --- Services, prices, sizes, skills, hours and policy ---
+// --- Services, prices, sizes, skills, hours, policy and Facebook subjects ---
 // Every visit keeps the time, price and cancellation terms it was booked on,
 // so nothing saved here changes a visit that's already in the calendar.
 
@@ -48,6 +48,7 @@ const lists = {
   "add-ons": { key: "addOns", read: readAddOn },
   sizes: { key: "sizes", read: readSize },
   skills: { key: "skills", read: readSkill },
+  subjects: { key: "postSubjects", read: readSubject },
 } as const;
 
 async function saveRow(c: Context<AppEnv>, id?: string) {
@@ -70,6 +71,15 @@ adminRoutes.delete("/settings/skills/:id", async (c) => {
   const repo = c.get("repo");
   const { skills } = await loadSalon(repo);
   return c.json({ salon: await saveSalon(repo, { skills: skills.filter((k) => k.id !== c.req.param("id")) }) });
+});
+
+/** A Facebook subject can go too. Posts already written keep their words. */
+adminRoutes.delete("/settings/subjects/:id", async (c) => {
+  const repo = c.get("repo");
+  const id = c.req.param("id");
+  if (id === SLOT_SUBJECT) throw new HTTPException(409, { message: "The app uses this one when a booking's cancelled. You can change its words instead." });
+  const { postSubjects } = await loadSalon(repo);
+  return c.json({ salon: await saveSalon(repo, { postSubjects: postSubjects.filter((x) => x.id !== id) }) });
 });
 
 // --- Groomers ---
@@ -465,8 +475,9 @@ adminRoutes.get("/accounts.csv", async (c) => {
 // --- Facebook ---
 
 adminRoutes.get("/facebook", async (c) => {
-  const posts = (await c.get("repo").posts.list()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return c.json({ connected: facebookConnected(c.env), templates: postTemplates.map((t) => ({ id: t.id, label: t.label })), bookingLink: `${baseUrl(c.env)}/book`, posts });
+  const [all, { postSubjects }] = await Promise.all([c.get("repo").posts.list(), loadSalon(c.get("repo"))]);
+  const posts = all.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return c.json({ connected: facebookConnected(c.env), subjects: postSubjects, bookingLink: `${baseUrl(c.env)}/book`, posts });
 });
 
 /** Upload a photo for a post. Stored in R2 when bound, else kept inline (preview only, 1.5MB cap). */

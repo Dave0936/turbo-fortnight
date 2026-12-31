@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { bankHoliday, formatDate, salonNow, scottishBankHolidays } from "../../../shared/calendar";
+import { bankHolidaysIn, bankHoliday } from "../../../shared/bank-holidays";
+import { formatDate, salonNow } from "../../../shared/calendar";
 import type { CallbackRequest, ClosedDate, OutboxMessage } from "../../../shared/types";
 import { api, del, post } from "../../api";
 import { useConfirm } from "../../components/confirm";
@@ -28,7 +29,10 @@ export function Settings() {
   };
   const closed = useLoad<{ closedDates: ClosedDate[] }>("/admin/closed-dates");
   const outbox = useLoad<{ outbox: OutboxMessage[]; callbacks: CallbackRequest[] }>("/admin/outbox");
-  const [f, setF] = useState({ date: salonNow().date, kind: "salon_closed" as ClosedDate["kind"], reason: "" });
+  const today = salonNow().date;
+  const year = Number(today.slice(0, 4));
+  const upcoming = [year, year + 1, year + 2].flatMap(bankHolidaysIn).filter((b) => b.date >= today).slice(0, 12);
+  const [f, setF] = useState({ date: today, kind: "salon_closed" as ClosedDate["kind"], reason: "" });
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -36,7 +40,7 @@ export function Settings() {
       <div className="cols-even">
         <section className="dw-card stack">
           <h2 className="h6">Closed days &amp; bank holidays</h2>
-          <p className="sub2">Scottish bank holidays close the salon automatically. Add extra closures, or open on a bank holiday with an override.</p>
+          <p className="sub2">Scottish bank holidays close the salon by themselves, every year. Add other days you're closed, or choose to open on a bank holiday.</p>
           <div className="grid-2">
             <label className="dw-field">Date<input className="dw-input" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
             <label className="dw-field">Type
@@ -58,9 +62,10 @@ export function Settings() {
               </div>
             ))}
           </div>
-          <h3 className="h8">Built-in Scottish bank holidays</h3>
+          <h3 className="h8">Bank holidays coming up</h3>
+          <p className="sub2">If the government adds a one-off bank holiday, add it above as an extra one.</p>
           <div className="row wrap" style={{ gap: 6 }}>
-            {scottishBankHolidays.filter((b) => b.date >= salonNow().date).map((b) => <span key={b.date} className="dw-tag dw-tag--mini" style={{ background: "var(--ground)" }} title={b.name}>{formatDate(b.date, true)}</span>)}
+            {upcoming.map((b) => <span key={b.date} className="dw-tag dw-tag--mini" style={{ background: "var(--ground)" }} title={b.name}>{formatDate(b.date, true)}</span>)}
           </div>
         </section>
 

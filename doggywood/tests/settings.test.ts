@@ -1,14 +1,16 @@
 // What the owner can change for herself: prices, extras, dog sizes, skills,
-// hours and the cancellation policy. Visits already booked must never move.
+// hours, the cancellation policy and Facebook subjects. Visits already booked must never move.
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/worker/index";
 import { addDays, isoWeekday, salonClosedReason, salonNow } from "../src/shared/calendar";
+import { fillWords, SLOT_SUBJECT, unknownDetail } from "../src/shared/posts";
 import { parsePounds } from "../src/shared/format";
 import { planDuration, priceFor, requiredSkills } from "../src/shared/scheduling";
 import { closedDaysText, daysText, groomLabel, hoursText, publicSettings, readHours, readPolicy, readSize, saysFrom, sizeFromWeight, sizeRange, standardWording, startingSettings as start, type SalonSettings } from "../src/shared/settings";
 import { SlotTaken } from "../src/worker/repo/types";
 import { d1Repository, seedD1 } from "../src/worker/repo/d1";
 import { memoryRepository } from "../src/worker/repo/memory";
+import { loadSalon } from "../src/worker/services/settings";
 import type { Booking } from "../src/shared/types";
 import { fakeD1 } from "./helpers/fake-d1";
 import { freshEnv, withQueryCap } from "./helpers/env";
@@ -252,5 +254,59 @@ describe("Facebook posts", () => {
     expect(r.status).toBe(201);
     expect(r.body.post).toMatchObject({ photoUrl: "/assets/photos/after.jpg" });
     expect("beforeUrl" in r.body.post).toBe(false);
+  });
+});
+
+describe("Facebook subjects", () => {
+  const list = async () => (await call("/api/admin/facebook")).body.subjects as { id: string; name: string; words: string }[];
+
+  it("fills in the details, and starts a sentence with a capital", () => {
+    expect(fillWords("✨ Hello! [Dog Name] came in. We love [dog name].", {})).toBe("✨ Hello! This gorgeous pup came in. We love this gorgeous pup.");
+    expect(fillWords("[dog name] is home. [booking link]", { "dog name": "Biscuit", "booking link": "https://x.test/book" })).toBe("Biscuit is home. https://x.test/book");
+    expect(unknownDetail("Hi [dog name] and [dgo]")).toBe("[dgo]");
+    for (const s of start.postSubjects) expect(unknownDetail(s.words)).toBeNull();
+  });
+
+  it("can be added, reworded and removed by the owner, and posts keep their words", async () => {
+    const made = await call("/api/admin/settings/subjects", "POST", { name: " Meet  the team ", words: "Say hello to Kerry!\n\n[booking link]" });
+    expect(made.status).toBe(201);
+    expect((await list()).at(-1)).toEqual({ id: made.body.id, name: "Meet the team", words: "Say hello to Kerry!\n\n[booking link]" });
+    const { id } = (await call("/api/admin/facebook/posts", "POST", { action: "draft", template: made.body.id, caption: "Say hello to Kerry!" })).body.post;
+
+    expect((await call("/api/admin/settings/subjects/makeover", "PATCH", { words: "Fresh from the salon: [dog name]" })).status).toBe(200);
+    expect((await list()).find((s) => s.id === "makeover")).toEqual({ id: "makeover", name: "Makeover", words: "Fresh from the salon: [dog name]" });
+
+    expect((await call(`/api/admin/settings/subjects/${made.body.id}`, "DELETE")).status).toBe(200);
+    expect((await list()).map((s) => s.id)).toEqual(start.postSubjects.map((s) => s.id));
+    expect((await call("/api/admin/facebook")).body.posts.find((p: any) => p.id === id).caption).toBe("Say hello to Kerry!");
+  });
+
+  it("says plainly what's wrong, and lets only the owner in", async () => {
+    const add = (json: unknown, who: string | null = "owner") => call("/api/admin/settings/subjects", "POST", json, who);
+    expect((await add({ name: "makeover", words: "Hi" })).body.error).toMatch(/already one called/);
+    expect((await add({ name: "Quiz", words: "  " })).body.error).toMatch(/Add the words/);
+    expect((await add({ name: "Quiz", words: "Hi [dgo]" })).body.error).toMatch(/can't fill in \[dgo\]/);
+    for (const who of ["staff", "client", null]) expect([401, 403]).toContain((await add({ name: "Quiz", words: "Hi" }, who)).status);
+    expect((await call("/api/tenant", "GET", undefined, null)).body.salon.postSubjects).toBeUndefined();
+  });
+
+  it("a cancelled booking's post uses her words, and that subject can't be removed", async () => {
+    await call(`/api/admin/settings/subjects/${SLOT_SUBJECT}`, "PATCH", { words: "Space! [day and time] with [groomer], [service]. [booking link]" });
+    const today = salonNow().date;
+    const b = (await call(`/api/admin/bookings?from=${today}&to=${addDays(today, 60)}`)).body.bookings.find((x: Booking) => x.status === "booked");
+    const { facebookDraft } = (await call(`/api/admin/bookings/${b.id}/cancel`, "POST", {})).body;
+    expect(facebookDraft.template).toBe(SLOT_SUBJECT);
+    expect(facebookDraft.caption).toMatch(/^Space! \w{3} \d+ \w{3}.* at \d\d:\d\d with \w+, [a-z &-]+\. http.*\/book\?date=\d{4}-\d\d-\d\d&time=\d+$/);
+    expect((await call(`/api/admin/settings/subjects/${SLOT_SUBJECT}`, "DELETE")).status).toBe(409);
+  });
+
+  it("settings saved before subjects could be edited still have them", async () => {
+    const { postSubjects, ...before } = start;
+    const db = fakeD1();
+    await seedD1(db);
+    for (const repo of [d1Repository(db), await memoryRepository(undefined, { fresh: true })]) {
+      await repo.settings.insert({ ...before, pricesConfirmed: true } as SalonSettings);
+      expect(await loadSalon(repo)).toMatchObject({ pricesConfirmed: true, postSubjects });
+    }
   });
 });

@@ -1,9 +1,11 @@
 // What the owner can change for herself: packages, add-ons, prices, dog sizes,
-// groomer skills, the deposit and cancellation policy, and the opening hours.
+// groomer skills, the deposit and cancellation policy, the opening hours, and
+// the words her Facebook posts start with.
 // They're kept in the database, one record per salon. Until she saves something, the salon runs on
 // `startingSettings` below. Everything that needs a price or the hours is
 // handed the settings, so nothing can read an out-of-date copy.
 
+import { startingSubjects, unknownDetail, type PostSubject } from "./posts";
 import { formatTime } from "./time";
 import type { Booking, SkillTag } from "./types";
 
@@ -86,6 +88,7 @@ export interface SalonSettings {
   pricesConfirmed: boolean;
   hours: OpeningHours;
   policy: SalonPolicy;
+  postSubjects: PostSubject[];
   updatedAt?: string;
 }
 
@@ -134,6 +137,7 @@ export const startingSettings: SalonSettings = {
   pricesConfirmed: false,
   hours: { days: [1, 2, 3, 4, 5], openMin: 9 * 60, closeMin: 17 * 60 },
   policy: { ...startingPolicy, wording: standardWording(startingPolicy) },
+  postSubjects: startingSubjects,
 };
 
 export const packageCategories: { id: PackageCategory; label: string; photo: string }[] = [
@@ -160,7 +164,7 @@ export const groomLabel = (s: Pick<SalonSettings, "packages" | "addOns">, b: { p
   [s.packages.find((p) => p.id === b.packageId)?.name ?? "Groom", ...(b.addOnIds ?? []).map((id) => s.addOns.find((a) => a.id === id)?.name).filter(Boolean)].join(" + ");
 
 /** Whether to say "from": prices are still a guide, or a bigger dog would cost more. */
-export const saysFrom = (s: SalonSettings, p: ServicePackage): boolean => !s.pricesConfirmed || (p.sizeScales && offered(s.sizes).some((z) => z.extraPrice > 0));
+export const saysFrom = (s: PublicSettings, p: ServicePackage): boolean => !s.pricesConfirmed || (p.sizeScales && offered(s.sizes).some((z) => z.extraPrice > 0));
 
 // --- Dog sizes ---
 
@@ -195,7 +199,7 @@ export function sizeFromWeight(s: Pick<SalonSettings, "sizes">, kg: number): str
  */
 export type BookingTerms = Pick<SalonPolicy, "cancellationHours" | "keepDeposit" | "wording">;
 export const termsOf = (b: Pick<Booking, "terms">): BookingTerms => b.terms ?? startingSettings.policy;
-export const termsNow = ({ policy: p }: SalonSettings): BookingTerms => ({ cancellationHours: p.cancellationHours, keepDeposit: p.keepDeposit, wording: p.wording });
+export const termsNow = ({ policy: p }: Pick<SalonSettings, "policy">): BookingTerms => ({ cancellationHours: p.cancellationHours, keepDeposit: p.keepDeposit, wording: p.wording });
 
 // --- Opening hours in words ---
 
@@ -318,6 +322,23 @@ export function readSkill(body: Partial<Skill>, id: string, s: SalonSettings): S
   return { id, label };
 }
 
+export const MAX_SUBJECTS = 24;
+
+/** A Facebook subject as typed. Its words keep their line breaks. */
+export function readSubject(body: Partial<PostSubject>, id: string, s: SalonSettings): PostSubject {
+  const old = s.postSubjects.find((x) => x.id === id);
+  if (!old && s.postSubjects.length >= MAX_SUBJECTS) throw new BadSetting(`There's room for ${MAX_SUBJECTS} subjects. Remove one first.`);
+  const b = { ...old, ...body };
+  const name = text(b.name, "a name", 30);
+  freeName(name, id, s.postSubjects);
+  const words = typeof b.words === "string" ? b.words.trim() : "";
+  if (!words) throw new BadSetting("Add the words it starts with");
+  if (words.length > 2000) throw new BadSetting("Keep the words under 2,000 characters");
+  const odd = unknownDetail(words);
+  if (odd) throw new BadSetting(`The app can't fill in ${odd}. Pick a detail from the buttons, or use round brackets.`);
+  return { id, name, words };
+}
+
 export function readHours(b: Partial<OpeningHours>): OpeningHours {
   const days = [...new Set(Array.isArray(b.days) ? b.days : [])].filter((d) => whole(d) && d >= 1 && d <= 5).sort((x, y) => x - y);
   if (!days.length) throw new BadSetting("Choose at least one day to open");
@@ -350,8 +371,10 @@ export function readSettings(b: Partial<SalonSettings>): Partial<SalonSettings> 
   return out;
 }
 
+export type PublicSettings = Omit<SalonSettings, "postSubjects" | "updatedAt">;
+
 /** What anybody can see. A package that's switched off keeps its name, for past visits, but not its price. */
-export function publicSettings(s: SalonSettings): SalonSettings {
-  const { updatedAt: _when, ...rest } = s;
+export function publicSettings(s: SalonSettings): PublicSettings {
+  const { updatedAt: _when, postSubjects: _hers, ...rest } = s;
   return { ...rest, packages: s.packages.map((p) => (p.off ? { ...p, basePrice: 0, description: "" } : p)), addOns: s.addOns.map((a) => (a.off ? { ...a, price: 0 } : a)) };
 }

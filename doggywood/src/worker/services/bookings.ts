@@ -3,7 +3,8 @@ import { addDays, formatDate, formatTime, salonInstant, salonNow } from "../../s
 import { isEmail } from "../../shared/format";
 import { firstAvailableGroomer, formatMoney, groomerFree, hasSkills, planDuration, preferredSkills, priceFor, requiredSkills, type Ctx, type DogFactors } from "../../shared/scheduling";
 import { planReassignment } from "../../shared/series";
-import { nextStatus, postTemplates, slotPostVars, statusLabels, statusMessage } from "../../shared/status";
+import { SLOT_SUBJECT } from "../../shared/posts";
+import { nextStatus, slotPost, statusLabels, statusMessage } from "../../shared/status";
 import { offered, packageOf, termsNow, termsOf, type BookingTerms } from "../../shared/settings";
 import { tenant } from "../../shared/tenant";
 import type { Actor, Booking, Client, Dog, Groomer, GroomStatus, Intake, PaymentMethod, SizeTier } from "../../shared/types";
@@ -198,9 +199,8 @@ export async function cancelBooking(env: Env, repo: Repository, b: Booking, by: 
   const service = packageOf(salon, b.packageId).name;
   if (notifyClient && client && dog)
     await notify(env, repo, { channel: "sms", to: client.mobile, body: `${dog.name}'s groom on ${formatDate(b.date)} ${formatTime(b.startMin)} is cancelled. Call ${tenant.phone.display} to rebook.`, kind: "cancellation", bookingId: b.id });
-  const vars = slotPostVars(b.date, b.startMin, groomer?.name ?? "one of our groomers", service.toLowerCase(), `${baseUrl(env)}/book?date=${b.date}&time=${b.startMin}`);
   const freedSlot = { date: b.date, startMin: b.startMin, groomer: groomer?.name, service };
-  const facebookDraft = { template: "last_minute_slot" as const, caption: postTemplates.find((t) => t.id === "last_minute_slot")!.build(vars) };
+  const facebookDraft = { template: SLOT_SUBJECT, caption: slotPost(salon, freedSlot, `${baseUrl(env)}/book?date=${b.date}&time=${b.startMin}`) };
   return { booking: updated, freedSlot, facebookDraft };
 }
 

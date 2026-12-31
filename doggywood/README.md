@@ -35,7 +35,7 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 | Owner: Yearly series | `/admin/series` | Reserve a year at 4/6/8/12 weeks. Live preview skips weekends and flags bank holidays, closures, leave and clashes, with auto-shift and manual **Shift**. Detail view: bulk-edit future visits, move/cancel one, cancel the rest, resend the schedule |
 | Owner: Services & prices | `/admin/prices` | Packages, extras, dog sizes and matted coats (price, time, on/off, and the skill a groomer needs), the "prices are a guide" switch, deposit and cancellation wording, opening hours. Visits already booked keep the price, time and terms they were booked on |
 | Owner: Analytics | `/admin/analytics` | Week/Month/Quarter/Year. Capacity (series vs one-off), revenue and the 12-month series projection, average ticket by package/size, matting/add-ons, rebooking 4–8 weeks, no-shows, peak heatmap, groomer and coat/temperament mix. CSV export for six tables |
-| Owner: Facebook | `/admin/facebook` | Templates, one photo, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
+| Owner: Facebook | `/admin/facebook` | Subjects the owner can add, reword and remove, one photo, consent check, preview, Post now / Schedule / Save draft, queue with Draft/Scheduled/Published/Failed and Retry |
 | Owner: Settings | `/admin/settings` | Extra closures and bank-holiday open overrides, callback requests, message log, **Download backup** (all data as one JSON file), demo reset |
 
 ## How it's put together
@@ -43,12 +43,14 @@ Demo sign-in: on **Account**, choose *Sarah (client)*, who owns Biscuit, *Kerry 
 ```
 src/shared/      pure TypeScript used by both the Worker and the browser
   tenant.ts        brand, address, phone, booking rules  ← edit here
-  settings.ts      what the owner edits on the Prices page: starting values, checks and wording
-  calendar.ts      Scottish bank holidays, Europe/London dates, closures
+  settings.ts      what the owner edits: starting values, checks and wording
+  posts.ts         Facebook subjects: their starting words, and filling in [dog name] and the like
+  bank-holidays.ts Scottish bank holidays, worked out for any year
+  calendar.ts      Europe/London dates, closures
   scheduling.ts    durations + buffers, prices, slots, capacity, first-available groomer
   series.ts        yearly series preview, clash detection, nearest free weekday, reassignment
   analytics.ts     every dashboard number + CSV
-  status.ts        groom status flow, SMS wording, Facebook caption templates
+  status.ts        groom status flow, SMS wording
   seo.ts           LocalBusiness/PetStore JSON-LD
 src/worker/      Hono API (edge-safe: fetch only, no Node runtime APIs)
   repo/            Repository interface + memory (mock), Cloudflare D1 and Supabase adapters
@@ -249,7 +251,7 @@ Points 1, 2, 3 and 5 are starting values that Debbie changes herself under **Pri
    - Nervous dogs and first grooms *prefer* matching groomers.
 7. **Booking limits for clients**: up to 8 weeks ahead, and one upcoming booking per dog.
 8. **Groomers in the demo**: Debbie is set up as the owner and a groomer (Mon–Fri 09:00–17:00, all skills). She is always bookable and can't be deactivated; add leave for her days off. Kerry, Jade and Amy, and their hours and skills, are made up. Replace them in Admin → Groomers.
-9. **Scottish bank holidays** for 2026 and 2027 are built in. The 2027 dates (including the Easter and Christmas substitute days) need checking against the gov.uk list. Use Settings to open or close extra days.
+9. **Scottish bank holidays** are worked out for any year, with the weekdays they move to. The dates were checked against an independent list up to 2050. One-off ones, such as a coronation, have to be added in Settings, which is also where to open or close other days.
 10. **Phone and SMS**: calls go to 01506 238370. The salon has no SMS-capable mobile set (`phone.smsNumber: null`), so the "Text us" button is hidden and a callback request form shows instead.
 11. **Facebook page URL** is unknown. Until `FB_PAGE_URL` is set, links fall back to a Facebook search for "Doggywood Pet Grooming Livingston", and `sameAs` is omitted.
 12. **Map position** (`tenant.address.geo`) is approximate for Craigshill Mall. **Drop-off notes** (parking, entrance, toilet break) are drafts.
