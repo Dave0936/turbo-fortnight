@@ -1,0 +1,93 @@
+# Two setups share this code:
+#   demo (the default, below): the public demo on the developer's Cloudflare
+#     account, with demo sign-in and sample data.
+#   live ([env.live] at the end): Debbie's own account and domain, with real
+#     data and Cloudflare Access sign-in. Build it with CLOUDFLARE_ENV=live
+#     (npm run deploy:live). Values not set there are NOT copied from demo.
+name = "doggywood-pet-grooming"
+main = "src/worker/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+binding = "ASSETS"
+directory = "./dist/client"
+not_found_handling = "single-page-application"
+# The Worker runs first so it can add LocalBusiness JSON-LD to HTML; it
+# hands every non-API request straight to the asset server.
+run_worker_first = true
+
+# Every 15 minutes: 48-hour reminders and scheduled Facebook posts.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# "mock" (in-memory, optionally persisted to KV), "d1" (the DB binding below)
+# or "supabase".
+DATA_MODE = "d1"
+# Demo sign-in personas (client / staff / owner). Must be "false" in production.
+# With DATA_MODE = "d1" they are off unless this is exactly "true"; an empty
+# demo database is then filled with the sample salon on first use.
+DEMO_AUTH = "true"
+# Public base URL used in SMS / Facebook booking links.
+PUBLIC_BASE_URL = "https://doggywood-pet-grooming.david-e1a.workers.dev"
+# FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+
+# Cloudflare D1 database, used when DATA_MODE = "d1".
+# Create tables: npx wrangler d1 migrations apply doggywood --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "doggywood"
+database_id = "0b709f44-22aa-494f-b4a4-ea56525b13f3"
+migrations_dir = "d1/migrations"
+
+# Optional: persist the mock store between Worker restarts while previewing.
+# Create with: npx wrangler kv namespace create DOGGYWOOD_KV
+# [[kv_namespaces]]
+# binding = "DOGGYWOOD_KV"
+# id = "<namespace-id>"
+
+# Optional: before/after photo storage for the Facebook composer.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "doggywood-media"
+
+# Secrets (never commit). Set with `npx wrangler secret put NAME`:
+#   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+#   FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN
+#   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
+#   RESEND_API_KEY, EMAIL_FROM
+
+# ---------------------------------------------------------------------------
+# LIVE: Debbie's Cloudflare account. Fill in each <...> on moving day (see
+# README, "Move to Debbie's account"). Until ACCESS_TEAM_DOMAIN, ACCESS_AUD and
+# OWNER_EMAILS are set, nobody can sign in: demo sign-in is never on here.
+[env.live]
+name = "doggywood"
+# account_id = "<Debbie's account id>"
+# routes = [{ pattern = "<doggywood domain, e.g. doggywood.co.uk>", custom_domain = true }]
+
+[env.live.triggers]
+crons = ["*/15 * * * *"]
+
+[env.live.vars]
+DATA_MODE = "d1"
+# Admin-only to start: clients book by phone; staff use the app.
+CLIENT_PORTAL = "off"
+PUBLIC_BASE_URL = "https://<doggywood domain>"
+# Cloudflare Access staff sign-in.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Debbie's email first; others are owners too. Comma-separated.
+OWNER_EMAILS = ""
+# FB_PAGE_URL = "https://www.facebook.com/<confirm>"
+
+[[env.live.d1_databases]]
+binding = "DB"
+database_name = "doggywood"
+# From: npx wrangler d1 create doggywood --location weur (in Debbie's account)
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "d1/migrations"
+
+# Secrets for live are set per environment, e.g.:
+#   npx wrangler secret put TWILIO_AUTH_TOKEN --env live
